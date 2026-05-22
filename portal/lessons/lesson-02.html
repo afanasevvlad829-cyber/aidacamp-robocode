@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 2 — Движение | Tank Royale</title>
+<style>
+  :root { --accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  h3{font-size:1.05rem;font-weight:600;margin:24px 0 8px}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .step-list{list-style:none;margin:0 0 16px;padding:0;counter-reset:steps}
+  .step-list li{counter-increment:steps;display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
+  .step-list li::before{content:counter(steps);background:var(--accent2);color:#fff;font-weight:700;font-size:13px;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .api-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  .api-table th{background:#0d1117;padding:10px 14px;text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+  .api-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+  .api-table tr:last-child td{border-bottom:none}
+  .api-table code{font-size:13px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 2 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 2.</span> Движение танка</h1>
+  <p class="subtitle">Учимся ездить вперёд, назад и поворачивать — делаем танк непредсказуемым</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 15–20 минут</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🐍 Python</div>
+    <div class="meta-chip">📦 Нужен урок 1</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Научить танк двигаться: ехать вперёд, назад, поворачивать.
+    Создать «патрульный» бот, который ездит по квадрату.</p>
+  </div>
+
+  <h2>1. Команды движения</h2>
+  <p>В Robocode Tank Royale движение — это не «едь сюда», а «двигайся на N единиц».
+  Команды выполняются <em>неблокирующе</em> — они ставятся в очередь и выполняются
+  пока ты продолжаешь вызывать <code>go()</code>.</p>
+
+  <table class="api-table">
+    <thead><tr><th>Метод</th><th>Что делает</th><th>Пример</th></tr></thead>
+    <tbody>
+      <tr><td><code>forward(dist)</code></td><td>Ехать вперёд на dist единиц</td><td><code>self.forward(100)</code></td></tr>
+      <tr><td><code>back(dist)</code></td><td>Ехать назад на dist единиц</td><td><code>self.back(50)</code></td></tr>
+      <tr><td><code>turn_left(deg)</code></td><td>Повернуть корпус влево на deg°</td><td><code>self.turn_left(90)</code></td></tr>
+      <tr><td><code>turn_right(deg)</code></td><td>Повернуть корпус вправо на deg°</td><td><code>self.turn_right(45)</code></td></tr>
+      <tr><td><code>set_forward(dist)</code></td><td>Поставить движение (без ожидания)</td><td><code>self.set_forward(100)</code></td></tr>
+      <tr><td><code>set_turn_left(deg)</code></td><td>Поставить поворот (без ожидания)</td><td><code>self.set_turn_left(90)</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="card tip">
+    <div class="card-title">💡 forward() vs set_forward()</div>
+    <p><code>forward(100)</code> — <strong>блокирующий</strong>: бот ждёт пока не проедет 100 единиц, только потом продолжает код.<br>
+    <code>set_forward(100)</code> — <strong>неблокирующий</strong>: ставит задачу и сразу идёт дальше. Удобно чтобы ехать и поворачивать одновременно.</p>
+  </div>
+
+  <h2>2. Бот-патруль: квадратный маршрут</h2>
+  <p>Самый простой алгоритм движения — ехать по квадрату: вперёд 100, повернуть 90°, и так по кругу.
+  Это делает бота <span class="highlight">непредсказуемым</span> — он не стоит на месте и сложнее для прицеливания.</p>
+
+  <pre><span style="color:#6a9955"># lesson2_patrol.py — квадратный патруль</span>
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">PatrolBot</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            self.forward(<span style="color:#b5cea8">100</span>)   <span style="color:#6a9955"># едем вперёд 100 единиц</span>
+            self.turn_left(<span style="color:#b5cea8">90</span>)  <span style="color:#6a9955"># поворачиваем на 90°</span>
+            <span style="color:#6a9955"># go() вызывать не нужно — блокирующие методы делают это сами!</span>
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"PatrolBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = PatrolBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <div class="card warn">
+    <div class="card-title">⚠️ Важно про стены</div>
+    <p>Если танк врежется в стену — он потеряет энергию! Арена 800×600, так что
+    отступи от стен минимум на 50 единиц. Позже в уроке 5 научимся определять стены радаром.</p>
+  </div>
+
+  <h2>3. Улучшаем патруль — случайные повороты</h2>
+  <p>Противник быстро угадает квадратный маршрут. Добавим случайность:</p>
+
+  <pre><span style="color:#c586c0">import</span> random
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">RandomPatrol</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#6a9955"># Едем случайное расстояние от 50 до 150</span>
+            dist = random.randint(<span style="color:#b5cea8">50</span>, <span style="color:#b5cea8">150</span>)
+            self.forward(dist)
+
+            <span style="color:#6a9955"># Поворачиваем случайно влево или вправо</span>
+            angle = random.randint(<span style="color:#b5cea8">60</span>, <span style="color:#b5cea8">120</span>)
+            <span style="color:#c586c0">if</span> random.random() > <span style="color:#b5cea8">0.5</span>:
+                self.turn_left(angle)
+            <span style="color:#c586c0">else</span>:
+                self.turn_right(angle)
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"RandomPatrol"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = RandomPatrol(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>4. Что такое энергия и зачем двигаться</h2>
+  <p>У каждого танка есть <code>energy</code> — начинаем со <strong>100</strong>.
+  Стоящий танк — лёгкая мишень. Движущийся танк:</p>
+  <ul>
+    <li>Сложнее попасть снарядом (снаряд летит прямо, а ты уже ушёл)</li>
+    <li>Может случайно уйти из-под огня</li>
+    <li>Создаёт давление на противника психологически</li>
+  </ul>
+
+  <h2>5. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>PatrolBot</code> — убедись что едет по квадрату</li>
+      <li>Запусти <code>RandomPatrol</code> — понаблюдай за случайным поведением</li>
+      <li><strong>Сделай «восьмёрку»</strong>: сначала квадрат по часовой, потом квадрат против часовой</li>
+      <li><strong>Бонус:</strong> добавь <code>print(f"Еду {dist} единиц")</code> и посмотри что пишется в терминале</li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li><code>forward()</code>, <code>back()</code>, <code>turn_left()</code>, <code>turn_right()</code> — базовые команды движения</li>
+    <li>Блокирующие методы ждут выполнения, неблокирующие (<code>set_*</code>) — нет</li>
+    <li>Случайные движения делают бота сложнее для прицеливания</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-01.html" class="btn secondary">← Урок 1</a>
+    <a href="lesson-03.html" class="btn">Урок 3: Стрельба →</a>
+  </div>
+
+</div>
+</body>
+</html>

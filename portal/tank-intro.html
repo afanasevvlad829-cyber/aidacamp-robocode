@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Как видит танк</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0a0a1a; color: #e0e0ff; font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; }
+
+.screen { display: none; padding: 30px 40px; min-height: 100vh; animation: fadeIn 0.4s ease; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+h1 { font-size: 2.2em; font-weight: 800; color: #7dd3fc; text-align: center; margin-bottom: 10px; }
+h2 { font-size: 1.5em; font-weight: 700; color: #fbbf24; margin-bottom: 16px; text-align: center; }
+.subtitle { color: #94a3b8; font-size: 1.05em; text-align: center; margin-bottom: 30px; }
+
+.btn { background: #2563eb; color: white; border: none; padding: 14px 36px; border-radius: 12px; font-size: 1.1em; font-weight: 700; cursor: pointer; transition: all 0.2s; margin: 8px; }
+.btn:hover { background: #3b82f6; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59,130,246,0.4); }
+.btn.secondary { background: #1e293b; border: 1px solid #334155; }
+.btn.secondary:hover { background: #2d3f55; }
+.btn.green { background: #16a34a; }
+.btn.green:hover { background: #22c55e; }
+
+/* ARENA */
+.arena-wrap { display: flex; gap: 40px; align-items: flex-start; justify-content: center; width: 100%; flex-wrap: wrap; }
+canvas { border: 2px solid #334155; border-radius: 8px; background: #0f172a; flex-shrink: 0; }
+.info-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; min-width: 280px; max-width: 320px; }
+.info-panel h3 { color: #7dd3fc; font-size: 1em; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.event-log { font-family: monospace; font-size: 0.85em; line-height: 1.8; }
+.event-item { padding: 4px 8px; border-radius: 6px; margin-bottom: 4px; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+.ev-scan { background: rgba(34,197,94,0.15); color: #4ade80; }
+.ev-hit { background: rgba(239,68,68,0.15); color: #f87171; }
+.ev-wall { background: rgba(251,191,36,0.15); color: #fbbf24; }
+.ev-fire { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+.ev-move { background: rgba(20,184,166,0.15); color: #2dd4bf; }
+
+/* CODE BLOCK */
+.code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 18px 22px; font-family: 'Courier New', monospace; font-size: 0.9em; line-height: 1.8; width: 100%; max-width: 640px; margin: 16px 0; }
+.code-block .comment { color: #6e7681; }
+.code-block .keyword { color: #ff7b72; }
+.code-block .func { color: #79c0ff; }
+.code-block .string { color: #a5d6ff; }
+.code-block .number { color: #f2cc60; }
+.code-block .event-name { color: #d2a8ff; }
+
+/* CARDS */
+.cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin: 20px 0; }
+.card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; width: 200px; text-align: center; transition: all 0.2s; cursor: pointer; }
+.card:hover { border-color: #60a5fa; transform: translateY(-4px); }
+.card.active { border-color: #3b82f6; background: #1e3a5f; }
+.card .icon { font-size: 2.5em; margin-bottom: 10px; }
+.card h4 { color: #e2e8f0; font-size: 0.95em; margin-bottom: 6px; }
+.card p { color: #64748b; font-size: 0.8em; line-height: 1.4; }
+
+/* RADAR EXPLAIN */
+.radar-explain { display: flex; gap: 30px; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+/* PROGRESS */
+.progress { display: flex; gap: 8px; margin-bottom: 24px; }
+.progress-dot { width: 10px; height: 10px; border-radius: 50%; background: #1e293b; border: 2px solid #334155; transition: all 0.3s; }
+.progress-dot.done { background: #3b82f6; border-color: #3b82f6; }
+.progress-dot.current { background: #7dd3fc; border-color: #7dd3fc; box-shadow: 0 0 8px #7dd3fc; }
+
+.highlight-box { background: linear-gradient(135deg, #1e3a5f, #1a2744); border: 1px solid #3b82f6; border-radius: 12px; padding: 20px 24px; margin: 16px 0; max-width: 600px; width: 100%; }
+.highlight-box p { line-height: 1.7; color: #cbd5e1; }
+.highlight-box strong { color: #7dd3fc; }
+
+.big-text { font-size: 1.2em; line-height: 1.8; color: #cbd5e1; text-align: center; max-width: 600px; }
+
+/* GPT SECTION */
+.arch-diagram { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 24px; width: 100%; max-width: 680px; }
+.arch-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+.arch-box { padding: 12px 20px; border-radius: 8px; text-align: center; font-size: 0.9em; font-weight: 600; }
+.arch-arrow { color: #475569; font-size: 1.5em; }
+.box-tank { background: #1e3a5f; border: 1px solid #3b82f6; color: #7dd3fc; }
+.box-local { background: #1a2e1a; border: 1px solid #16a34a; color: #4ade80; }
+.box-gpt { background: #2d1b4e; border: 1px solid #7c3aed; color: #c4b5fd; }
+.box-event { background: #2d1a1a; border: 1px solid #dc2626; color: #f87171; }
+.timing-label { font-size: 0.75em; color: #64748b; text-align: center; margin-top: 4px; }
+
+.nav-row { display: flex; gap: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 0: INTRO -->
+<div class="screen active" id="s0">
+  <div class="progress">
+    <div class="progress-dot current" id="d0"></div>
+    <div class="progress-dot" id="d1"></div>
+    <div class="progress-dot" id="d2"></div>
+    <div class="progress-dot" id="d3"></div>
+    <div class="progress-dot" id="d4"></div>
+    <div class="progress-dot" id="d5"></div>
+  </div>
+  <div style="font-size:5em; margin-bottom:20px;">🪖</div>
+  <h1>Как думает твой танк?</h1>
+  <p class="subtitle">Интерактивный урок · 5 минут · АйДаКемп</p>
+  <div class="highlight-box">
+    <p>Твой танк — не персонаж из игры которым ты управляешь джойстиком.<br><br>
+    Твой танк — это <strong>робот с мозгом который ты написал</strong>.<br><br>
+    Он сам решает: куда ехать, когда стрелять, как реагировать на опасность.</p>
+  </div>
+  <button class="btn" onclick="go(1)">Понятно, что дальше →</button>
+</div>
+
+<!-- SCREEN 1: ТАНК СЛЕПОЙ -->
+<div class="screen" id="s1">
+  <div class="progress">
+    <div class="progress-dot done" id="d0b"></div>
+    <div class="progress-dot current"></div>
+    <div class="progress-dot" ></div>
+    <div class="progress-dot" ></div>
+    <div class="progress-dot" ></div>
+    <div class="progress-dot" ></div>
+  </div>
+  <h1>Танк — слепой</h1>
+  <p class="subtitle">Он не видит арену как картинку. У него нет глаз.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="icon">👁️</div>
+      <h4>Человек в игре</h4>
+      <p>Видит всю арену сразу. Нажимает кнопки руками.</p>
+    </div>
+    <div class="card" style="border-color:#ef4444; background:#1a1a2e;">
+      <div class="icon">🪖</div>
+      <h4>Твой танк</h4>
+      <p>Ничего не видит. Только получает <strong style="color:#f87171">сигналы-события</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📡</div>
+      <h4>Радар</h4>
+      <p>Единственный «глаз» танка. Крутится — видит. Стоит — слеп.</p>
+    </div>
+  </div>
+  <div class="highlight-box">
+    <p>Представь что ты в тёмной комнате с фонариком.<br>
+    <strong>Куда направил — там видишь. Остальное — темнота.</strong><br>
+    Вот так и работает радар твоего танка.</p>
+  </div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="go(0)">← Назад</button>
+    <button class="btn" onclick="go(2)">Что такое событие? →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: СОБЫТИЯ ЖИВАЯ АРЕНА -->
+<div class="screen" id="s2">
+  <div class="progress">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot current"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
+  <h2>Смотри — вот как танк «видит» мир</h2>
+  <p class="subtitle">Нажми «Запустить» и наблюдай за событиями в правой панели</p>
+  <div class="arena-wrap">
+    <div>
+      <canvas id="arena" width="380" height="380"></canvas>
+      <div style="text-align:center; margin-top:10px; display:flex; gap:8px; justify-content:center;">
+        <button class="btn green" id="btnStart" onclick="toggleSim()">▶ Запустить</button>
+        <button class="btn secondary" onclick="resetSim()">↺ Сначала</button>
+      </div>
+    </div>
+    <div class="info-panel">
+      <h3>📋 Лог событий</h3>
+      <div class="event-log" id="eventLog">
+        <div style="color:#475569; font-size:0.85em;">Нажми «Запустить» чтобы увидеть события...</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="go(1)">← Назад</button>
+    <button class="btn" onclick="go(3)">Как это в коде? →</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: КОД -->
+<div class="screen" id="s3">
+  <div class="progress">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot current"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
+  <h2>Событие → Реакция</h2>
+  <p class="subtitle">Каждое событие — это функция в коде. Ты пишешь что делать.</p>
+  <div style="width:100%; max-width:700px;">
+    <div class="code-block">
+      <span class="comment"># Радар нашёл врага — ЧТО ДЕЛАЕМ?</span><br>
+      <span class="keyword">def</span> <span class="event-name">on_scanned_bot</span>(<span class="func">self</span>, event):<br>
+      &nbsp;&nbsp;<span class="keyword">if</span> event.distance &lt; <span class="number">150</span>:          <span class="comment"># враг близко</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="func">self</span>.set_fire(<span class="number">3.0</span>)           <span class="comment"># мощный выстрел</span><br>
+      &nbsp;&nbsp;<span class="keyword">else</span>:                              <span class="comment"># враг далеко</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="func">self</span>.set_fire(<span class="number">1.0</span>)           <span class="comment"># слабый выстрел</span>
+    </div>
+    <div class="code-block">
+      <span class="comment"># Врезался в стену — ЧТО ДЕЛАЕМ?</span><br>
+      <span class="keyword">def</span> <span class="event-name">on_hit_wall</span>(<span class="func">self</span>, event):<br>
+      &nbsp;&nbsp;<span class="func">self</span>.set_turn_right(<span class="number">90</span>)        <span class="comment"># повернись</span><br>
+      &nbsp;&nbsp;<span class="func">self</span>.set_forward(<span class="number">100</span>)          <span class="comment"># езжай вперёд</span>
+    </div>
+    <div class="code-block">
+      <span class="comment"># В меня попали — ЧТО ДЕЛАЕМ?</span><br>
+      <span class="keyword">def</span> <span class="event-name">on_hit_by_bullet</span>(<span class="func">self</span>, event):<br>
+      &nbsp;&nbsp;<span class="func">self</span>.set_turn_right(<span class="number">45</span>)        <span class="comment"># уклонись</span><br>
+      &nbsp;&nbsp;<span class="func">self</span>.set_forward(<span class="number">80</span>)           <span class="comment"># отъедь</span>
+    </div>
+  </div>
+  <div class="highlight-box" style="max-width:700px;">
+    <p><strong>Запомни главное:</strong> если ты не написал функцию для события — танк ничего не сделает. Увидел врага → нет кода → стоит и получает пули. Это и есть твоя задача: предусмотреть все случаи.</p>
+  </div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="go(2)">← Назад</button>
+    <button class="btn" onclick="go(4)">Про радар →</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: РАДАР -->
+<div class="screen" id="s4">
+  <div class="progress">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot current"></div>
+    <div class="progress-dot"></div>
+  </div>
+  <h2>Стратегии радара</h2>
+  <p class="subtitle">Первое стратегическое решение — как крутить радар. Это важнее чем стрельба.</p>
+  <div class="cards">
+    <div class="card" id="rc1" onclick="selectRadar(1)">
+      <div class="icon">🔄</div>
+      <h4>Постоянный круговой</h4>
+      <p>Крутится на 360° без остановки. Видит всех, но редко.</p>
+      <code style="font-size:0.75em; color:#7dd3fc;">turn_radar(360)</code>
+    </div>
+    <div class="card" id="rc2" onclick="selectRadar(2)">
+      <div class="icon">🎯</div>
+      <h4>Зафиксировать на враге</h4>
+      <p>Нашёл врага — следи за ним. Стреляй точнее.</p>
+      <code style="font-size:0.75em; color:#4ade80;">lock_on_target()</code>
+    </div>
+    <div class="card" id="rc3" onclick="selectRadar(3)">
+      <div class="icon">↔️</div>
+      <h4>Качание</h4>
+      <p>Туда-сюда на 45°. Смотрит в одну сторону постоянно.</p>
+      <code style="font-size:0.75em; color:#fbbf24;">sweep(-45, +45)</code>
+    </div>
+  </div>
+  <canvas id="radarDemo" width="300" height="300" style="border:1px solid #334155; border-radius:8px;"></canvas>
+  <p id="radarDesc" style="color:#94a3b8; font-size:0.9em; margin-top:10px; text-align:center; max-width:400px;">Нажми на карточку чтобы увидеть стратегию</p>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="go(3)">← Назад</button>
+    <button class="btn" onclick="go(5)">А если добавить GPT? →</button>
+  </div>
+</div>
+
+<!-- SCREEN 5: GPT API -->
+<div class="screen" id="s5">
+  <div class="progress">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot current"></div>
+  </div>
+  <h2>🤖 Танк с живым мозгом — через GPT API</h2>
+  <p class="subtitle">Да, это возможно. Вот как это работает.</p>
+
+  <div class="arch-diagram">
+    <p style="color:#64748b; font-size:0.85em; text-align:center; margin-bottom:20px;">АРХИТЕКТУРА: ТАНК + LLM В РЕАЛЬНОМ ВРЕМЕНИ</p>
+    <div class="arch-row">
+      <div class="arch-box box-event">📡 Событие<br><span style="font-size:0.75em;">on_scanned_bot</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box box-local">⚡ Локальный код<br><span style="font-size:0.75em;">мгновенно</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box box-tank">🪖 Танк<br><span style="font-size:0.75em;">движение/стрельба</span></div>
+    </div>
+    <div style="text-align:center; color:#334155; font-size:1.5em; margin:8px 0;">⬇ каждые 3–5 сек</div>
+    <div class="arch-row">
+      <div class="arch-box box-local">📊 Состояние боя<br><span style="font-size:0.75em;">hp, враги, позиция</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box box-gpt">🧠 GPT API<br><span style="font-size:0.75em;">думает ~1 сек</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box box-local">📋 Новая стратегия<br><span style="font-size:0.75em;">aggressive/defensive</span></div>
+    </div>
+  </div>
+
+  <div style="width:100%; max-width:680px; margin-top:20px;">
+    <div class="code-block">
+      <span class="comment"># Отправляем состояние боя в GPT каждые 5 секунд</span><br>
+      <span class="keyword">def</span> <span class="func">ask_gpt_strategy</span>(<span class="func">self</span>):<br>
+      &nbsp;&nbsp;prompt = <span class="string">f"""</span><br>
+      &nbsp;&nbsp;<span class="string">Ты мозг боевого танка. Текущая ситуация:</span><br>
+      &nbsp;&nbsp;<span class="string">- Мой HP: {self.energy:.0f} из 100</span><br>
+      &nbsp;&nbsp;<span class="string">- Враг на расстоянии: {self.last_enemy_dist:.0f}</span><br>
+      &nbsp;&nbsp;<span class="string">- Враг сильнее меня: {self.last_enemy_energy > self.energy}</span><br>
+      &nbsp;&nbsp;<span class="string">Ответь ОДНИМ словом: aggressive / defensive / flee</span><br>
+      &nbsp;&nbsp;<span class="string">"""</span><br>
+      &nbsp;&nbsp;<span class="comment"># вызов GPT в отдельном потоке — не блокирует бой</span><br>
+      &nbsp;&nbsp;threading.Thread(target=<span class="func">self</span>._call_gpt, args=(prompt,)).start()
+    </div>
+  </div>
+
+  <div class="cards" style="margin-top:16px;">
+    <div class="card">
+      <div class="icon">⚡</div>
+      <h4>Движение и стрельба</h4>
+      <p>Локальный код. Работает мгновенно на каждый тик.</p>
+    </div>
+    <div class="card">
+      <div class="icon">🧠</div>
+      <h4>Стратегия</h4>
+      <p>GPT обновляет раз в 3–5 секунд. Tanк адаптируется к ситуации.</p>
+    </div>
+    <div class="card">
+      <div class="icon">💬</div>
+      <h4>Объяснение</h4>
+      <p>GPT может писать в чат: «Переключаюсь на защиту, HP низкий»</p>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="max-width:680px; margin-top:16px;">
+    <p><strong>Зачем это детям?</strong> Они видят как их промпт влияет на поведение танка в реальном бою. Написал «будь агрессивным» — танк атакует. Написал «береги здоровье» — уклоняется. Это живая демонстрация что промпт = инструкция для машины.</p>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn secondary" onclick="go(4)">← Назад</button>
+    <button class="btn green" onclick="go(0)">↺ Начать снова</button>
+  </div>
+</div>
+
+<script>
+// ===== NAVIGATION =====
+let currentScreen = 0;
+function go(n) {
+  document.getElementById('s'+currentScreen).classList.remove('active');
+  currentScreen = n;
+  document.getElementById('s'+n).classList.add('active');
+  if (n === 2) initSim();
+  if (n === 4) initRadarDemo();
+}
+
+// ===== SIMULATION =====
+const C = document.getElementById('arena');
+const ctx = C ? C.getContext('2d') : null;
+let simRunning = false, simAF = null;
+const W = 380, H = 380;
+
+let myTank = { x:80, y:190, angle:0, radarAngle:0, hp:100, color:'#3b82f6' };
+let enemies = [
+  { x:300, y:100, angle:180, vx:-0.8, vy:0.5, hp:100, color:'#ef4444' },
+  { x:320, y:280, angle:210, vx:-0.6, vy:-0.7, hp:100, color:'#f97316' },
+];
+let bullets = [];
+let events = [];
+let frameCount = 0;
+
+function addEvent(type, text) {
+  events.unshift({ type, text, age: 0 });
+  if (events.length > 8) events.pop();
+  const log = document.getElementById('eventLog');
+  if (!log) return;
+  const cls = type === 'scan' ? 'ev-scan' : type === 'hit' ? 'ev-hit' : type === 'wall' ? 'ev-wall' : type === 'fire' ? 'ev-fire' : 'ev-move';
+  const div = document.createElement('div');
+  div.className = 'event-item ' + cls;
+  div.textContent = text;
+  log.insertBefore(div, log.firstChild);
+  if (log.children.length > 8) log.removeChild(log.lastChild);
+}
+
+function drawTank(c, t, isPlayer) {
+  c.save();
+  c.translate(t.x, t.y);
+  c.rotate(t.angle * Math.PI / 180);
+  // body
+  c.fillStyle = isPlayer ? '#1e40af' : '#7f1d1d';
+  c.fillRect(-16, -11, 32, 22);
+  // turret
+  c.fillStyle = isPlayer ? '#3b82f6' : '#ef4444';
+  c.beginPath(); c.arc(0, 0, 9, 0, Math.PI*2); c.fill();
+  // barrel
+  c.strokeStyle = isPlayer ? '#7dd3fc' : '#fca5a5';
+  c.lineWidth = 3;
+  c.beginPath(); c.moveTo(0,0); c.lineTo(22,0); c.stroke();
+  c.restore();
+  // radar beam
+  if (isPlayer) {
+    c.save();
+    c.translate(t.x, t.y);
+    c.rotate(t.radarAngle * Math.PI / 180);
+    c.strokeStyle = 'rgba(74,222,128,0.6)';
+    c.lineWidth = 1.5;
+    c.setLineDash([4,4]);
+    c.beginPath(); c.moveTo(0,0); c.lineTo(160, 0); c.stroke();
+    c.setLineDash([]);
+    // radar sweep arc
+    c.fillStyle = 'rgba(74,222,128,0.06)';
+    c.beginPath();
+    c.moveTo(0,0);
+    c.arc(0, 0, 160, -0.2, 0.2);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+}
+
+function drawBullet(c, b) {
+  c.beginPath();
+  c.arc(b.x, b.y, 4, 0, Math.PI*2);
+  c.fillStyle = b.owner === 'player' ? '#a5b4fc' : '#fca5a5';
+  c.fill();
+}
+
+function simStep() {
+  if (!ctx) return;
+  frameCount++;
+  ctx.clearRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  for(let i=0;i<W;i+=40) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,H); ctx.stroke(); }
+  for(let j=0;j<H;j+=40) { ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(W,j); ctx.stroke(); }
+
+  // radar rotate
+  myTank.radarAngle += 3;
+  myTank.angle += 0.3;
+
+  // move enemies
+  enemies.forEach(e => {
+    e.x += e.vx; e.y += e.vy;
+    if(e.x < 20 || e.x > W-20) { e.vx *= -1; addEvent('wall', '⚠️ on_hit_wall (враг)'); }
+    if(e.y < 20 || e.y > H-20) { e.vy *= -1; }
+    e.angle = Math.atan2(e.vy, e.vx) * 180/Math.PI;
+  });
+
+  // check radar scan
+  enemies.forEach(e => {
+    const ra = myTank.radarAngle * Math.PI/180;
+    const dx = e.x - myTank.x, dy = e.y - myTank.y;
+    const angle = Math.atan2(dy, dx);
+    const diff = Math.abs(angle - ra);
+    if(diff < 0.25 || diff > Math.PI*2-0.25) {
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(frameCount % 20 === 0) addEvent('scan', `📡 on_scanned_bot (dist: ${Math.round(dist)})`);
+    }
+  });
+
+  // player shoot
+  if(frameCount % 45 === 0) {
+    const ra = myTank.radarAngle * Math.PI/180;
+    bullets.push({ x: myTank.x, y: myTank.y, vx: Math.cos(ra)*7, vy: Math.sin(ra)*7, owner:'player', life:60 });
+    addEvent('fire', '💥 set_fire(2.0)');
+  }
+
+  // enemy shoot
+  if(frameCount % 70 === 0 && enemies.length > 0) {
+    const e = enemies[0];
+    const dx = myTank.x - e.x, dy = myTank.y - e.y;
+    const d = Math.sqrt(dx*dx+dy*dy);
+    bullets.push({ x:e.x, y:e.y, vx:dx/d*5, vy:dy/d*5, owner:'enemy', life:80 });
+  }
+
+  // move bullets
+  bullets = bullets.filter(b => {
+    b.x += b.vx; b.y += b.vy; b.life--;
+    if(b.life <= 0) return false;
+    // hit player
+    if(b.owner==='enemy') {
+      const dx=b.x-myTank.x, dy=b.y-myTank.y;
+      if(Math.sqrt(dx*dx+dy*dy)<16) {
+        addEvent('hit','🔴 on_hit_by_bullet!');
+        myTank.hp = Math.max(0, myTank.hp-8);
+        return false;
+      }
+    }
+    // hit enemy
+    if(b.owner==='player') {
+      for(let i=enemies.length-1;i>=0;i--) {
+        const dx=b.x-enemies[i].x, dy=b.y-enemies[i].y;
+        if(Math.sqrt(dx*dx+dy*dy)<16) {
+          addEvent('fire','✅ on_bullet_hit!');
+          enemies[i].hp -= 12;
+          if(enemies[i].hp<=0) enemies.splice(i,1);
+          return false;
+        }
+      }
+    }
+    return true;
+  });
+
+  // draw
+  bullets.forEach(b => drawBullet(ctx, b));
+  enemies.forEach(e => drawTank(ctx, e, false));
+  drawTank(ctx, myTank, true);
+
+  // HP bars
+  function hpBar(x,y,hp,color) {
+    ctx.fillStyle='#1e293b'; ctx.fillRect(x-20,y-28,40,6);
+    ctx.fillStyle=color; ctx.fillRect(x-20,y-28,40*hp/100,6);
+  }
+  hpBar(myTank.x, myTank.y, myTank.hp, '#3b82f6');
+  enemies.forEach(e => hpBar(e.x, e.y, e.hp, '#ef4444'));
+
+  // respawn enemies
+  if(enemies.length === 0) {
+    enemies = [
+      { x:300, y:100, angle:180, vx:-0.8, vy:0.5, hp:100, color:'#ef4444' },
+      { x:320, y:280, angle:210, vx:-0.6, vy:-0.7, hp:100, color:'#f97316' },
+    ];
+    myTank.hp = 100;
+    addEvent('scan','🏆 on_won_round! Перезапуск...');
+  }
+
+  if(simRunning) simAF = requestAnimationFrame(simStep);
+}
+
+function toggleSim() {
+  simRunning = !simRunning;
+  const btn = document.getElementById('btnStart');
+  if(simRunning) { btn.textContent='⏸ Пауза'; simStep(); }
+  else { btn.textContent='▶ Продолжить'; cancelAnimationFrame(simAF); }
+}
+
+function resetSim() {
+  simRunning = false;
+  cancelAnimationFrame(simAF);
+  document.getElementById('btnStart').textContent='▶ Запустить';
+  myTank = { x:80, y:190, angle:0, radarAngle:0, hp:100 };
+  enemies = [
+    { x:300, y:100, angle:180, vx:-0.8, vy:0.5, hp:100 },
+    { x:320, y:280, angle:210, vx:-0.6, vy:-0.7, hp:100 },
+  ];
+  bullets=[]; events=[]; frameCount=0;
+  const log = document.getElementById('eventLog');
+  if(log) log.innerHTML='<div style="color:#475569;font-size:0.85em;">Нажми «Запустить» чтобы увидеть события...</div>';
+  if(ctx) ctx.clearRect(0,0,W,H);
+}
+
+function initSim() { resetSim(); }
+
+// ===== RADAR DEMO =====
+const RC = document.getElementById('radarDemo');
+const rctx = RC ? RC.getContext('2d') : null;
+let radarAF=null, radarMode=0, radarAngle=0, lockAngle=30;
+
+function selectRadar(n) {
+  [1,2,3].forEach(i => document.getElementById('rc'+i).classList.remove('active'));
+  document.getElementById('rc'+n).classList.add('active');
+  radarMode=n;
+  const descs = {
+    1:'Круговой обзор — видишь всю арену, но каждого врага только раз в оборот. Хорошо для начала боя.',
+    2:'Зафиксировать на враге — видишь его постоянно, стреляешь точнее. Риск: не видишь остальных.',
+    3:'Качание — смотришь в одну сторону. Хорошо если враг обычно атакует с одной стороны.'
+  };
+  document.getElementById('radarDesc').textContent = descs[n];
+  if(!radarAF) animateRadar();
+}
+
+function animateRadar() {
+  if(!rctx) return;
+  rctx.clearRect(0,0,300,300);
+  const cx=150,cy=150;
+  // background
+  rctx.fillStyle='#0f172a'; rctx.fillRect(0,0,300,300);
+  // grid
+  rctx.strokeStyle='#1e293b'; rctx.lineWidth=1;
+  for(let i=0;i<300;i+=50){rctx.beginPath();rctx.moveTo(i,0);rctx.lineTo(i,300);rctx.stroke();}
+  for(let j=0;j<300;j+=50){rctx.beginPath();rctx.moveTo(0,j);rctx.lineTo(300,j);rctx.stroke();}
+  // enemies
+  const enPos=[{x:220,y:80},{x:240,y:220},{x:100,y:240}];
+  enPos.forEach(e=>{
+    rctx.beginPath(); rctx.arc(e.x,e.y,10,0,Math.PI*2);
+    rctx.fillStyle='#7f1d1d'; rctx.fill();
+    rctx.strokeStyle='#ef4444'; rctx.lineWidth=1.5; rctx.stroke();
+  });
+
+  // radar based on mode
+  if(radarMode===1) { radarAngle=(radarAngle+2)%360; }
+  else if(radarMode===2) { lockAngle+=1.5; radarAngle=30+Math.sin(lockAngle*0.05)*15; }
+  else if(radarMode===3) { radarAngle=90+Math.sin(Date.now()*0.003)*40; }
+
+  const ra=radarAngle*Math.PI/180;
+  // sweep area
+  rctx.fillStyle='rgba(74,222,128,0.08)';
+  rctx.beginPath(); rctx.moveTo(cx,cy);
+  rctx.arc(cx,cy,140,ra-0.3,ra+0.3); rctx.closePath(); rctx.fill();
+  // beam
+  rctx.strokeStyle='rgba(74,222,128,0.8)'; rctx.lineWidth=2; rctx.setLineDash([]);
+  rctx.beginPath(); rctx.moveTo(cx,cy); rctx.lineTo(cx+Math.cos(ra)*140,cy+Math.sin(ra)*140); rctx.stroke();
+
+  // check if beam hits enemy
+  enPos.forEach(e=>{
+    const ea=Math.atan2(e.y-cy,e.x-cx);
+    const diff=Math.abs(ea-ra);
+    if(diff<0.3||diff>Math.PI*2-0.3){
+      rctx.beginPath(); rctx.arc(e.x,e.y,16,0,Math.PI*2);
+      rctx.strokeStyle='#4ade80'; rctx.lineWidth=2; rctx.stroke();
+      rctx.fillStyle='rgba(74,222,128,0.15)'; rctx.fill();
+    }
+  });
+
+  // my tank
+  rctx.fillStyle='#1e40af'; rctx.fillRect(cx-14,cy-10,28,20);
+  rctx.beginPath(); rctx.arc(cx,cy,8,0,Math.PI*2);
+  rctx.fillStyle='#3b82f6'; rctx.fill();
+
+  radarAF=requestAnimationFrame(animateRadar);
+}
+
+function initRadarDemo() { if(!radarAF) animateRadar(); }
+</script>
+</body>
+</html>

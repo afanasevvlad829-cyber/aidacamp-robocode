@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 1 — Знакомство с ареной | Tank Royale</title>
+<style>
+  :root {
+    --accent: #22c55e;
+    --accent2: #3b82f6;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --code-bg: #0d1117;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .topbar a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .topbar a:hover { color: var(--accent); }
+  .lesson-badge { background: var(--accent); color: #000; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 20px; }
+  .container { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); margin-bottom: 32px; font-size: 1.05rem; }
+  .meta-row { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .meta-chip { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .meta-chip .icon { font-size: 16px; }
+  h2 { font-size: 1.3rem; font-weight: 700; margin: 36px 0 12px; color: var(--accent2); }
+  h3 { font-size: 1.05rem; font-weight: 600; margin: 24px 0 8px; }
+  p { margin-bottom: 14px; }
+  ul, ol { margin: 0 0 16px 24px; }
+  li { margin-bottom: 6px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 20px 0; }
+  .card.goal { border-left: 4px solid var(--accent); }
+  .card.task { border-left: 4px solid var(--accent2); }
+  .card.warn { border-left: 4px solid var(--warn); }
+  .card.tip { border-left: 4px solid #a855f7; }
+  .card-title { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+  .card.goal .card-title { color: var(--accent); }
+  .card.task .card-title { color: var(--accent2); }
+  .card.warn .card-title { color: var(--warn); }
+  .card.tip .card-title { color: #a855f7; }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; overflow-x: auto; margin: 16px 0; font-family: 'Consolas', 'Fira Code', monospace; font-size: 14px; line-height: 1.6; }
+  code { font-family: 'Consolas', 'Fira Code', monospace; font-size: 0.9em; background: var(--code-bg); padding: 2px 6px; border-radius: 4px; color: #7dd3fc; }
+  .step-list { list-style: none; margin: 0 0 16px; padding: 0; counter-reset: steps; }
+  .step-list li { counter-increment: steps; display: flex; gap: 14px; margin-bottom: 16px; align-items: flex-start; }
+  .step-list li::before { content: counter(steps); background: var(--accent2); color: #fff; font-weight: 700; font-size: 13px; min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #000; font-weight: 700; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-size: 0.95rem; transition: opacity .2s; }
+  .btn:hover { opacity: 0.85; }
+  .btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn.disabled { background: var(--border); color: var(--muted); pointer-events: none; }
+  .highlight { color: var(--accent); font-weight: 600; }
+  .check-list { list-style: none; margin: 0; padding: 0; }
+  .check-list li { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .check-list li::before { content: "✓"; color: var(--accent); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .arena-diagram { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; font-family: monospace; font-size: 13px; color: var(--accent); margin: 16px 0; text-align: center; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 1 из 10</span>
+</div>
+
+<div class="container">
+
+  <h1><span>Урок 1.</span> Знакомство с ареной</h1>
+  <p class="subtitle">Что такое Robocode Tank Royale и как устроен мир, где живут наши танки</p>
+
+  <div class="meta-row">
+    <div class="meta-chip"><span class="icon">⏱</span> 15–20 минут</div>
+    <div class="meta-chip"><span class="icon">🎯</span> 10–14 лет</div>
+    <div class="meta-chip"><span class="icon">🐍</span> Python</div>
+    <div class="meta-chip"><span class="icon">💡</span> Без предыдущего опыта</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Понять, что такое Robocode Tank Royale, запустить готового бота и увидеть,
+    как он двигается на арене. Написать свои первые три строки Python-кода для танка.</p>
+  </div>
+
+  <h2>1. Что такое Robocode Tank Royale?</h2>
+  <p>Представь себе арену — квадратное поле 800 × 600 пикселей. На этой арене
+  живут <strong>танки</strong>. Каждый танк — это программа, которую ты написал на Python.
+  Танки ездят, крутят башню, стреляют и пытаются выжить.</p>
+
+  <p>Ты не управляешь танком руками — ты пишешь <span class="highlight">алгоритм</span>:
+  набор правил «если вижу врага — стреляй», «если врезался в стену — разворачивайся».
+  Побеждает самый умный алгоритм, а не самая быстрая рука.</p>
+
+  <div class="arena-diagram">
+┌─────────────────────────────────────────┐
+│  x=0,y=0                    x=800,y=0  │
+│  ┌───────────────────────────────────┐  │
+│  │                                   │  │
+│  │   🔵 Твой танк                    │  │
+│  │         ↑                         │  │
+│  │    gun /                          │  │
+│  │                    🔴 Враг        │  │
+│  │                                   │  │
+│  └───────────────────────────────────┘  │
+│  x=0,y=600                x=800,y=600  │
+└─────────────────────────────────────────┘
+Арена 800 × 600 у.е. • центр (400, 300)
+  </div>
+
+  <h2>2. Из чего состоит танк?</h2>
+  <div class="card">
+    <ul class="check-list">
+      <li><strong>Корпус (body)</strong> — ездит вперёд/назад, поворачивает влево/вправо</li>
+      <li><strong>Пушка (gun)</strong> — крутится независимо от корпуса, стреляет</li>
+      <li><strong>Радар (radar)</strong> — вращается, обнаруживает врагов в секторе обзора</li>
+      <li><strong>Очки здоровья (energy)</strong> — начинаем с 100, теряем при попадании</li>
+    </ul>
+  </div>
+
+  <h2>3. Как это работает технически?</h2>
+  <p>Сервер Robocode Tank Royale запущен по адресу
+  <code>ws://159.194.223.55:7654</code>. Твой Python-бот подключается к нему
+  через интернет (WebSocket) и получает команды каждый <em>тик</em> (1 тик ≈ 1/30 секунды).</p>
+
+  <ol class="step-list">
+    <li>Сервер присылает боту состояние арены: где ты, где враги, сколько HP</li>
+    <li>Твой Python-код решает что делать в этом тике</li>
+    <li>Бот отправляет команды серверу: «двигаться», «повернуть», «стрелять»</li>
+    <li>Сервер отрисовывает следующий кадр — и всё повторяется</li>
+  </ol>
+
+  <h2>4. Установка Python-библиотеки</h2>
+  <p>Нам нужна библиотека <code>robocode-tank-royale</code>.
+  Открой терминал и введи:</p>
+
+  <pre>pip install robocode-tank-royale</pre>
+
+  <div class="card warn">
+    <div class="card-title">⚠️ Если pip не найден</div>
+    <p>Попробуй <code>pip3 install robocode-tank-royale</code> или
+    <code>python -m pip install robocode-tank-royale</code></p>
+  </div>
+
+  <h2>5. Первый бот — «Стоячий камень»</h2>
+  <p>Создай файл <code>my_bot.py</code> и скопируй этот код:</p>
+
+  <pre><span style="color:#6a9955"># my_bot.py — урок 1: просто стоять на месте</span>
+<span style="color:#c586c0">from</span> <span style="color:#9cdcfe">robocode_tank_royale.bot_api</span> <span style="color:#c586c0">import</span> Bot, BotInfo
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">MyFirstBot</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(<span style="color:#9cdcfe">self</span>):
+        <span style="color:#6a9955"># Этот метод вызывается каждый ход</span>
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#6a9955"># Пока ничего не делаем — просто стоим</span>
+            <span style="color:#9cdcfe">self</span>.go()  <span style="color:#6a9955"># ОБЯЗАТЕЛЬНО вызывай go() в конце каждого хода!</span>
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(
+        name=<span style="color:#ce9178">"MyFirstBot"</span>,
+        version=<span style="color:#ce9178">"1.0"</span>,
+        authors=[<span style="color:#ce9178">"Моё имя"</span>],
+    )
+    bot = MyFirstBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <p>Запусти командой:</p>
+  <pre>python my_bot.py</pre>
+
+  <p>В браузере открой <a href="https://ai.aidacamp.ru/docs/gui/" target="_blank" style="color:var(--accent2)">онлайн-GUI</a>
+  и подключись к серверу <code>159.194.223.55:7654</code>, чтобы увидеть свой танк.</p>
+
+  <div class="card tip">
+    <div class="card-title">💡 Почему go() обязателен?</div>
+    <p>Метод <code>go()</code> — это как кнопка «Отправить». Пока ты не вызвал <code>go()</code>,
+    сервер ждёт команды от тебя. Если забудешь — бот зависнет и его засчитают как AFK.</p>
+  </div>
+
+  <h2>6. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Установить библиотеку через pip</li>
+      <li>Создать файл <code>my_bot.py</code> и запустить его</li>
+      <li>Убедиться, что бот появился на арене (увидеть в GUI)</li>
+      <li><strong>Бонус:</strong> поменяй своё имя в <code>authors</code> и название бота в <code>name</code></li>
+    </ol>
+  </div>
+
+  <h2>7. Что узнали на этом уроке</h2>
+  <ul class="check-list">
+    <li>Robocode Tank Royale — это бои танков, которыми управляет Python-код</li>
+    <li>Арена 800×600, танк состоит из корпуса, пушки и радара</li>
+    <li>Бот подключается к серверу по WebSocket</li>
+    <li>Метод <code>run()</code> вызывается каждый ход, <code>go()</code> отправляет команды</li>
+  </ul>
+
+  <div class="nav-footer">
+    <span class="btn secondary disabled">← Предыдущий</span>
+    <a href="lesson-02.html" class="btn">Урок 2: Движение →</a>
+  </div>
+
+</div>
+</body>
+</html>

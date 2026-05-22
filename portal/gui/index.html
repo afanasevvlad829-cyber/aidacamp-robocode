@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Robocode Tank Royale Viewer</title>
+    <!-- Патч настроек: до загрузки JS-модуля -->
+    <script>
+      (function() {
+        var KEY = 'tank-royale-viewer-settings';
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+          if (!saved.scanOpacity || saved.scanOpacity <= 5) saved.scanOpacity = 35;
+          if (!saved.url || saved.url === 'ws://localhost:7654') saved.url = 'wss://ai.aidacamp.ru/robocode-ws';
+          localStorage.setItem(KEY, JSON.stringify(saved));
+        } catch(e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/docs/gui/assets/index-DPXOyH1C.js"></script>
+    <link rel="stylesheet" crossorigin href="/docs/gui/assets/index-lZNtHIGa.css">
+    <style>
+      /* ── Арена: светло-синий фон с сеткой ── */
+      #arena {
+        background:
+          linear-gradient(rgba(100,180,255,.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(100,180,255,.04) 1px, transparent 1px),
+          radial-gradient(ellipse at 50% 50%, #0d2035 0%, #071525 100%);
+        background-size: 40px 40px, 40px 40px, 100% 100%;
+      }
+      /* ── Canvas: smooth (no pixelated — даёт 8-bit вид) ── */
+      #arena canvas {
+        image-rendering: auto;
+        filter: contrast(1.05) brightness(1.1);
+      }
+      /* ── Status bar: чуть прозрачнее ── */
+      #status-bar > span {
+        backdrop-filter: blur(4px);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast"></div>
+    <div id="status-bar">
+      <span id="status"></span>
+      <span id="round-info"></span>
+      <span id="turn-info"></span>
+    </div>
+    <button id="settings-btn" data-tooltip="Settings">&#9881;</button>
+    <div id="settings-panel">
+      <label>
+        Server URL
+        <input type="text" id="server-url" value="wss://ai.aidacamp.ru/robocode-ws" />
+      </label>
+      <label>
+        Secret (optional)
+        <input type="password" id="server-secret" value="" placeholder="Leave blank if not required" />
+      </label>
+      <label class="slider">
+        <span class="slider-label">Scan arc opacity</span>
+        <input type="range" id="scan-opacity" min="0" max="100" value="35" />
+        <span id="scan-opacity-value">35%</span>
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" id="debug-log" />
+        Enable debug logging
+      </label>
+      <div class="settings-divider"></div>
+      <div class="settings-section">
+        <span class="settings-section-title">Arena Logo</span>
+        <div class="settings-button-row">
+          <button type="button" id="upload-logo-btn"><i class="fa-solid fa-folder-open"></i> Upload</button>
+          <button type="button" id="clear-logo-btn" class="danger"><i class="fa-solid fa-trash"></i> Remove</button>
+        </div>
+        <input type="file" id="upload-logo-file" accept="image/*" style="display: none" />
+        <label class="slider">
+          <span class="slider-label">Opacity</span>
+          <input type="range" id="logo-opacity" min="5" max="100" value="50" />
+          <span id="logo-opacity-value">50%</span>
+        </label>
+        <label class="slider">
+          <span class="slider-label">Size</span>
+          <input type="range" id="logo-size" min="10" max="100" value="50" />
+          <span id="logo-size-value">50%</span>
+        </label>
+      </div>
+      <div class="settings-divider"></div>
+      <div class="settings-section">
+        <span class="settings-section-title">OpenSkill Ratings</span>
+        <div class="settings-row-with-actions">
+          <label class="checkbox">
+            <input type="checkbox" id="show-ratings" checked />
+            Show skill ratings
+          </label>
+          <div class="settings-section-actions">
+            <button id="import-ratings-btn" type="button" class="icon-btn" data-tooltip="Import"><i class="fa-solid fa-file-import"></i></button>
+            <button id="export-ratings-btn" type="button" class="icon-btn" data-tooltip="Export"><i class="fa-solid fa-file-export"></i></button>
+            <button id="reset-ratings-btn" type="button" class="icon-btn danger" data-tooltip="Reset"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          <input type="file" id="import-ratings-file" accept=".json" style="display: none" />
+        </div>
+        <label>Ranked games threshold
+          <input type="number" id="ranked-games-threshold" min="1" max="100" value="20" />
+        </label>
+        <label>Provisional games threshold
+          <input type="number" id="provisional-games-threshold" min="1" max="200" value="50" />
+        </label>
+        <div class="settings-param-row">
+          <label class="param-input">μ<input type="number" id="rating-mu" min="0" max="5000" value="25" /></label>
+          <label class="param-input">σ<input type="number" id="rating-sigma" min="0" max="1000" step="0.001" value="8.333" /></label>
+          <label class="param-input">β<input type="number" id="rating-beta" min="0" max="1000" step="0.001" value="4.167" /></label>
+          <label class="param-input">τ<input type="number" id="rating-tau" min="0" max="100" step="0.001" value="0.083" /></label>
+        </div>
+      </div>
+    </div>
+    <div id="bot-list-container">
+      <div id="waiting-message">Waiting for bots to connect...</div>
+      <h2 id="bot-list-header">Connected Bots</h2>
+      <table id="bot-list">
+        <thead><tr><th>Bot</th><th>Tier</th><th>Rating</th><th>Author</th><th>Description</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="results-backdrop"></div>
+    <div id="results-container">
+      <h2>Battle Results</h2>
+      <table id="results-table">
+        <thead><tr>
+          <th>#</th><th>Bot</th><th>Tier</th><th>Rating</th><th>Total</th>
+          <th>Survival</th><th>(bonus)</th><th>Bullet Dmg</th><th>(bonus)</th>
+          <th>Ram Dmg</th><th>(bonus)</th><th>1sts</th><th>2nds</th><th>3rds</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="arena"></div>
+  </body>
+</html>

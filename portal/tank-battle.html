@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Битва Танков — Полный гайд | АйДаКемп</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060b18;
+  --surface: #0d1629;
+  --surface2: #131f38;
+  --border: #1e2d4a;
+  --blue: #3b7cf4;
+  --blue-light: #7aabff;
+  --orange: #f97316;
+  --orange-light: #fb923c;
+  --green: #22d3a0;
+  --red: #f43f5e;
+  --yellow: #fbbf24;
+  --purple: #a78bfa;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --font-display: 'Unbounded', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-code: 'JetBrains Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.7; font-size: 16px; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(6,11,24,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px; display: flex; align-items: center; gap: 0; height: 60px;
+  overflow-x: auto; white-space: nowrap;
+}
+.nav-logo { font-family: var(--font-display); font-size: 0.85em; font-weight: 700; color: var(--blue-light); margin-right: 32px; flex-shrink: 0; }
+nav a { color: var(--muted); text-decoration: none; font-size: 0.8em; padding: 6px 14px; border-radius: 6px; transition: all 0.2s; flex-shrink: 0; }
+nav a:hover { color: var(--text); background: var(--surface2); }
+
+/* LAYOUT */
+.container { max-width: 1000px; margin: 0 auto; padding: 0 32px; }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #060b18 0%, #0a1628 50%, #0d1e3a 100%);
+  padding: 80px 32px 64px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 800px 400px at 50% 0%, rgba(59,124,244,0.12) 0%, transparent 70%);
+}
+.hero-tag { display: inline-block; background: rgba(59,124,244,0.15); border: 1px solid rgba(59,124,244,0.4); color: var(--blue-light); font-size: 0.75em; font-weight: 600; padding: 4px 14px; border-radius: 20px; margin-bottom: 20px; letter-spacing: 1px; text-transform: uppercase; }
+.hero h1 { font-family: var(--font-display); font-size: clamp(2em, 6vw, 3.6em); font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
+.hero h1 span { color: var(--orange); }
+.hero p { color: var(--muted); font-size: 1.1em; max-width: 620px; margin: 0 auto 32px; }
+.hero-meta { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+.hero-badge { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.85em; }
+.hero-badge strong { color: var(--text); }
+
+/* SECTIONS */
+section { padding: 64px 0; border-top: 1px solid var(--border); }
+section:first-of-type { border-top: none; }
+.section-tag { font-size: 0.7em; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; }
+h2 { font-family: var(--font-display); font-size: clamp(1.4em, 3vw, 2em); font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+h3 { font-family: var(--font-display); font-size: 1.1em; font-weight: 700; margin-bottom: 12px; }
+p { color: #94a3b8; line-height: 1.8; margin-bottom: 16px; }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--text); }
+
+/* CARDS */
+.cards { display: grid; gap: 16px; margin: 24px 0; }
+.cards-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.cards-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 24px;
+  transition: all 0.2s;
+}
+.card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.card-icon { font-size: 2em; margin-bottom: 12px; }
+.card h4 { font-family: var(--font-display); font-size: 0.9em; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.card p { font-size: 0.9em; color: var(--muted); margin: 0; }
+.card .badge { display: inline-block; font-size: 0.7em; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-top: 10px; }
+.badge-blue { background: rgba(59,124,244,0.2); color: var(--blue-light); }
+.badge-orange { background: rgba(249,115,22,0.2); color: var(--orange-light); }
+.badge-green { background: rgba(34,211,160,0.2); color: var(--green); }
+.badge-purple { background: rgba(167,139,250,0.2); color: var(--purple); }
+
+/* PLATFORM CARDS */
+.platform-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+}
+.platform-header {
+  padding: 24px; display: flex; align-items: center; gap: 16px;
+}
+.platform-icon { font-size: 2.5em; flex-shrink: 0; }
+.platform-info h3 { font-family: var(--font-display); font-size: 1.1em; margin-bottom: 4px; }
+.platform-info p { font-size: 0.85em; color: var(--muted); margin: 0; }
+.platform-body { padding: 0 24px 24px; }
+.platform-body ul { list-style: none; padding: 0; }
+.platform-body li { padding: 6px 0; font-size: 0.9em; color: #94a3b8; padding-left: 20px; position: relative; }
+.platform-body li::before { content: '→'; position: absolute; left: 0; color: var(--blue); }
+.platform-link { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); color: var(--blue-light); text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.8em; margin-top: 12px; transition: all 0.2s; }
+.platform-link:hover { background: rgba(59,124,244,0.1); border-color: var(--blue); }
+
+/* CODE */
+.code-wrap {
+  background: #020810; border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; margin: 20px 0;
+}
+.code-header {
+  background: var(--surface); padding: 10px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.code-header span { font-size: 0.75em; color: var(--muted); font-family: var(--font-code); }
+.code-dots { display: flex; gap: 6px; }
+.code-dots i { width: 10px; height: 10px; border-radius: 50%; }
+pre {
+  padding: 20px 22px; overflow-x: auto;
+  font-family: var(--font-code); font-size: 0.85em; line-height: 1.8;
+  tab-size: 4;
+}
+.cm { color: #4a5568; }
+.kw { color: #f97316; }
+.fn { color: #60a5fa; }
+.st { color: #34d399; }
+.nm { color: #fbbf24; }
+.ev { color: #a78bfa; }
+.op { color: #94a3b8; }
+.tx { color: #e2e8f0; }
+
+/* HIGHLIGHT BOX */
+.highlight {
+  border-radius: 12px; padding: 20px 24px; margin: 20px 0;
+  border-left: 3px solid;
+}
+.highlight-blue { background: rgba(59,124,244,0.08); border-color: var(--blue); }
+.highlight-orange { background: rgba(249,115,22,0.08); border-color: var(--orange); }
+.highlight-green { background: rgba(34,211,160,0.08); border-color: var(--green); }
+.highlight-red { background: rgba(244,63,94,0.08); border-color: var(--red); }
+.highlight p { margin: 0; font-size: 0.95em; }
+.highlight-title { font-weight: 600; color: var(--text); margin-bottom: 6px; font-size: 0.9em; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; margin: 20px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+th { background: var(--surface2); color: var(--text); font-weight: 600; padding: 12px 16px; text-align: left; font-family: var(--font-display); font-size: 0.8em; }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: #94a3b8; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* STEPS */
+.steps { counter-reset: step; display: flex; flex-direction: column; gap: 0; margin: 24px 0; }
+.step { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+.step:last-child { border-bottom: none; }
+.step-num {
+  counter-increment: step;
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(59,124,244,0.15); border: 1px solid rgba(59,124,244,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 0.8em; font-weight: 700; color: var(--blue-light);
+}
+.step-content h4 { font-family: var(--font-display); font-size: 0.9em; margin-bottom: 6px; color: var(--text); }
+.step-content p { font-size: 0.9em; margin: 0; }
+
+/* AGE TRACK */
+.age-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 24px 0; }
+.age-track { border-radius: 12px; padding: 20px; text-align: center; }
+.age-track .age-range { font-family: var(--font-display); font-size: 1.4em; font-weight: 900; margin-bottom: 6px; }
+.age-track .age-platform { font-size: 0.8em; font-weight: 600; margin-bottom: 10px; }
+.age-track p { font-size: 0.8em; margin: 0; }
+.track-1 { background: rgba(59,124,244,0.1); border: 1px solid rgba(59,124,244,0.3); }
+.track-1 .age-range { color: var(--blue-light); }
+.track-2 { background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.3); }
+.track-2 .age-range { color: var(--orange); }
+.track-3 { background: rgba(34,211,160,0.1); border: 1px solid rgba(34,211,160,0.3); }
+.track-3 .age-range { color: var(--green); }
+.track-4 { background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.3); }
+.track-4 .age-range { color: var(--purple); }
+
+/* LEVELS */
+.levels { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+.level-row { display: grid; grid-template-columns: 60px 120px 1fr auto; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+.level-num { font-family: var(--font-display); font-size: 1.6em; font-weight: 900; text-align: center; }
+.level-title { font-family: var(--font-display); font-size: 0.8em; font-weight: 700; }
+.level-desc { font-size: 0.85em; color: var(--muted); }
+.level-bonus { font-size: 0.8em; font-weight: 600; white-space: nowrap; }
+@media(max-width: 600px) {
+  .level-row { grid-template-columns: 40px 1fr; grid-template-rows: auto auto auto; }
+  .level-bonus { grid-column: 2; }
+}
+
+/* ARCH */
+.arch { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; margin: 20px 0; }
+.arch-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.arch-box { padding: 10px 18px; border-radius: 8px; text-align: center; font-size: 0.85em; font-weight: 600; line-height: 1.4; min-width: 120px; }
+.arch-arrow { color: var(--muted); font-size: 1.3em; }
+.abox-tank { background: rgba(59,124,244,0.12); border: 1px solid rgba(59,124,244,0.4); color: var(--blue-light); }
+.abox-local { background: rgba(34,211,160,0.12); border: 1px solid rgba(34,211,160,0.4); color: var(--green); }
+.abox-gpt { background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.4); color: var(--purple); }
+.abox-event { background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.4); color: #f87171; }
+.arch-divider { text-align: center; color: var(--border); font-size: 0.8em; margin: 6px 0; }
+.arch-label { font-size: 0.7em; color: var(--muted); margin-top: 4px; }
+
+/* SCHEDULE */
+.schedule { display: flex; flex-direction: column; gap: 0; margin: 24px 0; }
+.sched-item { display: grid; grid-template-columns: 130px 1fr; gap: 0; }
+.sched-time { padding: 16px 16px 16px 0; font-family: var(--font-code); font-size: 0.8em; color: var(--blue-light); font-weight: 600; border-right: 2px solid var(--border); text-align: right; }
+.sched-body { padding: 16px 0 16px 20px; position: relative; }
+.sched-body::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); position: absolute; left: -5px; top: 22px; }
+.sched-body h4 { font-family: var(--font-display); font-size: 0.85em; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+.sched-body p { font-size: 0.85em; margin: 0; }
+
+/* GM BOX */
+.gm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 20px 0; }
+.gm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.gm-card h4 { font-family: var(--font-display); font-size: 0.85em; font-weight: 700; margin-bottom: 8px; }
+.gm-card ul { list-style: none; padding: 0; }
+.gm-card li { font-size: 0.85em; color: var(--muted); padding: 3px 0 3px 16px; position: relative; }
+.gm-card li::before { content: '·'; position: absolute; left: 4px; color: var(--orange); }
+
+/* PROMPT QUALITY */
+.pq-table { margin: 20px 0; display: flex; flex-direction: column; gap: 8px; }
+.pq-row { display: grid; grid-template-columns: 100px 1fr; gap: 12px; align-items: start; }
+.pq-label { font-size: 0.75em; font-weight: 700; padding: 6px 10px; border-radius: 6px; text-align: center; }
+.pq-text { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-family: var(--font-code); font-size: 0.78em; line-height: 1.6; color: #94a3b8; }
+.pq-bad .pq-label { background: rgba(244,63,94,0.15); color: var(--red); }
+.pq-ok .pq-label { background: rgba(251,191,36,0.15); color: var(--yellow); }
+.pq-good .pq-label { background: rgba(34,211,160,0.15); color: var(--green); }
+.pq-best .pq-label { background: rgba(167,139,250,0.15); color: var(--purple); }
+
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 40px 32px; text-align: center; }
+footer p { color: var(--muted); font-size: 0.85em; margin: 0; }
+footer a { color: var(--blue-light); text-decoration: none; }
+
+/* UTIL */
+.gap-top { margin-top: 32px; }
+.gap-bottom { margin-bottom: 32px; }
+ul.list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+ul.list li { padding-left: 20px; position: relative; font-size: 0.9em; color: #94a3b8; }
+ul.list li::before { content: '→'; position: absolute; left: 0; color: var(--blue); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media(max-width:600px) { .two-col { grid-template-columns: 1fr; } }
+.inline-link { color: var(--blue-light); text-decoration: none; border-bottom: 1px solid rgba(122,171,255,0.3); }
+.inline-link:hover { border-color: var(--blue-light); }
+
+/* ── НОВЫЕ СЕКЦИИ ─────────────────────────────────────── */
+.three-col { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+@media(max-width:800px){ .three-col { grid-template-columns: 1fr; } }
+.card { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+.card-head { padding: 28px 24px 20px; display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+.card-head h3 { font-family: var(--font-display); font-size:1.1em; margin:0; }
+.card-body { padding: 20px 24px; background: var(--surface); }
+.check-list { list-style: none; padding:0; margin:0; }
+.check-list li { padding: 4px 0 4px 22px; position:relative; color: var(--muted); font-size:0.9em; }
+.check-list li::before { content:"✓"; position:absolute; left:0; color:var(--green); font-weight:700; }
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step-block { display: flex; gap: 24px; position:relative; padding-bottom: 32px; }
+.step-block::before { content:''; position:absolute; left:28px; top:56px; bottom:0; width:2px; background:var(--border); }
+.step-block:last-child::before { display:none; }
+.step-num { width:56px; height:56px; min-width:56px; border-radius:50%; background:var(--blue); color:white; font-family:var(--font-display); font-size:1.3em; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:1; }
+.step-body { padding-top:12px; flex:1; }
+.step-body h3 { font-family:var(--font-display); font-size:1em; margin-bottom:8px; }
+.screen-desc { background:var(--surface2); border:1px solid var(--border); border-left:3px solid var(--purple); border-radius:8px; padding:14px 16px; margin:12px 0; }
+.screen-label { font-size:0.78em; color:var(--purple); font-weight:600; margin-bottom:6px; }
+.info-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; }
+.info-card h4 { font-size:0.9em; margin-bottom:8px; }
+.info-card ul { padding-left:16px; font-size:0.85em; color:var(--muted); }
+.kbd { display:inline-block; background:var(--surface2); border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; padding:2px 8px; font-family:var(--font-code); font-size:0.82em; color:var(--blue-light); }
+.highlight-box { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--yellow); border-radius:12px; padding:24px; }
+.highlight-box h3 { font-family:var(--font-display); font-size:1em; margin-bottom:12px; }
+.kids-section h3 { font-family:var(--font-display); font-size:1em; color:var(--orange-light); margin-bottom:12px; }
+.speech-bubble { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 24px; font-style:italic; color:var(--text); position:relative; }
+.speech-bubble::before { content:'"'; font-size:3em; color:var(--blue); opacity:0.3; position:absolute; top:-10px; left:16px; font-family:Georgia,serif; }
+.tactic-card { border: 2px solid var(--border); border-radius: 12px; overflow:hidden; max-width:600px; margin-top:12px; }
+.tactic-card-header { background:var(--surface2); padding:14px 20px; display:flex; justify-content:space-between; font-family:var(--font-display); font-size:0.85em; font-weight:700; border-bottom:1px solid var(--border); }
+.tactic-card-body { padding: 16px 20px; background:var(--surface); }
+.tactic-row { display:flex; gap:16px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); }
+.tactic-row:last-child { border-bottom:none; }
+.tactic-label { font-size:0.8em; font-weight:600; color:var(--muted); min-width:130px; padding-top:2px; }
+.tactic-fill { border-bottom:1px solid var(--border); flex:1; color:var(--muted); font-size:0.85em; }
+.tactic-options { display:flex; gap:12px; flex-wrap:wrap; }
+.tactic-opt { font-size:0.8em; color:var(--muted); }
+.questions-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+@media(max-width:600px){ .questions-grid { grid-template-columns:1fr; } }
+.question-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.q-age { font-size:0.72em; font-weight:700; color:var(--blue); margin-bottom:8px; text-transform:uppercase; letter-spacing:.05em; }
+.question-card p { font-size:0.88em; color:var(--muted); font-style:italic; }
+.checklist-block { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; }
+.cl-group-title { font-family:var(--font-display); font-size:0.85em; color:var(--orange); margin-bottom:12px; }
+.cl-item { display:flex; align-items:flex-start; gap:10px; padding:6px 0; cursor:pointer; font-size:0.88em; color:var(--muted); }
+.cl-item input { margin-top:2px; accent-color:var(--green); }
+.cl-item code { background:var(--surface2); border:1px solid var(--border); padding:1px 6px; border-radius:4px; font-family:var(--font-code); font-size:0.85em; color:var(--blue-light); }
+.rules-block { display:flex; flex-direction:column; gap:16px; }
+.rule-item { display:flex; gap:20px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+.rule-num { font-family:var(--font-display); font-size:1.8em; font-weight:900; color:var(--blue); opacity:0.4; min-width:40px; }
+.rule-body h4 { margin-bottom:8px; font-size:0.95em; }
+.rule-body p { font-size:0.88em; color:var(--muted); }
+.trouble-item { border-left:3px solid var(--red); background:var(--surface); border-radius:0 10px 10px 0; padding:16px 20px; margin-bottom:12px; }
+.trouble-q { font-weight:600; font-size:0.92em; margin-bottom:8px; color:var(--red); }
+.trouble-a p { font-size:0.85em; color:var(--muted); margin-bottom:6px; }
+.trouble-a code { background:var(--surface2); border:1px solid var(--border); padding:2px 6px; border-radius:4px; font-family:var(--font-code); font-size:0.82em; color:var(--blue-light); }
+.script-block { display:flex; flex-direction:column; gap:0; }
+.script-item { display:flex; gap:20px; padding:16px 0; border-bottom:1px solid var(--border); }
+.script-item:last-child { border-bottom:none; }
+.script-time { min-width:100px; font-family:var(--font-code); font-size:0.78em; color:var(--orange); padding-top:3px; }
+.script-text { font-size:0.88em; color:var(--text); font-style:italic; }
+.data-table { width:100%; border-collapse:collapse; font-size:0.85em; }
+.data-table th { background:var(--surface2); padding:8px 12px; text-align:left; font-weight:600; color:var(--muted); font-size:0.8em; text-transform:uppercase; letter-spacing:.05em; }
+.data-table td { padding:8px 12px; border-bottom:1px solid var(--border); color:var(--text); }
+.data-table tr:last-child td { border-bottom:none; }
+.gap-top { margin-top: 24px; }
+
+
+/* ── BEGINNERS & INTRO SECTIONS ──────────────────────── */
+.video-wrap { position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:12px; border:1px solid var(--border); background:var(--surface); }
+.video-wrap iframe { position:absolute; top:0; left:0; width:100%; height:100%; border-radius:12px; }
+.video-label h3 { font-family:var(--font-display); font-size:0.95em; margin:8px 0; }
+.three-steps { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:start; gap:16px; }
+@media(max-width:700px){ .three-steps { grid-template-columns:1fr; } .ts-arrow { display:none; } }
+.ts-item { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px 20px; text-align:center; }
+.ts-num { font-family:var(--font-display); font-size:2em; font-weight:900; color:var(--blue); opacity:0.3; margin-bottom:4px; }
+.ts-icon { font-size:2.5em; margin-bottom:12px; }
+.ts-item h4 { font-family:var(--font-display); font-size:0.9em; margin-bottom:10px; }
+.ts-item p { font-size:0.85em; color:var(--muted); line-height:1.6; }
+.ts-arrow { font-size:2em; color:var(--border); padding-top:60px; align-self:start; }
+.faq-list { display:flex; flex-direction:column; gap:8px; max-width:800px; }
+.faq-item { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.faq-item summary { padding:16px 20px; cursor:pointer; font-weight:600; font-size:0.92em; list-style:none; display:flex; justify-content:space-between; align-items:center; }
+.faq-item summary::after { content:"＋"; color:var(--blue); font-size:1.1em; transition:transform 0.2s; }
+.faq-item[open] summary::after { transform:rotate(45deg); }
+.faq-item p { padding:0 20px 16px; font-size:0.88em; color:var(--muted); line-height:1.7; }
+.faq-item summary::-webkit-details-marker { display:none; }
+.intro-frame-wrap { border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--surface); }
+.intro-frame-wrap iframe { width:100%; height:680px; border:none; display:block; }
+@media(max-width:600px){ .intro-frame-wrap iframe { height:520px; } }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">🪖 АйДаКемп</div>
+  <a href="#beginners">С нуля</a>
+  <a href="#intro">Интро</a>
+  <a href="#platforms">Платформы</a>
+  <a href="#tracks">Дорожки</a>
+  <a href="#radar">Радар</a>
+  <a href="#code">Код</a>
+  <a href="#prompts">Промпты</a>
+  <a href="#gpt">GPT API</a>
+  <a href="#levels">Уровни</a>
+  <a href="#gm">Мастер игры</a>
+  <a href="#gladiabots-install">Gladiabots</a>
+  <a href="#gladiabots-bot">Первый бот</a>
+  <a href="#kids">Малышам</a>
+  <a href="#install">Установка</a>
+  <a href="#teacher-full">Гайд препода</a>
+  <a href="#schedule">День</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-tag">АйДаКемп · Однодневное событие</div>
+    <h1>Битва <span>Танков</span><br>с Искусственным Интеллектом</h1>
+    <p>Полный гайд для преподавателей и детей 7–14 лет. От блочного конструктора AI до Python и GPT API в реальном времени.</p>
+    <div class="hero-meta">
+      <div class="hero-badge">🎮 <strong>Robocode Tank Royale</strong> + Gladiabots</div>
+      <div class="hero-badge">👶 <strong>Возраст</strong> 7–14 лет</div>
+      <div class="hero-badge">⏱ <strong>Формат</strong> 1 день</div>
+      <div class="hero-badge">👥 <strong>Командный</strong> 3–4 чел.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PLATFORMS -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     ДЛЯ ТЕХ КТО ВООБЩЕ НЕ В ТЕМЕ
+═══════════════════════════════════════════════════════════ -->
+<section id="beginners" style="background:linear-gradient(180deg,#07101f 0%,#060b18 100%);">
+  <div class="container">
+    <div class="section-tag">С нуля</div>
+    <h2>Что вообще происходит?</h2>
+    <p style="font-size:1.1em; color:var(--muted); max-width:700px; margin:0 auto; text-align:center; line-height:1.8;">
+      Дети <strong style="color:var(--text)">пишут код</strong> (или собирают блоки) — и этот код управляет танком в бою. Танк действует сам, без управления руками. Вот как это выглядит:
+    </p>
+
+    <!-- КАК ЭТО ВЫГЛЯДИТ — YouTube видео -->
+    <div class="two-col gap-top" style="align-items:start;">
+      <div>
+        <div class="video-label">
+          <span class="badge badge-blue">10–14 лет · Python</span>
+          <h3>Robocode Tank Royale — бой ботов</h3>
+          <p style="color:var(--muted); font-size:0.88em; margin-bottom:12px;">Вот так выглядит финальный бой: несколько танков, написанных разными командами, бьются автономно. Никакого ручного управления — только код.</p>
+        </div>
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/QFeFC1UhdPQ?rel=0&modestbranding=1"
+            title="Robocode Tank Royale battle"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+      <div>
+        <div class="video-label">
+          <span class="badge badge-green">7–11 лет · Блоки</span>
+          <h3>Gladiabots — AI из блоков, без кода</h3>
+          <p style="color:var(--muted); font-size:0.88em; margin-bottom:12px;">Для младших: собираешь стратегию бота из блоков-условий как в конструкторе. Никакого синтаксиса — только логика «если... то...».</p>
+        </div>
+        <div class="video-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/jx5nUqNYVgM?rel=0&modestbranding=1"
+            title="Gladiabots gameplay introduction"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- КАК ЭТО УСТРОЕНО — 3 шага -->
+    <h3 style="margin-top:56px; text-align:center; font-family:var(--font-display); font-size:1.1em;">Как проходит день — три шага</h3>
+    <div class="three-steps gap-top">
+      <div class="ts-item">
+        <div class="ts-num">1</div>
+        <div class="ts-icon">🧠</div>
+        <h4>Придумываешь стратегию</h4>
+        <p>Утром: команда обсуждает — как должен вести себя танк? Атаковать ближайшего? Убегать при малом HP? Стоять в углу? Тактик рисует схему на карточке.</p>
+      </div>
+      <div class="ts-arrow">→</div>
+      <div class="ts-item">
+        <div class="ts-num">2</div>
+        <div class="ts-icon">⌨️</div>
+        <h4>Переводишь в код / блоки</h4>
+        <p>7–11 лет: строишь AI в Gladiabots из блоков-условий. 11–14 лет: пишешь Python или просишь ChatGPT написать код по твоему описанию.</p>
+      </div>
+      <div class="ts-arrow">→</div>
+      <div class="ts-item">
+        <div class="ts-num">3</div>
+        <div class="ts-icon">🏆</div>
+        <h4>Смотришь бой на экране</h4>
+        <p>После обеда — турнир. Все боты выходят на арену. Твой танк действует сам. Побеждает лучший алгоритм, а не самый быстрый с джойстиком.</p>
+      </div>
+    </div>
+
+    <!-- FAQ ДЛЯ РОДИТЕЛЕЙ -->
+    <h3 style="margin-top:56px; font-family:var(--font-display); font-size:1.1em;">Вопросы родителей и новых преподавателей</h3>
+    <div class="faq-list gap-top">
+      <details class="faq-item">
+        <summary>Нужно ли ребёнку знать программирование?</summary>
+        <p>Нет. Младшие (7–11 лет) работают с Gladiabots — там нет кода вообще, только визуальные блоки. Для 11–14 лет есть промпт-дорожка: ребёнок описывает тактику словами, ChatGPT пишет код. Настоящее программирование — опционально, для самых смелых.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Что нужно из оборудования?</summary>
+        <p>Компьютер или планшет на команду. Для Robocode: ноутбук с Python и Java (устанавливается за 10 минут). Для Gladiabots: любое устройство — Windows, Mac, iOS, Android. Проектор у преподавателя — для финального боя на весь экран.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Это безопасно? Дети не сделают что-то лишнее с компьютером?</summary>
+        <p>Да, безопасно. Robocode — локальное Java-приложение, работает без интернета. Gladiabots — игра с App Store/Steam. ChatGPT используется только для генерации Python-кода для бота, не для других запросов.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Что если ребёнок ничего не успел сделать?</summary>
+        <p>У каждой команды есть готовый шаблон бота. Ребёнок запускает его — уже работает. Дальше он может менять числа (скорость, дальность стрельбы) — это тоже программирование. Никто не остаётся с пустыми руками.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Gladiabots или Robocode — что лучше для моего ребёнка?</summary>
+        <p><strong>Gladiabots (7–11 лет):</strong> визуальный редактор, нет синтаксиса, мгновенный результат. Идеально если ребёнок никогда не программировал. <strong>Robocode (11–14 лет):</strong> настоящий Python, события, цикл while True. Идеально если уже знаком с кодом или хочет попробовать.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Кто такой «Мастер игры» и зачем он нужен?</summary>
+        <p>Преподаватель во время турнира — не учитель, а ведущий шоу. Он комментирует бои как спортивный комментатор, балансирует шансы команд, добавляет события (туман войны, ускорители) и следит чтобы проигравший тоже получил номинацию. Это драматургия, а не только соревнование.</p>
+      </details>
+    </div>
+
+    <!-- ВТОРОЕ ВИДЕО — геймплей -->
+    <div class="gap-top" style="margin-top:48px;">
+      <h3 style="font-family:var(--font-display); font-size:1em; text-align:center; margin-bottom:20px;">Как объяснить ребёнку что такое радар — за 5 минут</h3>
+      <div class="video-wrap" style="max-width:700px; margin:0 auto;">
+        <iframe
+          src="https://www.youtube.com/embed/EkUxNODY0FY?rel=0&modestbranding=1&start=30"
+          title="Robocode gameplay explanation"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p style="color:var(--muted); font-size:0.85em; text-align:center; margin-top:10px;">Robocode Crash Course — что происходит на арене и как работает код</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ИНТЕРАКТИВНОЕ ВВЕДЕНИЕ — КАК ДУМАЕТ ТАНК
+═══════════════════════════════════════════════════════════ -->
+<section id="intro">
+  <div class="container">
+    <div class="section-tag">Интерактивно</div>
+    <h2>Как думает твой танк — интерактивный урок</h2>
+    <p style="color:var(--muted); margin-bottom:24px;">5-минутный интерактив: живая симуляция арены, радар в реальном времени, примеры кода. Показывай на проекторе — дети кликают сами.</p>
+    <div class="intro-frame-wrap">
+      <iframe
+        src="/docs/tank-intro.html"
+        title="Как думает твой танк — интерактивный урок"
+        frameborder="0"
+        scrolling="no"
+        id="introFrame">
+      </iframe>
+    </div>
+    <p style="color:var(--muted); font-size:0.82em; margin-top:12px; text-align:center;">
+      <a href="/docs/tank-intro.html" target="_blank" style="color:var(--blue-light)">Открыть на весь экран →</a>
+    </p>
+  </div>
+</section>
+
+<section id="platforms">
+  <div class="container">
+    <div class="section-tag">Шаг 1</div>
+    <h2>Две платформы — одно событие</h2>
+    <p>Главная проблема: дети 7 и 14 лет — это разные планеты. Решение: <strong>две платформы с разным порогом входа</strong>, но одна арена и одно событие.</p>
+
+    <div class="cards cards-2 gap-top">
+      <div class="platform-card">
+        <div class="platform-header" style="background: rgba(59,124,244,0.08); border-bottom: 1px solid var(--border);">
+          <div class="platform-icon">🎮</div>
+          <div class="platform-info">
+            <h3>Gladiabots</h3>
+            <p>Для возраста 7–11 лет · Без кода</p>
+          </div>
+          <span class="badge badge-blue">БЕЗ КОДА</span>
+        </div>
+        <div class="platform-body">
+          <p style="margin-top:16px; font-size:0.9em;">Визуальный редактор AI — собираешь стратегию из блоков как в конструкторе. Никаких синтаксических ошибок, никаких терминалов.</p>
+          <ul>
+            <li>Блоки «ЕСЛИ враг близко → АТАКОВАТЬ»</li>
+            <li>Блоки «ЕСЛИ HP &lt; 30% → ОТСТУПИТЬ»</li>
+            <li>Видишь результат мгновенно на арене</li>
+            <li>Доступно на iOS, Android, PC, Steam</li>
+            <li>Встроенный мультиплеер и турниры</li>
+          </ul>
+          <a href="https://gladiabots.com" target="_blank" class="platform-link">gladiabots.com ↗</a>
+          <a href="https://www.youtube.com/watch?v=weDF_OJv4fY" target="_blank" class="platform-link">Смотреть видео ↗</a>
+        </div>
+      </div>
+
+      <div class="platform-card">
+        <div class="platform-header" style="background: rgba(249,115,22,0.08); border-bottom: 1px solid var(--border);">
+          <div class="platform-icon">🪖</div>
+          <div class="platform-info">
+            <h3>Robocode Tank Royale</h3>
+            <p>Для возраста 10–14 лет · Python / Java</p>
+          </div>
+          <span class="badge badge-orange">PYTHON</span>
+        </div>
+        <div class="platform-body">
+          <p style="margin-top:16px; font-size:0.9em;">Пишешь код который управляет поведением танка. Танки бьются автономно — никакого ручного управления. Код = мозг.</p>
+          <ul>
+            <li>Python, Java, TypeScript, C#</li>
+            <li>Полноценные события: радар, попадание, стена</li>
+            <li>Локальный сервер — без интернета</li>
+            <li>Веб-вьюер для проектора</li>
+            <li>Открытый исходный код, бесплатно</li>
+          </ul>
+          <a href="https://robocode.dev" target="_blank" class="platform-link">robocode.dev ↗</a>
+          <a href="https://www.youtube.com/watch?v=voo7ZeTCC3k" target="_blank" class="platform-link">Туториал ↗</a>
+          <a href="https://www.youtube.com/watch?v=8Eo0ueaywcw" target="_blank" class="platform-link">Бой танков ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight highlight-blue gap-top">
+      <div class="highlight-title">💡 Почему именно эти две?</div>
+      <p>Gladiabots — это программирование без синтаксиса. Те же «if/else», те же условия, та же логика — но визуально. Ребёнок который освоит Gladiabots уже думает как программист. Переход на Robocode/Python потом намного легче.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKS -->
+<section id="tracks">
+  <div class="container">
+    <div class="section-tag">Шаг 2</div>
+    <h2>4 дорожки для разных возрастов</h2>
+    <p>Все команды смешанные. Каждый ребёнок выбирает свою дорожку внутри команды. Все участвуют в одном финале.</p>
+
+    <div class="age-tracks gap-top">
+      <div class="age-track track-1">
+        <div class="age-range">7–9</div>
+        <div class="age-platform">Тактик</div>
+        <p>Придумывает стратегию на бумаге. Заполняет карточку. Рисует схему движения. Командует командой словами.</p>
+      </div>
+      <div class="age-track track-2">
+        <div class="age-range">9–11</div>
+        <div class="age-platform">Gladiabots</div>
+        <p>Строит AI своего бота через блочный редактор. Никакого кода — только логика: «если... то...»</p>
+      </div>
+      <div class="age-track track-3">
+        <div class="age-range">11–12</div>
+        <div class="age-platform">Промпт + ИИ</div>
+        <p>Описывает тактику словами → ChatGPT/Claude генерирует Python-код → запускает в Robocode. Итерирует промпт.</p>
+      </div>
+      <div class="age-track track-4">
+        <div class="age-range">12–14</div>
+        <div class="age-platform">Python код</div>
+        <p>Пишет код сам или редактирует сгенерированный. Может подключить GPT API для «живого мозга» танка.</p>
+      </div>
+    </div>
+
+    <div class="highlight highlight-orange gap-top">
+      <div class="highlight-title">⚖️ Как уравниваем шансы</div>
+      <p>Gladiabots-игрок соревнуется против Gladiabots-игрока. Python-игрок против Python-игрока. Финальный бой — «лучший блочный» против «лучшего кодового» с бонусом +10% HP для блочного игрока. Иногда умная простая стратегия бьёт сложный код — это и есть драматургия события.</p>
+    </div>
+
+    <h3 class="gap-top">Командный состав (3–4 человека)</h3>
+    <div class="table-wrap gap-top">
+      <table>
+        <thead><tr><th>Роль</th><th>Дорожка</th><th>Что делает</th><th>Без кого нельзя</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Тактик</strong></td><td>Любой возраст</td><td>Придумывает и защищает стратегию перед командой. Заполняет карточку тактики.</td><td>Без стратегии — хаос</td></tr>
+          <tr><td><strong>Блок-мастер</strong></td><td>Gladiabots</td><td>Строит AI в редакторе блоков. Может участвовать отдельно или усиливать основной бот.</td><td>Голос младших детей</td></tr>
+          <tr><td><strong>Промптер</strong></td><td>ИИ-дорожка</td><td>Переводит карточку тактики в запрос к ChatGPT/Claude. Итерирует промпт.</td><td>Связь между тактикой и кодом</td></tr>
+          <tr><td><strong>Кодер</strong></td><td>Python</td><td>Читает сгенерированный код, правит числа или пишет свою логику. Запускает тестовые бои.</td><td>Технический контроль</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- RADAR -->
+<section id="radar">
+  <div class="container">
+    <div class="section-tag">Механика</div>
+    <h2>Как танк «видит» мир</h2>
+    <p>Это первое что нужно объяснить детям — и от этого объяснения зависит всё остальное.</p>
+
+    <div class="highlight highlight-red gap-top">
+      <div class="highlight-title">🚨 Главный факт</div>
+      <p>Твой танк <strong>слепой</strong>. У него нет глаз. Он не видит арену как картинку. Единственный источник информации — <strong>радар</strong>. Куда направлен — там видит. Остальное — темнота.</p>
+    </div>
+
+    <div class="cards cards-3 gap-top">
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <h4>on_scanned_bot</h4>
+        <p>Радар поймал врага. Знаешь: расстояние, направление, сколько у него HP.</p>
+        <span class="badge badge-green">Главное событие</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔴</div>
+        <h4>on_hit_by_bullet</h4>
+        <p>В тебя попали. Знаешь откуда прилетела пуля. Можно уклониться.</p>
+        <span class="badge badge-orange">Опасность</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">💥</div>
+        <h4>on_hit_wall</h4>
+        <p>Врезался в стену. Если нет кода реакции — застрянешь навсегда. Классическая ошибка новичка.</p>
+        <span class="badge badge-orange">Ловушка</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">✅</div>
+        <h4>on_bullet_hit</h4>
+        <p>Твоя пуля попала во врага. Можно отслеживать суммарный нанесённый урон.</p>
+        <span class="badge badge-blue">Успех</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏆</div>
+        <h4>on_won_round</h4>
+        <p>Ты победил в раунде. Можно сменить стратегию на следующий.</p>
+        <span class="badge badge-purple">Победа</span>
+      </div>
+      <div class="card">
+        <div class="card-icon">💀</div>
+        <h4>on_death</h4>
+        <p>Ты умер. Можно зафиксировать что убило и изменить тактику.</p>
+        <span class="badge badge-orange">Анализ</span>
+      </div>
+    </div>
+
+    <h3 class="gap-top">Три стратегии радара</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Стратегия</th><th>Код</th><th>Плюс</th><th>Минус</th><th>Когда?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🔄 Круговой</strong></td><td><code style="font-family:var(--font-code); color:var(--blue-light); font-size:0.85em;">turn_radar_right(360)</code></td><td>Видишь всех</td><td>Каждого редко</td><td>Много врагов на арене</td></tr>
+          <tr><td><strong>🎯 Лок на врага</strong></td><td><code style="font-family:var(--font-code); color:var(--blue-light); font-size:0.85em;">lock_radar_on(enemy)</code></td><td>Постоянный прицел</td><td>Слепой к остальным</td><td>Бой 1v1</td></tr>
+          <tr><td><strong>↔️ Качание</strong></td><td><code style="font-family:var(--font-code); color:var(--blue-light); font-size:0.85em;">sweep(-45, +45)</code></td><td>Сектор постоянно</td><td>Не видит сзади</td><td>Оборонная тактика</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight highlight-blue">
+      <div class="highlight-title">💡 Для объяснения детям</div>
+      <p>Представь что ты в тёмной комнате с фонариком. Куда направил — там видишь. Остальное — темнота. Если фонарик стоит — ты ничего не знаешь о том что происходит. Вот так и работает радар твоего танка. Твоя задача — решить: как крутить фонарик.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CODE -->
+<section id="code">
+  <div class="container">
+    <div class="section-tag">Python</div>
+    <h2>Шаблон первого бота</h2>
+    <p>Это заготовка которую преподаватель раздаёт всем командам на Robocode-дорожке. Все параметры вынесены наверх с комментариями. Уровень 1 — меняй числа. Уровень 2 — добавляй if/else.</p>
+
+    <div class="code-wrap gap-top">
+      <div class="code-header">
+        <div class="code-dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <span>my_tank.py · Robocode Tank Royale · Python</span>
+      </div>
+      <pre><span class="cm"># ============================================================</span>
+<span class="cm">#  АйДаКемп · Шаблон бота · Robocode Tank Royale</span>
+<span class="cm"># ============================================================</span>
+<span class="kw">from</span> <span class="tx">robocode</span> <span class="kw">import</span> <span class="tx">Bot, BotInfo</span>
+<span class="kw">import</span> <span class="tx">math</span>
+
+<span class="cm"># ── ПАРАМЕТРЫ ТАНКА (меняй эти числа!) ────────────────────</span>
+<span class="nm">SPEED</span>       <span class="op">=</span> <span class="nm">4</span>     <span class="cm"># скорость: 1 (медленный) → 8 (макс)</span>
+<span class="nm">FIRE_POWER</span>  <span class="op">=</span> <span class="nm">1.5</span>   <span class="cm"># выстрел: 1 (слабый, быстрый) → 3 (мощный, дорогой)</span>
+<span class="nm">ATTACK_DIST</span> <span class="op">=</span> <span class="nm">300</span>   <span class="cm"># расстояние атаки (условные единицы)</span>
+<span class="nm">RETREAT_HP</span>  <span class="op">=</span> <span class="nm">30</span>    <span class="cm"># отступать если HP ниже этого (0–100)</span>
+<span class="nm">TURN_ANGLE</span>  <span class="op">=</span> <span class="nm">45</span>    <span class="cm"># угол поворота при столкновении (градусы)</span>
+<span class="cm"># ──────────────────────────────────────────────────────────</span>
+
+<span class="kw">class</span> <span class="fn">MyTank</span><span class="op">(</span><span class="tx">Bot</span><span class="op">):</span>
+
+    <span class="kw">def</span> <span class="fn">run</span><span class="op">(</span><span class="tx">self</span><span class="op">):</span>
+        <span class="cm">"""Главный цикл — выполняется каждый тик"""</span>
+        <span class="kw">while</span> <span class="nm">True</span><span class="op">:</span>
+            <span class="cm"># крутим радар — иначе танк слепой</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_turn_radar_right</span><span class="op">(</span><span class="nm">360</span><span class="op">)</span>
+            <span class="cm"># двигаемся вперёд</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_forward</span><span class="op">(</span><span class="nm">100</span><span class="op">)</span>
+            <span class="cm"># применяем все команды</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">go</span><span class="op">()</span>
+
+    <span class="cm"># ── СОБЫТИЕ: РАДАР НАШЁЛ ВРАГА ───────────────────────────</span>
+    <span class="kw">def</span> <span class="ev">on_scanned_bot</span><span class="op">(</span><span class="tx">self</span><span class="op">,</span> <span class="tx">event</span><span class="op">):</span>
+        <span class="cm"># Добавь свою логику здесь!</span>
+        <span class="kw">if</span> <span class="tx">self</span><span class="op">.</span><span class="nm">energy</span> <span class="op">&lt;</span> <span class="nm">RETREAT_HP</span><span class="op">:</span>
+            <span class="cm"># мало HP — уклоняемся</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_turn_right</span><span class="op">(</span><span class="nm">90</span><span class="op">)</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_forward</span><span class="op">(</span><span class="nm">150</span><span class="op">)</span>
+        <span class="kw">elif</span> <span class="tx">event</span><span class="op">.</span><span class="nm">distance</span> <span class="op">&lt;</span> <span class="nm">ATTACK_DIST</span><span class="op">:</span>
+            <span class="cm"># враг в зоне атаки — стреляем</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_fire</span><span class="op">(</span><span class="nm">FIRE_POWER</span><span class="op">)</span>
+
+    <span class="cm"># ── СОБЫТИЕ: ВРЕЗАЛСЯ В СТЕНУ ────────────────────────────</span>
+    <span class="kw">def</span> <span class="ev">on_hit_wall</span><span class="op">(</span><span class="tx">self</span><span class="op">,</span> <span class="tx">event</span><span class="op">):</span>
+        <span class="tx">self</span><span class="op">.</span><span class="fn">set_turn_right</span><span class="op">(</span><span class="nm">TURN_ANGLE</span><span class="op">)</span>
+        <span class="tx">self</span><span class="op">.</span><span class="fn">set_forward</span><span class="op">(</span><span class="nm">100</span><span class="op">)</span>
+
+    <span class="cm"># ── СОБЫТИЕ: В МЕНЯ ПОПАЛИ ───────────────────────────────</span>
+    <span class="kw">def</span> <span class="ev">on_hit_by_bullet</span><span class="op">(</span><span class="tx">self</span><span class="op">,</span> <span class="tx">event</span><span class="op">):</span>
+        <span class="cm"># уклоняемся в сторону от пули</span>
+        <span class="tx">self</span><span class="op">.</span><span class="fn">set_turn_right</span><span class="op">(</span><span class="nm">45</span><span class="op">)</span>
+        <span class="tx">self</span><span class="op">.</span><span class="fn">set_back</span><span class="op">(</span><span class="nm">50</span><span class="op">)</span>
+
+<span class="kw">if</span> <span class="nm">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span><span class="op">:</span>
+    <span class="fn">MyTank</span><span class="op">.</span><span class="fn">main</span><span class="op">()</span></pre>
+    </div>
+
+    <div class="highlight highlight-green">
+      <div class="highlight-title">📋 Что делает каждый уровень с этим кодом</div>
+      <p><strong>Уровень 1 (Механик):</strong> меняет числа SPEED, FIRE_POWER, ATTACK_DIST, RETREAT_HP — не трогая логику.<br>
+      <strong>Уровень 2 (Пилот):</strong> добавляет новый elif или if в on_scanned_bot — например стрельбу по дальним целям.<br>
+      <strong>Уровень 3 (Командир):</strong> пишет новые функции, меняет алгоритм движения, добавляет память о позиции врага.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROMPTS -->
+<section id="prompts">
+  <div class="container">
+    <div class="section-tag">Промпт-инжиниринг</div>
+    <h2>Как писать промпты для танка</h2>
+    <p>Промптер — самая важная роль для 11–12-летних. Его задача: перевести тактику на язык который понимает ИИ. Качество промпта напрямую влияет на качество кода.</p>
+
+    <h3 class="gap-top">Эволюция промпта в течение дня</h3>
+    <div class="pq-table gap-top">
+      <div class="pq-row pq-bad">
+        <div class="pq-label">❌ Плохо</div>
+        <div class="pq-text">Напиши бота для танка</div>
+      </div>
+      <div class="pq-row pq-ok">
+        <div class="pq-label">⚠️ Лучше</div>
+        <div class="pq-text">Напиши бота для Robocode Tank Royale на Python. Танк должен ездить по арене и стрелять.</div>
+      </div>
+      <div class="pq-row pq-good">
+        <div class="pq-label">✓ Хорошо</div>
+        <div class="pq-text">Напиши бота для Robocode Tank Royale на Python. Танк должен: двигаться зигзагом, постоянно крутить радар, стрелять когда видит врага ближе 200 единиц, разворачиваться при столкновении со стеной. Напиши только код.</div>
+      </div>
+      <div class="pq-row pq-best">
+        <div class="pq-label">★ Отлично</div>
+        <div class="pq-text">Напиши бота для Robocode Tank Royale на Python. Используй класс Bot из robocode.
+Стратегия: агрессивная.
+Движение: зигзаг, скорость 6, постоянно двигается.
+Радар: постоянное вращение на 360°.
+Стрельба: враг ближе 200 → fire(3.0), враг 200–400 → fire(1.5), дальше → не стреляет.
+HP ниже 25% → отступить к ближайшей стене и стрелять fire(1.0).
+При столкновении со стеной → повернуть на 90° и продолжить.
+Напиши только код, без объяснений и комментариев.</div>
+      </div>
+    </div>
+
+    <h3 class="gap-top">Итерационный промпт — после первого боя</h3>
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <span>Шаблон: вставить в ChatGPT/Claude после тестового боя</span>
+      </div>
+      <pre><span class="tx">Это мой текущий код:</span>
+<span class="st">[вставь сюда весь код своего бота]</span>
+
+<span class="tx">Проблемы которые я увидел в бою:</span>
+<span class="nm">1.</span> <span class="tx">Танк застревает в правом верхнем углу и не выходит.</span>
+<span class="nm">2.</span> <span class="tx">Стреляет постоянно даже когда не видит врага — тратит энергию.</span>
+<span class="nm">3.</span> <span class="tx">Когда HP низкий — не убегает, продолжает атаковать.</span>
+
+<span class="tx">Исправь только эти три момента.</span>
+<span class="tx">Остальной код не трогай.</span>
+<span class="tx">Напиши только исправленный код.</span></pre>
+    </div>
+
+    <div class="highlight highlight-orange">
+      <div class="highlight-title">⚠️ Объясни детям: не переписывать всё каждый раз</div>
+      <p>Лучший подход — один конкретный баг и просить исправить только его. Если просить «перепиши всё лучше» — ИИ меняет всё подряд, и исправленная проблема ломает что-то другое. Работай хирургически.</p>
+    </div>
+
+    <h3 class="gap-top">Что делает промпт сильнее</h3>
+    <div class="cards cards-3">
+      <div class="card">
+        <h4>Конкретика с числами</h4>
+        <p>«враг ближе 200» вместо «враг близко». «HP меньше 30%» вместо «мало здоровья».</p>
+      </div>
+      <div class="card">
+        <h4>Условия через if/else</h4>
+        <p>«если... то... иначе если... то...» — структура условий прямо в тексте промпта.</p>
+      </div>
+      <div class="card">
+        <h4>Запрет мусора</h4>
+        <p>«Напиши только код без объяснений, без комментариев, без markdown блоков».</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GPT API -->
+<section id="gpt">
+  <div class="container">
+    <div class="section-tag">Продвинутый уровень</div>
+    <h2>GPT API в реальном времени</h2>
+    <p>Для команд уровня 3: подключить языковую модель напрямую к боту. Танк будет адаптировать стратегию в процессе боя на основе ответов GPT.</p>
+
+    <div class="highlight highlight-red">
+      <div class="highlight-title">🔑 Главный нюанс</div>
+      <p>GPT отвечает за 0.5–2 секунды. Robocode принимает решения каждые 30–50 мс. Напрямую — не успевает. Решение: <strong>два независимых слоя</strong>.</p>
+    </div>
+
+    <div class="arch gap-top">
+      <p style="color: var(--muted); font-size:0.8em; text-align:center; margin-bottom:20px; font-family:var(--font-code);">АРХИТЕКТУРА ТАНКА С LLM</p>
+      <div class="arch-row">
+        <div class="arch-box abox-event">📡 Событие<br><span class="arch-label">on_scanned_bot</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box abox-local">⚡ Локальный код<br><span class="arch-label">30–50 мс / мгновенно</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box abox-tank">🪖 Танк<br><span class="arch-label">движение / выстрел</span></div>
+      </div>
+      <div class="arch-divider">↕ раз в 3–5 секунд GPT обновляет режим</div>
+      <div class="arch-row">
+        <div class="arch-box abox-local">📊 Состояние боя<br><span class="arch-label">hp, враги, позиция</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box abox-gpt">🧠 GPT API<br><span class="arch-label">~1 сек / ~$0.001</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box abox-local">📋 Режим стратегии<br><span class="arch-label">aggressive / defensive / flee</span></div>
+      </div>
+    </div>
+
+    <div class="code-wrap gap-top">
+      <div class="code-header">
+        <div class="code-dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <span>gpt_tank.py · Танк с GPT мозгом</span>
+      </div>
+      <pre><span class="kw">from</span> <span class="tx">robocode</span> <span class="kw">import</span> <span class="tx">Bot</span>
+<span class="kw">import</span> <span class="tx">anthropic, threading, time</span>
+
+<span class="kw">class</span> <span class="fn">GPTTank</span><span class="op">(</span><span class="tx">Bot</span><span class="op">):</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span><span class="op">(</span><span class="tx">self</span><span class="op">):</span>
+        <span class="kw">super</span><span class="op">().</span><span class="fn">__init__</span><span class="op">()</span>
+        <span class="cm"># Режим стратегии — обновляется GPT каждые 5 сек</span>
+        <span class="tx">self</span><span class="op">.</span><span class="nm">strategy</span> <span class="op">=</span> <span class="st">"aggressive"</span>
+        <span class="tx">self</span><span class="op">.</span><span class="nm">last_gpt_call</span> <span class="op">=</span> <span class="nm">0</span>
+        <span class="tx">self</span><span class="op">.</span><span class="nm">last_enemy_dist</span> <span class="op">=</span> <span class="nm">999</span>
+        <span class="tx">self</span><span class="op">.</span><span class="nm">client</span> <span class="op">=</span> <span class="tx">anthropic</span><span class="op">.</span><span class="fn">Anthropic</span><span class="op">()</span>
+
+    <span class="kw">def</span> <span class="fn">run</span><span class="op">(</span><span class="tx">self</span><span class="op">):</span>
+        <span class="kw">while</span> <span class="nm">True</span><span class="op">:</span>
+            <span class="cm"># Спросить GPT каждые 5 секунд (не блокирует бой)</span>
+            <span class="kw">if</span> <span class="tx">time</span><span class="op">.</span><span class="fn">time</span><span class="op">() -</span> <span class="tx">self</span><span class="op">.</span><span class="nm">last_gpt_call</span> <span class="op">&gt;</span> <span class="nm">5</span><span class="op">:</span>
+                <span class="tx">threading</span><span class="op">.</span><span class="fn">Thread</span><span class="op">(</span>
+                    <span class="nm">target</span><span class="op">=</span><span class="tx">self</span><span class="op">.</span><span class="nm">_update_strategy</span>
+                <span class="op">).</span><span class="fn">start</span><span class="op">()</span>
+                <span class="tx">self</span><span class="op">.</span><span class="nm">last_gpt_call</span> <span class="op">=</span> <span class="tx">time</span><span class="op">.</span><span class="fn">time</span><span class="op">()</span>
+
+            <span class="cm"># Быстрый слой — мгновенно</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_turn_radar_right</span><span class="op">(</span><span class="nm">360</span><span class="op">)</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_forward</span><span class="op">(</span><span class="nm">80</span><span class="op">)</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">go</span><span class="op">()</span>
+
+    <span class="kw">def</span> <span class="fn">_update_strategy</span><span class="op">(</span><span class="tx">self</span><span class="op">):</span>
+        <span class="cm">"""Запрос к Claude в отдельном потоке"""</span>
+        <span class="tx">prompt</span> <span class="op">=</span> <span class="st">f"""Ты мозг боевого танка. Ответь ОДНИМ словом.
+Моё HP: {self.energy:.0f}/100
+Враг на расстоянии: {self.last_enemy_dist:.0f}
+Враг сильнее меня: {self.last_enemy_dist < 150}
+
+Варианты: aggressive, defensive, flee"""</span>
+
+        <span class="tx">response</span> <span class="op">=</span> <span class="tx">self</span><span class="op">.</span><span class="nm">client</span><span class="op">.</span><span class="nm">messages</span><span class="op">.</span><span class="fn">create</span><span class="op">(</span>
+            <span class="nm">model</span><span class="op">=</span><span class="st">"claude-haiku-4-5-20251001"</span><span class="op">,</span>
+            <span class="nm">max_tokens</span><span class="op">=</span><span class="nm">10</span><span class="op">,</span>
+            <span class="nm">messages</span><span class="op">=[{</span><span class="st">"role"</span><span class="op">:</span><span class="st">"user"</span><span class="op">,</span><span class="st">"content"</span><span class="op">:</span><span class="tx">prompt</span><span class="op">}]</span>
+        <span class="op">)</span>
+        <span class="tx">self</span><span class="op">.</span><span class="nm">strategy</span> <span class="op">=</span> <span class="tx">response</span><span class="op">.</span><span class="nm">content</span><span class="op">[</span><span class="nm">0</span><span class="op">].</span><span class="nm">text</span><span class="op">.</span><span class="fn">strip</span><span class="op">().</span><span class="fn">lower</span><span class="op">()</span>
+
+    <span class="kw">def</span> <span class="ev">on_scanned_bot</span><span class="op">(</span><span class="tx">self</span><span class="op">,</span> <span class="tx">event</span><span class="op">):</span>
+        <span class="tx">self</span><span class="op">.</span><span class="nm">last_enemy_dist</span> <span class="op">=</span> <span class="tx">event</span><span class="op">.</span><span class="nm">distance</span>
+        <span class="cm"># Реагируем по текущей стратегии от GPT</span>
+        <span class="kw">if</span> <span class="tx">self</span><span class="op">.</span><span class="nm">strategy</span> <span class="op">==</span> <span class="st">"aggressive"</span><span class="op">:</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_fire</span><span class="op">(</span><span class="nm">3.0</span><span class="op">)</span>
+        <span class="kw">elif</span> <span class="tx">self</span><span class="op">.</span><span class="nm">strategy</span> <span class="op">==</span> <span class="st">"defensive"</span><span class="op">:</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_fire</span><span class="op">(</span><span class="nm">1.0</span><span class="op">)</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_turn_right</span><span class="op">(</span><span class="nm">30</span><span class="op">)</span>
+        <span class="kw">else</span><span class="op">:</span>  <span class="cm"># flee</span>
+            <span class="tx">self</span><span class="op">.</span><span class="fn">set_back</span><span class="op">(</span><span class="nm">200</span><span class="op">)</span></pre>
+    </div>
+
+    <div class="highlight highlight-purple">
+      <div class="highlight-title">💡 Педагогический смысл GPT-танка</div>
+      <p>Ребёнок меняет системный промпт — и видит как меняется поведение танка в реальном бою. Написал «будь агрессивным» — атакует. Написал «береги здоровье» — уклоняется. Это живая демонстрация: промпт = инструкция для машины.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section id="levels">
+  <div class="container">
+    <div class="section-tag">Геймификация</div>
+    <h2>Уровни и апгрейды</h2>
+    <p>Уровень определяется тем, что именно ребёнок сделал руками. Это мотивация учиться — танк буквально становится сильнее от написанного кода.</p>
+
+    <div class="levels gap-top">
+      <div class="level-row">
+        <div class="level-num" style="color:var(--muted)">0</div>
+        <div class="level-title" style="color:var(--muted)">Рекрут</div>
+        <div class="level-desc">Полностью через промпт к ИИ. Код не трогал.</div>
+        <div class="level-bonus" style="color:var(--muted)">Базовый танк</div>
+      </div>
+      <div class="level-row" style="border-color: rgba(59,124,244,0.4);">
+        <div class="level-num" style="color:var(--blue-light)">1</div>
+        <div class="level-title" style="color:var(--blue-light)">Механик</div>
+        <div class="level-desc">Поменял 3+ числа-параметра в шаблоне: скорость, урон, дистанцию атаки. Нет написанной логики — только числа.</div>
+        <div class="level-bonus" style="color:var(--blue-light)">+20 HP</div>
+      </div>
+      <div class="level-row" style="border-color: rgba(249,115,22,0.4);">
+        <div class="level-num" style="color:var(--orange)">2</div>
+        <div class="level-title" style="color:var(--orange)">Пилот</div>
+        <div class="level-desc">Написал хотя бы один блок if/else самостоятельно. Преподаватель проверяет что логика добавлена вручную, не промптом.</div>
+        <div class="level-bonus" style="color:var(--orange)">×2 урон</div>
+      </div>
+      <div class="level-row" style="border-color: rgba(34,211,160,0.4);">
+        <div class="level-num" style="color:var(--green)">3</div>
+        <div class="level-title" style="color:var(--green)">Командир</div>
+        <div class="level-desc">Код написан самостоятельно без ИИ-генерации. Или — подключил GPT API в поток стратегии.</div>
+        <div class="level-bonus" style="color:var(--green)">Уникальная способность</div>
+      </div>
+    </div>
+
+    <h3 class="gap-top">Как проверяет преподаватель</h3>
+    <p>Это не автоматически — 2 минуты на команду перед турниром.</p>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <span>check_level.py · Скрипт проверки уровня (запустить на боте)</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="tx">ast, sys</span>
+
+<span class="kw">def</span> <span class="fn">check_level</span><span class="op">(</span><span class="tx">filepath</span><span class="op">):</span>
+    <span class="kw">with</span> <span class="fn">open</span><span class="op">(</span><span class="tx">filepath</span><span class="op">)</span> <span class="kw">as</span> <span class="tx">f</span><span class="op">:</span>
+        <span class="tx">code</span> <span class="op">=</span> <span class="tx">f</span><span class="op">.</span><span class="fn">read</span><span class="op">()</span>
+
+    <span class="tx">tree</span> <span class="op">=</span> <span class="tx">ast</span><span class="op">.</span><span class="fn">parse</span><span class="op">(</span><span class="tx">code</span><span class="op">)</span>
+    <span class="tx">if_count</span> <span class="op">=</span> <span class="fn">sum</span><span class="op">(</span><span class="nm">1</span> <span class="kw">for</span> <span class="tx">n</span> <span class="kw">in</span> <span class="tx">ast</span><span class="op">.</span><span class="fn">walk</span><span class="op">(</span><span class="tx">tree</span><span class="op">)</span> <span class="kw">if</span> <span class="fn">isinstance</span><span class="op">(</span><span class="tx">n</span><span class="op">,</span> <span class="tx">ast</span><span class="op">.</span><span class="nm">If</span><span class="op">))</span>
+    <span class="tx">has_gpt</span>  <span class="op">=</span> <span class="st">"anthropic"</span> <span class="kw">in</span> <span class="tx">code</span> <span class="kw">or</span> <span class="st">"openai"</span> <span class="kw">in</span> <span class="tx">code</span>
+
+    <span class="kw">if</span> <span class="tx">has_gpt</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"★ УРОВЕНЬ 3 — Командир (GPT API)"</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="tx">if_count</span> <span class="op">&gt;=</span> <span class="nm">2</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"★ УРОВЕНЬ 2 — Пилот (есть логика)"</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="tx">if_count</span> <span class="op">==</span> <span class="nm">1</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"★ УРОВЕНЬ 1 — Механик"</span><span class="op">)</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"  УРОВЕНЬ 0 — Рекрут"</span><span class="op">)</span>
+
+<span class="fn">check_level</span><span class="op">(</span><span class="tx">sys</span><span class="op">.</span><span class="nm">argv</span><span class="op">[</span><span class="nm">1</span><span class="op">])</span>  <span class="cm"># python check_level.py my_tank.py</span></pre>
+    </div>
+
+    <div class="highlight highlight-blue">
+      <div class="highlight-title">⚡ Апгрейд-сессия — 30 минут между групповым этапом и финалом</div>
+      <p>Громко объявить: «У вас 30 минут. Кто поднимет уровень — получит бонус прямо перед финалом». Это создаёт нарратив роста внутри одного дня. Ребёнок видит: «я узнал if/else — мой танк стал сильнее».</p>
+    </div>
+  </div>
+</section>
+
+<!-- GAME MASTER -->
+<section id="gm">
+  <div class="container">
+    <div class="section-tag">Для преподавателя</div>
+    <h2>Преподаватель как Мастер Игры</h2>
+    <p>Во время турнира преподаватель — не учитель. Он <strong>Game Master</strong>. Его задача: управлять напряжением, балансом и зрелищностью.</p>
+
+    <div class="gm-grid gap-top">
+      <div class="gm-card" style="border-color: rgba(59,124,244,0.4);">
+        <h4 style="color:var(--blue-light)">🎓 Фасилитатор<br><small style="font-size:0.75em; color:var(--muted)">09:45–12:00</small></h4>
+        <ul>
+          <li>Обходит команды каждые 30 минут</li>
+          <li>Не даёт ответы — задаёт вопросы</li>
+          <li>«Что должен делать твой танк когда мало HP?»</li>
+          <li>К 11:00 у каждой команды должен работать хоть один бот</li>
+          <li>Кто не смог — выдаёт готовый шаблон</li>
+        </ul>
+      </div>
+      <div class="gm-card" style="border-color: rgba(249,115,22,0.4);">
+        <h4 style="color:var(--orange)">🎮 Мастер игры<br><small style="font-size:0.75em; color:var(--muted)">13:00–14:30</small></h4>
+        <ul>
+          <li>Управляет картой и событиями арены</li>
+          <li>Комментирует бои в реальном времени</li>
+          <li>Объявляет события заранее: «следующий бой с туманом»</li>
+          <li>Балансирует шансы незаметными инструментами</li>
+          <li>Ведёт счёт публично на экране</li>
+        </ul>
+      </div>
+      <div class="gm-card" style="border-color: rgba(34,211,160,0.4);">
+        <h4 style="color:var(--green)">📊 Ведущий<br><small style="font-size:0.75em; color:var(--muted)">14:30–15:00</small></h4>
+        <ul>
+          <li>Показывает код победителя на экране</li>
+          <li>Объясняет 1 ключевое решение простыми словами</li>
+          <li>Вручает все номинации — в том числе проигравшим</li>
+          <li>«Вот здесь танк принял решение повернуть»</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="gap-top">События на карте — инструменты Мастера</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Событие</th><th>Как активировать</th><th>Эффект</th><th>Когда применять</th></tr></thead>
+        <tbody>
+          <tr><td><strong>🌫 Туман войны</strong></td><td>Уменьшить radar_range в настройках раунда</td><td>Радары слепнут — танки двигаются вслепую</td><td>Когда один явно доминирует</td></tr>
+          <tr><td><strong>⚡ Ускоритель</strong></td><td>Увеличить начальную скорость слабого бота</td><td>+50% скорость на весь раунд</td><td>Балансировка слабой команды</td></tr>
+          <tr><td><strong>🎯 Суперпатрон</strong></td><td>Увеличить fire_power до 3.0 в конфиге</td><td>Следующий раунд — тройной урон у всех</td><td>Финальная битва</td></tr>
+          <tr><td><strong>👾 Дикий танк</strong></td><td>Запустить sample bot Corners/Crazy</td><td>На арену выходит бот без хозяина</td><td>Когда скучный бой</td></tr>
+          <tr><td><strong>📐 Сужение арены</strong></td><td>Уменьшить arena_width/height в настройках</td><td>Танки вынуждены сближаться</td><td>Затяжной осторожный бой</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="gap-top">Инструменты балансировки (незаметно)</h3>
+    <div class="cards cards-2">
+      <div class="card">
+        <h4>«Технический сбой»</h4>
+        <p>«Похоже бот завис, перезапускаем» — пока сильный перезапускается, слабый наносит урон.</p>
+      </div>
+      <div class="card">
+        <h4>Карта под стратегию</h4>
+        <p>Если слабый явно защитник — поставьте карту с препятствиями в углах.</p>
+      </div>
+      <div class="card">
+        <h4>Таймер раунда</h4>
+        <p>Сократите раунд до 2 минут — ничья по HP. Остановит явное доминирование.</p>
+      </div>
+      <div class="card">
+        <h4>Бонус за тактику</h4>
+        <p>«Команда X получает +0.5 за оригинальность» — объявить публично. Выравнивает счёт честно.</p>
+      </div>
+    </div>
+
+    <h3 class="gap-top">Номинации — чтобы не было проигравших</h3>
+    <div class="cards cards-3">
+      <div class="card"><h4>🏆 Победитель турнира</h4><p>Лучший результат в плей-офф.</p></div>
+      <div class="card"><h4>🧠 Лучшая стратегия</h4><p>Самый интересный промпт по мнению преподавателя.</p></div>
+      <div class="card"><h4>🛡 Самый живучий</h4><p>Танк продержался суммарно дольше всех.</p></div>
+      <div class="card"><h4>⚡ Неожиданная победа</h4><p>Уровень 0 победил уровень 2.</p></div>
+      <div class="card"><h4>🔧 Инженер дня</h4><p>Больше всего улучшений за апгрейд-сессию.</p></div>
+      <div class="card"><h4>🎨 Лучший тактик</h4><p>Самая подробная карточка тактики.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+
+<!-- ═══════════════════════════════════════════════════════════
+     GLADIABOTS: УСТАНОВКА
+═══════════════════════════════════════════════════════════ -->
+<section id="gladiabots-install">
+  <div class="container">
+    <div class="section-tag">Gladiabots</div>
+    <h2>Установка Gladiabots — офлайн и онлайн</h2>
+    <p>Gladiabots работает на iOS, Android, Windows, Mac и Linux. Для лагеря важно знать, что <strong>Sandbox-режим работает полностью без интернета</strong> — дети могут строить AI и тестировать его даже если WiFi нет.</p>
+
+    <div class="three-col gap-top">
+      <div class="card">
+        <div class="card-head" style="background:linear-gradient(135deg,#1d4ed8,#2563eb)">
+          <div style="font-size:2em">🎮</div>
+          <h3>Steam</h3>
+          <div class="badge badge-blue">Рекомендуется для ПК-класса</div>
+        </div>
+        <div class="card-body">
+          <p>Лучший вариант для класса с Windows-компьютерами. Установить один раз — работает офлайн.</p>
+          <ul class="check-list">
+            <li>Скачать Steam: <strong>store.steampowered.com</strong></li>
+            <li>Найти "Gladiabots" в поиске (~5$)</li>
+            <li>Установить на каждый ПК</li>
+            <li>После первой установки — офлайн навсегда</li>
+            <li>Sandbox: оба бота на одном экране</li>
+          </ul>
+          <div class="tip-box" style="margin-top:12px">
+            <strong>Семейный доступ Steam:</strong> один купленный аккаунт можно авторизовать на 5 устройствах через Steam Family Sharing
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head" style="background:linear-gradient(135deg,#6d28d9,#7c3aed)">
+          <div style="font-size:2em">📦</div>
+          <h3>itch.io</h3>
+          <div class="badge badge-purple">Windows / Mac / Linux</div>
+        </div>
+        <div class="card-body">
+          <p>Прямая загрузка исполняемого файла. Не нужен Steam-клиент. Работает офлайн.</p>
+          <ul class="check-list">
+            <li>Перейти на <strong>gfx47.itch.io/gladiabots</strong></li>
+            <li>Купить (~15$, разовая оплата)</li>
+            <li>Скачать .zip для своей ОС</li>
+            <li>Распаковать и запустить — всё</li>
+            <li>Обновления через itch-клиент</li>
+          </ul>
+          <div class="tip-box" style="margin-top:12px">
+            <strong>Один файл:</strong> скачал один раз, скопировал на USB-флешку и установил на все компьютеры без интернета
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head" style="background:linear-gradient(135deg,#065f46,#059669)">
+          <div style="font-size:2em">📱</div>
+          <h3>Мобильный</h3>
+          <div class="badge badge-green">iOS / Android · Бесплатно</div>
+        </div>
+        <div class="card-body">
+          <p>Бесплатная загрузка, часть контента открывается покупкой. Хорошо для демонстрации.</p>
+          <ul class="check-list">
+            <li>iOS: App Store → "Gladiabots"</li>
+            <li>Android: Google Play → "Gladiabots"</li>
+            <li>Скачать заранее — интернет нужен только для загрузки</li>
+            <li>Sandbox и одиночная кампания — офлайн</li>
+            <li>Онлайн-бои требуют аккаунт</li>
+          </ul>
+          <div class="tip-box" style="margin-top:12px">
+            <strong>Планшеты:</strong> большой экран удобнее для блочного редактора. iPad идеально.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:40px">Режимы игры: что работает офлайн, что требует интернет</h3>
+    <div class="gap-top">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Режим</th>
+            <th>Интернет</th>
+            <th>Описание</th>
+            <th>Для лагеря</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sandbox</strong></td>
+            <td><span class="badge badge-green">✓ Офлайн</span></td>
+            <td>Управляешь обеими командами. Редактируешь AI обеих сторон и смотришь бой.</td>
+            <td>★★★ Основной режим для обучения</td>
+          </tr>
+          <tr>
+            <td><strong>Одиночная кампания</strong></td>
+            <td><span class="badge badge-green">✓ Офлайн</span></td>
+            <td>Серия миссий против AI игры. Учит механики пошагово.</td>
+            <td>★★ Разминка перед турниром</td>
+          </tr>
+          <tr>
+            <td><strong>Тренировка против AI</strong></td>
+            <td><span class="badge badge-green">✓ Офлайн</span></td>
+            <td>Тестируешь своего бота против встроенных противников разной сложности.</td>
+            <td>★★★ Тестирование бота</td>
+          </tr>
+          <tr>
+            <td><strong>Приватный матч с другом</strong></td>
+            <td><span class="badge badge-red">Нужен интернет</span></td>
+            <td>Бой между двумя аккаунтами. Асинхронный — не нужно быть онлайн одновременно.</td>
+            <td>★★ Если есть WiFi</td>
+          </tr>
+          <tr>
+            <td><strong>Рейтинговые бои</strong></td>
+            <td><span class="badge badge-red">Нужен интернет</span></td>
+            <td>Рейтинговые матчи против игроков из всего мира.</td>
+            <td>— Не для лагеря</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight-box gap-top">
+      <h3>🏕 Рекомендация для однодневного события в лагере</h3>
+      <p>Используй <strong>Sandbox режим</strong> для обучения — один компьютер преподавателя показывает на проекторе как строится AI. Дети работают каждый на своём устройстве. Для финального боя: каждый экспортирует своего бота (JSON-файл) и преподаватель запускает бой в Sandbox, управляя обеими командами поочерёдно.</p>
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <strong>Если нет интернета:</strong>
+          <ul class="check-list" style="margin-top:8px">
+            <li>Установить Gladiabots заранее (Steam/itch.io)</li>
+            <li>Все бои через Sandbox</li>
+            <li>Преподаватель — ведущий, загружает чужих ботов</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Если есть WiFi:</strong>
+          <ul class="check-list" style="margin-top:8px">
+            <li>Дети создают аккаунты gladiabots.com</li>
+            <li>Приватные матчи между собой</li>
+            <li>Асинхронно — не нужно ждать онлайна</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     GLADIABOTS: ПЕРВЫЙ БОТ — ПОШАГОВАЯ ИНСТРУКЦИЯ
+═══════════════════════════════════════════════════════════ -->
+<section id="gladiabots-bot">
+  <div class="container">
+    <div class="section-tag">Gladiabots · Пошагово</div>
+    <h2>Создаём первого бота — шаг за шагом</h2>
+    <p>Инструкция для ребёнка 9–11 лет. Преподаватель показывает на проекторе, дети повторяют на своих устройствах. Время: 20–30 минут.</p>
+
+    <div class="steps gap-top">
+
+      <!-- ШАГ 1 -->
+      <div class="step-block">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Открываем Sandbox</h3>
+          <p>Запускаем Gladiabots. На главном экране нажимаем <span class="kbd">PLAY</span> → выбираем режим <span class="kbd">SANDBOX</span> (значок колбы или "Test" в зависимости от версии).</p>
+          <div class="screen-desc">
+            <div class="screen-label">📱 Что видим на экране</div>
+            <p>Два слота команд — синяя и красная. Каждая команда — 1–4 робота. Под каждым роботом кнопка <strong>"Edit AI"</strong> или карандашик ✏️.</p>
+          </div>
+          <div class="tip-box">
+            <strong>Совет преподавателю:</strong> Sandbox идеален для урока — ты сразу видишь обоих ботов и можешь показать «хороший AI против пустого».
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 2 -->
+      <div class="step-block">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Открываем редактор AI</h3>
+          <p>Нажимаем на синего робота → кнопка <span class="kbd">Edit AI</span>. Открывается редактор правил — дерево решений.</p>
+          <div class="screen-desc">
+            <div class="screen-label">📱 Что видим на экране</div>
+            <p>Большое поле с одним узлом вверху — <strong>ROOT</strong> (корень). Это начало программы. Слева — панель с блоками: <strong>Conditions</strong> (условия) и <strong>Actions</strong> (действия). Внизу — кнопка запуска теста.</p>
+          </div>
+          <div class="two-col" style="margin-top:16px">
+            <div class="info-card">
+              <h4>🔷 Conditions (Условия)</h4>
+              <p>Проверяют что происходит: <em>«Есть ли враг рядом?»</em>, <em>«Меньше ли у меня 30% HP?»</em></p>
+              <p style="color:var(--muted);font-size:0.85em">Если условие ИСТИНА → идём по левой ветке. Если ЛОЖЬ → по правой.</p>
+            </div>
+            <div class="info-card">
+              <h4>🟠 Actions (Действия)</h4>
+              <p>Что делает робот: <em>«Атаковать ближайшего врага»</em>, <em>«Отступить»</em>, <em>«Патрулировать»</em></p>
+              <p style="color:var(--muted);font-size:0.85em">Действие — конечный узел, листья дерева.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 3 -->
+      <div class="step-block">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Добавляем первое действие — атака</h3>
+          <p>Самый простой бот: всегда атаковать ближайшего врага. Нажимаем <span class="kbd">+</span> под ROOT → в панели слева выбираем <span class="kbd">Actions</span> → находим <strong>"Attack nearest enemy"</strong> → перетаскиваем на поле или нажимаем.</p>
+          <div class="screen-desc">
+            <div class="screen-label">📱 Что получается</div>
+            <p>ROOT → Attack nearest enemy. Это уже работающий бот! Нажимаем <span class="kbd">▶ Play</span> внизу и смотрим бой.</p>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label">Логика этого бота словами</div>
+            <pre><span class="cm">// Алгоритм простейшего бота</span>
+ВСЕГДА:
+  → Атаковать ближайшего врага</pre>
+          </div>
+          <div class="tip-box">
+            <strong>Педагогический момент:</strong> Запустить этот простейший бот ПРОТИВ ТАКОГО ЖЕ. Дети видят хаотичный бой. Спросить: «Как улучшить?»
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 4 -->
+      <div class="step-block">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Добавляем условие: отступление при низком HP</h3>
+          <p>Нажимаем <span class="kbd">+</span> под ROOT → <span class="kbd">Conditions</span> → <strong>"HP percent &lt; X"</strong>. Ставим значение <strong>30</strong> (отступаем когда меньше 30% HP).</p>
+          <p style="margin-top:8px">У условия появились две ветки. Левая (TRUE) — что делать когда HP < 30%. Правая (FALSE) — что делать когда HP нормальный.</p>
+          <div class="screen-desc">
+            <div class="screen-label">📱 Структура дерева</div>
+            <p>ROOT → [HP &lt; 30%?] → LEFT (TRUE): добавить "Flee from nearest enemy" → RIGHT (FALSE): добавить "Attack nearest enemy"</p>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label">Логика бота уровня 2</div>
+            <pre><span class="cm">// Бот с инстинктом самосохранения</span>
+ЕСЛИ hp &lt; 30%:
+  → Убежать от ближайшего врага
+ИНАЧЕ:
+  → Атаковать ближайшего врага</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 5 -->
+      <div class="step-block">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h3>Добавляем дистанцию: снайпер или ближний бой</h3>
+          <p>Усложняем правую ветку (атака). Нажимаем <span class="kbd">+</span> на узле "Attack nearest enemy" → заменяем условием <strong>"Distance to nearest enemy &lt; 200"</strong>.</p>
+          <div class="screen-desc">
+            <div class="screen-label">📱 Итоговая структура</div>
+            <p>ROOT → [HP&lt;30?] → TRUE: Flee / FALSE: [Distance&lt;200?] → TRUE: Attack (сильный выстрел) / FALSE: Move closer</p>
+          </div>
+          <div class="code-wrap">
+            <div class="code-label">Логика продвинутого бота</div>
+            <pre><span class="cm">// Бот уровня 3 — атака по дистанции</span>
+ЕСЛИ hp &lt; 30%:
+  → Убежать
+ИНАЧЕ ЕСЛИ враг ближе 200:
+  → Атаковать (тяжёлое оружие)
+ИНАЧЕ:
+  → Двигаться к врагу</pre>
+          </div>
+          <div class="tip-box">
+            <strong>Дальше ребята придумывают сами!</strong> Примеры для вдохновения: «Если союзник рядом — держаться вместе», «Если я последний выживший — стать агрессивным», «Патрулировать пока нет врагов».
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 6 -->
+      <div class="step-block">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h3>Запускаем тестовый бой в Sandbox</h3>
+          <p>Возвращаемся в Sandbox. Синяя команда — наш бот. Красная — оставляем простой "Attack nearest enemy". Нажимаем <span class="kbd">▶ START MATCH</span>.</p>
+          <div class="screen-desc">
+            <div class="screen-label">📱 Что происходит</div>
+            <p>Видим бой сверху. Роботы двигаются, стреляют, HP-полоски убывают. Бой длится 30–120 секунд. После — счёт: синие победили? Красные?</p>
+          </div>
+          <div class="two-col" style="margin-top:12px">
+            <div class="info-card">
+              <h4>Если наш бот проиграл — ищем ответы:</h4>
+              <ul class="check-list">
+                <li>Бот стоит на месте? → Не добавил движение</li>
+                <li>Бот убегает сразу? → Порог HP слишком высокий</li>
+                <li>Бот не стреляет? → Проверь условие дистанции</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h4>Если наш бот победил — усложняем:</h4>
+              <ul class="check-list">
+                <li>Добавь второго робота в команду</li>
+                <li>Дай роботам разные роли (атака / поддержка)</li>
+                <li>Сыграй против встроенного Hard-AI</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ШАГ 7 -->
+      <div class="step-block">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h3>Сохраняем бота для турнира</h3>
+          <p>В редакторе AI нажимаем <span class="kbd">← Back</span> → в слоте команды нажимаем на имя бота → <span class="kbd">Rename</span>. Даём имя по названию команды: <strong>«Дракон-7»</strong>, <strong>«Щит-9»</strong> и т.д.</p>
+          <div class="screen-desc">
+            <div class="screen-label">📱 Для экспорта AI</div>
+            <p>В некоторых версиях: нажать на три точки (⋮) → <strong>Export</strong> → сохранить JSON-файл. Преподаватель собирает файлы команд на своём устройстве для финального боя.</p>
+          </div>
+          <div class="tip-box">
+            <strong>Если экспорта нет:</strong> Финальный бой проводится на одном устройстве преподавателя — поочерёдно загружает AI каждой команды в синий и красный слот Sandbox.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /steps -->
+
+    <div class="highlight-box gap-top">
+      <h3>📋 Полный список условий и действий Gladiabots</h3>
+      <div class="two-col">
+        <div>
+          <h4>Условия (Conditions)</h4>
+          <table class="data-table" style="margin-top:8px">
+            <thead><tr><th>Условие</th><th>Смысл</th></tr></thead>
+            <tbody>
+              <tr><td>HP% &lt; X</td><td>Моё здоровье ниже X%</td></tr>
+              <tr><td>Enemy HP% &lt; X</td><td>HP врага ниже X%</td></tr>
+              <tr><td>Distance to enemy &lt; X</td><td>Враг ближе X единиц</td></tr>
+              <tr><td>Enemy exists</td><td>Есть хотя бы один враг на карте</td></tr>
+              <tr><td>Ally exists</td><td>Рядом есть союзник</td></tr>
+              <tr><td>Outnumbered</td><td>Врагов больше чем союзников</td></tr>
+              <tr><td>Distance to ally &lt; X</td><td>Союзник ближе X единиц</td></tr>
+              <tr><td>Can attack enemy</td><td>Враг в зоне атаки прямо сейчас</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>Действия (Actions)</h4>
+          <table class="data-table" style="margin-top:8px">
+            <thead><tr><th>Действие</th><th>Смысл</th></tr></thead>
+            <tbody>
+              <tr><td>Attack nearest enemy</td><td>Атаковать ближайшего врага</td></tr>
+              <tr><td>Attack weakest enemy</td><td>Атаковать врага с минимальным HP</td></tr>
+              <tr><td>Attack strongest enemy</td><td>Атаковать сильнейшего врага</td></tr>
+              <tr><td>Move toward nearest enemy</td><td>Двигаться к ближайшему врагу</td></tr>
+              <tr><td>Flee from nearest enemy</td><td>Убежать от ближайшего врага</td></tr>
+              <tr><td>Move to support ally</td><td>Переместиться к союзнику</td></tr>
+              <tr><td>Patrol</td><td>Ходить по карте в поисках врагов</td></tr>
+              <tr><td>Idle</td><td>Стоять на месте (ничего не делать)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ДЛЯ МАЛЫШЕЙ 7–9 ЛЕТ
+═══════════════════════════════════════════════════════════ -->
+<section id="kids">
+  <div class="container">
+    <div class="section-tag">Для малышей · 7–9 лет</div>
+    <h2>Объяснение для детей: как работает твой бот</h2>
+    <p>Это страница для <strong>преподавателя</strong>. Текст ниже — готовые объяснения которые можно говорить детям дословно. Выбирай нужное по возрасту и вопросу.</p>
+
+    <div class="kids-section gap-top">
+      <h3>🤖 «Кто такой бот?» — объяснение для 7–8 лет</h3>
+      <div class="speech-bubble">
+        <p>Представь: ты идёшь в магазин и оставляешь дома брата с запиской. В записке написано: «Если позвонят — открой дверь. Если стучат три раза — не открывай, это чужие». Брат делает всё точно по записке — он не думает сам, он следует инструкции.</p>
+        <p style="margin-top:12px"><strong>Твой бот — это твой брат с запиской.</strong> Ты пишешь инструкции, а бот точно их выполняет. Хорошая инструкция = умный бот. Плохая инструкция = бот застрял в стене.</p>
+      </div>
+    </div>
+
+    <div class="kids-section" style="margin-top:32px">
+      <h3>📡 «Почему бот не видит всё сразу?» — объяснение Radар</h3>
+      <div class="speech-bubble">
+        <p>Ты когда-нибудь играл в прятки в темноте? Там очень темно, и у тебя есть фонарик. Куда направил фонарик — там видишь. Повернулся — там темно снова.</p>
+        <p style="margin-top:12px">Вот так же работает твой бот в Robocode. У него есть <strong>радар — это его фонарик</strong>. Куда радар направлен — там бот «видит» врагов. Остальное — темнота. Поэтому первое правило в коде всегда: <strong>«крути радар»</strong>. Иначе бот слепой.</p>
+        <p style="margin-top:12px">В Gladiabots проще — там у ботов нет этой проблемы, они видят всю карту. Но зато ты решаешь что с этим знанием делать.</p>
+      </div>
+    </div>
+
+    <div class="kids-section" style="margin-top:32px">
+      <h3>🔀 «Что такое ЕСЛИ — ТО?» — объяснение ветвления</h3>
+      <div class="speech-bubble">
+        <p>Утром мама говорит тебе: <em>«Если на улице дождь — возьми зонт. Если солнечно — надень кепку»</em>.</p>
+        <p style="margin-top:8px">Это и есть <strong>«Если... то...»</strong>. Компьютер делает то же самое, только очень быстро и много раз в секунду. Твой бот каждую секунду спрашивает себя: «Враг близко? ДА — стреляю. НЕТ — двигаюсь дальше».</p>
+        <p style="margin-top:8px">Чем больше таких «если», тем умнее твой бот.</p>
+      </div>
+    </div>
+
+    <div class="kids-section" style="margin-top:32px">
+      <h3>📋 Карточка Тактика — шаблон на бумаге</h3>
+      <p>Распечатай карточки для ребят на дорожке «Тактик» (7–9 лет). Они заполняют руками, а потом диктуют команде.</p>
+      <div class="tactic-card">
+        <div class="tactic-card-header">
+          <div>⚔️ КАРТОЧКА ТАКТИКИ</div>
+          <div>Команда: _________________________</div>
+        </div>
+        <div class="tactic-card-body">
+          <div class="tactic-row">
+            <div class="tactic-label">Имя бота</div>
+            <div class="tactic-fill">___________________________</div>
+          </div>
+          <div class="tactic-row">
+            <div class="tactic-label">Главная цель</div>
+            <div class="tactic-options">
+              <span class="tactic-opt">□ Атаковать всех</span>
+              <span class="tactic-opt">□ Защищаться</span>
+              <span class="tactic-opt">□ Выжить дольше всех</span>
+            </div>
+          </div>
+          <div class="tactic-row">
+            <div class="tactic-label">Когда мало HP</div>
+            <div class="tactic-options">
+              <span class="tactic-opt">□ Убегать</span>
+              <span class="tactic-opt">□ Продолжать атаку</span>
+              <span class="tactic-opt">□ Прятаться за стеной</span>
+            </div>
+          </div>
+          <div class="tactic-row">
+            <div class="tactic-label">Стиль движения</div>
+            <div class="tactic-options">
+              <span class="tactic-opt">□ Стоять и стрелять</span>
+              <span class="tactic-opt">□ Постоянно двигаться</span>
+              <span class="tactic-opt">□ Зигзаг</span>
+            </div>
+          </div>
+          <div class="tactic-row">
+            <div class="tactic-label">Секретное правило</div>
+            <div class="tactic-fill" style="min-height:40px">___________________________________</div>
+          </div>
+          <div class="tactic-row">
+            <div class="tactic-label">Слабость нашего бота</div>
+            <div class="tactic-fill">___________ (чтобы не говорить врагам!)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kids-section" style="margin-top:32px">
+      <h3>❓ Вопросы которые помогают детям думать</h3>
+      <p>Вместо ответов — задавай эти вопросы. Ребёнок который сам пришёл к ответу запомнит его навсегда.</p>
+      <div class="questions-grid">
+        <div class="question-card">
+          <div class="q-age">7–9 лет</div>
+          <p>«Что твой бот должен делать <em>первым делом</em> как только начнётся бой?»</p>
+        </div>
+        <div class="question-card">
+          <div class="q-age">7–9 лет</div>
+          <p>«Что случится с твоим ботом если у него закончится HP?»</p>
+        </div>
+        <div class="question-card">
+          <div class="q-age">9–11 лет</div>
+          <p>«Когда твой бот убегает — куда он убегает? Он вообще знает куда?»</p>
+        </div>
+        <div class="question-card">
+          <div class="q-age">9–11 лет</div>
+          <p>«Если враг очень далеко — твой бот его видит? Что происходит?»</p>
+        </div>
+        <div class="question-card">
+          <div class="q-age">11–12 лет</div>
+          <p>«Что если два твоих бота одновременно захотят атаковать одного врага — кто стреляет?»</p>
+        </div>
+        <div class="question-card">
+          <div class="q-age">12–14 лет</div>
+          <p>«Как твой бот узнаёт что он победил в раунде? Что он делает с этой информацией?»</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ПОЛНЫЙ ГАЙД ПРЕПОДАВАТЕЛЯ
+═══════════════════════════════════════════════════════════ -->
+<section id="teacher-full">
+  <div class="container">
+    <div class="section-tag">Гайд преподавателя</div>
+    <h2>Полная инструкция: подготовка, старт, судейство</h2>
+
+    <!-- ЧЕКЛИСТ ЗА ДЕНЬ ДО -->
+    <h3 style="margin-top:32px">📅 За день до события — чеклист</h3>
+    <div class="checklist-block gap-top">
+      <div class="cl-group">
+        <div class="cl-group-title">⚙️ Техника</div>
+        <label class="cl-item"><input type="checkbox"> Установить Robocode GUI на ноутбук преподавателя. Скачать: github.com/robocode-dev/tank-royale/releases</label>
+        <label class="cl-item"><input type="checkbox"> Проверить Java 11+: <code>java --version</code> в терминале</label>
+        <label class="cl-item"><input type="checkbox"> Установить Python Bot API: <code>pip install robocode-tank-royale-bot-api</code></label>
+        <label class="cl-item"><input type="checkbox"> Скачать Sample Bots (готовые враги) — с той же страницы releases</label>
+        <label class="cl-item"><input type="checkbox"> Запустить сервер и GUI — убедиться что всё открывается</label>
+        <label class="cl-item"><input type="checkbox"> Провести тестовый бой: 2 sample bota друг против друга</label>
+        <label class="cl-item"><input type="checkbox"> Установить Gladiabots на устройства (Steam / itch.io / мобильные)</label>
+        <label class="cl-item"><input type="checkbox"> Проверить Gladiabots Sandbox — запустить тестовый бой</label>
+        <label class="cl-item"><input type="checkbox"> Подключить ноутбук к проектору — проверить вывод изображения</label>
+        <label class="cl-item"><input type="checkbox"> Проверить WiFi если планируется сетевой бой</label>
+      </div>
+      <div class="cl-group" style="margin-top:20px">
+        <div class="cl-group-title">📄 Материалы</div>
+        <label class="cl-item"><input type="checkbox"> Распечатать карточки тактики (1 штука на команду)</label>
+        <label class="cl-item"><input type="checkbox"> Распечатать карточки ролей (Тактик / Блок-мастер / Промптер / Кодер)</label>
+        <label class="cl-item"><input type="checkbox"> Подготовить таблицу команд на доске/флипчарте: Название | Уровень | Очки</label>
+        <label class="cl-item"><input type="checkbox"> Заготовить бланк «Паспорт бота» — команда придумывает имя и рисует эмблему</label>
+        <label class="cl-item"><input type="checkbox"> Написать QR-коды: документация Robocode, шаблон бота (my_tank.py)</label>
+      </div>
+      <div class="cl-group" style="margin-top:20px">
+        <div class="cl-group-title">🧠 Контент</div>
+        <label class="cl-item"><input type="checkbox"> Подготовить видео боя танков для показа на старте (YouTube → скачать заранее)</label>
+        <label class="cl-item"><input type="checkbox"> Скачать шаблон бота my_tank.py — положить в общую папку / на флешку</label>
+        <label class="cl-item"><input type="checkbox"> Подготовить ChatGPT/Claude — проверить что промптинг для кода работает</label>
+        <label class="cl-item"><input type="checkbox"> Знать 3 готовых промпта на случай если ребёнок застрял</label>
+      </div>
+    </div>
+
+    <!-- ЧЕКЛИСТ УТРОМ -->
+    <h3 style="margin-top:40px">🌅 Утро события — 30 минут до старта</h3>
+    <div class="checklist-block">
+      <label class="cl-item"><input type="checkbox"> Запустить Robocode Server: <code>java -jar robocode-tankroyale-server.jar --bot-secrets=aidacamp2025</code></label>
+      <label class="cl-item"><input type="checkbox"> Запустить Robocode GUI на отдельном окне — вывести на проектор</label>
+      <label class="cl-item"><input type="checkbox"> Открыть Gladiabots в Sandbox режиме — оставить на втором рабочем столе</label>
+      <label class="cl-item"><input type="checkbox"> Разложить карточки на столах перед приходом детей</label>
+      <label class="cl-item"><input type="checkbox"> Написать на доске: название события, имена команд (если уже известны)</label>
+      <label class="cl-item"><input type="checkbox"> Поставить на проектор заставку или таймер обратного отсчёта</label>
+      <label class="cl-item"><input type="checkbox"> Зарядить все устройства, проверить мышки/клавиатуры</label>
+    </div>
+
+    <!-- СТАРТ ROBOCODE -->
+    <h3 style="margin-top:40px">🪖 Как запустить Robocode бой — команды</h3>
+    <div class="code-wrap gap-top">
+      <div class="code-label">Шаг 1 — Запуск сервера (ноутбук преподавателя)</div>
+      <pre><span class="cm"># Перейти в папку с файлами</span>
+<span class="kw">cd</span> ~/robocode-tankroyale/
+
+<span class="cm"># Запустить сервер</span>
+<span class="kw">java</span> -jar robocode-tankroyale-server.jar <span class="op">--</span>bot-secrets=aidacamp2025
+
+<span class="cm"># Сервер слушает на порту 7654</span>
+<span class="cm"># Дети подключают ботов по адресу: ws://&lt;IP-препода&gt;:7654</span></pre>
+    </div>
+    <div class="code-wrap" style="margin-top:12px">
+      <div class="code-label">Шаг 2 — Запуск GUI (для проектора)</div>
+      <pre><span class="kw">java</span> -jar robocode-tankroyale-gui.jar
+
+<span class="cm"># В GUI: Setup → Connect to server → ws://localhost:7654</span>
+<span class="cm"># Дождаться подключения ботов → нажать Start Battle</span></pre>
+    </div>
+    <div class="code-wrap" style="margin-top:12px">
+      <div class="code-label">Шаг 3 — Запуск бота ребёнка (его компьютер)</div>
+      <pre><span class="cm"># В папке с my_tank.py</span>
+<span class="kw">python</span> my_tank.py
+
+<span class="cm"># Бот подключится к серверу автоматически</span>
+<span class="cm"># Если не подключается — проверить IP в my_tank.py:</span>
+<span class="cm"># SERVER_URL = "ws://192.168.1.100:7654"  ← IP ноутбука препода</span></pre>
+    </div>
+
+    <div class="tip-box gap-top">
+      <strong>Типичная ошибка:</strong> Ребёнок написал <code>localhost</code> вместо IP преподавателя. Бот подключается к своему же несуществующему серверу. Решение: заранее прописать IP в шаблоне my_tank.py и раздать файл.
+    </div>
+
+    <!-- ПРАВИЛА ТУРНИРА -->
+    <h3 style="margin-top:40px">⚖️ Правила турнира — полная версия</h3>
+    <div class="rules-block gap-top">
+      <div class="rule-item">
+        <div class="rule-num">1</div>
+        <div class="rule-body">
+          <h4>Формат боя</h4>
+          <p>Каждый бой — 3 раунда. Победитель — кто выиграл больше раундов. При счёте 1:1 — финальный раунд без ограничения времени. Ничья по HP — победителя нет, оба получают 0.5 очка.</p>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">2</div>
+        <div class="rule-body">
+          <h4>Таймер раунда</h4>
+          <p>Максимум 3 минуты на раунд. Если по истечении оба бота живы — победитель по HP. Преподаватель объявляет «30 секунд» заранее. Это создаёт напряжение для зрителей.</p>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">3</div>
+        <div class="rule-body">
+          <h4>Бонусы за уровень</h4>
+          <p>Уровень 0 против уровня 2 — уровень 0 получает +15% HP стартового. Уровень 1 против уровня 3 — уровень 1 получает +10% HP. Бонус объявляется вслух перед боем — это справедливо и педагогически честно.</p>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">4</div>
+        <div class="rule-body">
+          <h4>Группа и плей-офф</h4>
+          <p>Групповой этап: каждый против каждого. Топ-4 по очкам выходят в полуфинал. Полуфинал и финал — на проекторе, с комментарием преподавателя. Проигравший полуфинала играет матч за 3-е место.</p>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">5</div>
+        <div class="rule-body">
+          <h4>Запрещённые тактики</h4>
+          <p>Нельзя: намеренно выходить за пределы арены (краш в стену для получения draw), запускать бота который ничего не делает (Idle стратегия для затяжки времени до истечения таймера). Нарушение = технический проигрыш раунда.</p>
+        </div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">6</div>
+        <div class="rule-body">
+          <h4>Gladiabots vs Robocode в финале</h4>
+          <p>Финал между лучшим Gladiabots-игроком и лучшим Python-кодером. Gladiabots-игрок: +10% HP. Бой в Gladiabots (нейтральная платформа — никто не имеет преимущества знания кода). Объявить что «умная простая стратегия часто бьёт сложный код».</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ТИПИЧНЫЕ ПРОБЛЕМЫ -->
+    <h3 style="margin-top:40px">🔧 Типичные проблемы и решения</h3>
+    <div class="gap-top">
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Бот не подключается к серверу</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Неправильный IP в коде бота, сервер не запущен, или брандмауэр блокирует порт 7654.</p>
+          <p><strong>Решение:</strong> 1) Проверить что сервер запущен (терминал преподавателя — нет ошибок). 2) Узнать IP: <code>ipconfig</code> (Windows) или <code>ifconfig</code> (Mac/Linux) и прописать в боте. 3) Отключить Windows Defender Firewall на время события.</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Бот застревает в стене и не двигается</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Нет обработчика <code>on_hit_wall</code> — когда врезается, не знает что делать.</p>
+          <p><strong>Решение:</strong> Добавить в код: <code>def on_hit_wall(self, e): self.set_turn_right(90); self.set_forward(100)</code></p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Бот не стреляет хотя должен</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Условие дистанции слишком маленькое, или вызов <code>self.go()</code> отсутствует в конце цикла.</p>
+          <p><strong>Решение:</strong> Проверить что в конце <code>run()</code> есть <code>self.go()</code>. Увеличить ATTACK_DIST с 200 до 400.</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Python выдаёт ошибку при запуске</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Чаще всего — IndentationError (отступы) или NameError (опечатка в имени переменной).</p>
+          <p><strong>Решение:</strong> Скопировать текст ошибки → вставить в ChatGPT: «Исправь эту ошибку Python: [ошибка]». Объяснить ребёнку что красный текст — это инструкция что исправить, не катастрофа.</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Gladiabots не запускается офлайн</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Steam требует периодической проверки онлайн при первом запуске.</p>
+          <p><strong>Решение:</strong> Запустить Steam один раз с интернетом накануне → перейти в офлайн режим (Steam → Go Offline). Или использовать itch.io версию — она не требует Steam-клиента.</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Один бот явно слабее остальных — ребёнок расстроен</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Несбалансированный опыт команд.</p>
+          <p><strong>Решение:</strong> Использовать инструменты Мастера Игры: «туман войны» (уравнивает всех), сократить таймер раунда, дать «технический сбой» сильному боту, добавить номинацию «Самый неожиданный бот».</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Команда ничего не успела сделать за 2 часа</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Заблудились в установке, или ребята спорят вместо работы.</p>
+          <p><strong>Решение:</strong> Выдать готовый шаблон my_tank.py — они его «Механики» и получат уровень 1. Для Gladiabots — показать готовый «стартовый AI» из кампании. Никто не остаётся с пустым ботом.</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ GPT сгенерировал код который не работает</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> GPT не знал нужную версию API или написал общий Python вместо Robocode.</p>
+          <p><strong>Решение:</strong> Добавить в промпт: «Используй класс Bot из библиотеки robocode-tank-royale-bot-api версии 0.26+. Методы: set_forward, set_turn_right, set_fire, set_turn_radar_right, go(). Не используй никаких других библиотек.»</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Дети ссорятся из-за результата боя</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Кажется что было нечестно.</p>
+          <p><strong>Решение:</strong> Всегда сохраняй replay боя (Robocode записывает автоматически). Покажи момент на замедленном повторе. Объяснить: «Посмотрите — вот здесь бот принял решение повернуть. Это не случайность — это ваш код».</p>
+        </div>
+      </div>
+      <div class="trouble-item">
+        <div class="trouble-q">❗ Ребёнок хочет сделать GPT API танк но нет времени</div>
+        <div class="trouble-a">
+          <p><strong>Причина:</strong> Амбиция больше чем время.</p>
+          <p><strong>Решение:</strong> Дать шаблон gpt_tank.py из этого гайда. Ребёнок меняет только <code>ANTHROPIC_API_KEY</code> и системный промпт. Это 5 минут работы. Он получит уровень 3 и будет горд.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- СКРИПТ ВЕДУЩЕГО -->
+    <h3 style="margin-top:40px">🎙 Скрипт ведущего — ключевые фразы</h3>
+    <div class="script-block gap-top">
+      <div class="script-item">
+        <div class="script-time">09:00 · Старт</div>
+        <div class="script-text">«Добро пожаловать на главное событие лагеря — Битву Танков с Искусственным Интеллектом. Сегодня вы не просто играете — вы создаёте AI. Через несколько часов ваш код будет биться на этой арене. Поехали!»</div>
+      </div>
+      <div class="script-item">
+        <div class="script-time">09:30 · Команды</div>
+        <div class="script-text">«У вас 3 минуты — придумать название государства и нарисовать эмблему на карточке. От этого зависит боевой дух!»</div>
+      </div>
+      <div class="script-item">
+        <div class="script-time">12:30 · Апгрейд</div>
+        <div class="script-text">«Внимание! У вас ровно 30 минут — последний шанс апгрейднуть своего бота. Кто поднимет уровень — получит бонус прямо перед финалом. Время пошло!»</div>
+      </div>
+      <div class="script-item">
+        <div class="script-time">13:00 · Турнир</div>
+        <div class="script-text">«Начинаем турнир! Бой номер один: [Название команды А] против [Название команды Б]. Уровни... [объявить]. Бонус HP... [объявить]. Готовы? 3... 2... 1... ПУСК!»</div>
+      </div>
+      <div class="script-item">
+        <div class="script-time">13:xx · Комментарий боя</div>
+        <div class="script-text">«Смотрите — [имя бота] только что увидел врага на радаре! Что он решит делать? Атака или отступление? А [имя бота 2] явно агрессивная стратегия — он даже не уклоняется!»</div>
+      </div>
+      <div class="script-item">
+        <div class="script-time">14:30 · Разбор</div>
+        <div class="script-text">«Вот код победителя. Видите эту строчку? Вот здесь бот принял решение. Это пять слов кода — и они выиграли турнир. Написал их ребёнок вашего возраста. Вот что значит программирование.»</div>
+      </div>
+      <div class="script-item">
+        <div class="script-time">15:00 · Конец</div>
+        <div class="script-text">«Сегодня вы написали код который управлял машиной без вашего участия. Это и называется искусственный интеллект — не магия, а инструкции которые вы придумали. Берите распечатку своего кода домой — вы это написали.»</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="install">
+  <div class="container">
+    <div class="section-tag">Техническая часть</div>
+    <h2>Локальная установка — без интернета</h2>
+    <p>Robocode Tank Royale полностью работает в локальной сети лагеря. Один компьютер — сервер. Все остальные подключаются по WiFi.</p>
+
+    <div class="two-col gap-top">
+      <div>
+        <h3>Схема сети</h3>
+        <div class="code-wrap" style="margin-top:12px;">
+          <pre><span class="cm"># Ноутбук преподавателя</span>
+<span class="tx">Сервер Robocode</span>     <span class="nm">192.168.1.100</span>
+<span class="tx">GUI + проектор</span>     <span class="nm">порт 7654</span>
+
+<span class="cm"># Компьютеры детей</span>
+<span class="tx">Bot → WebSocket →</span>  <span class="nm">ws://192.168.1.100:7654</span>
+
+<span class="cm"># Запуск сервера</span>
+<span class="fn">java</span> <span class="op">-jar</span> <span class="tx">robocode-tankroyale-server.jar</span>
+  <span class="op">--</span><span class="tx">bot-secrets</span><span class="op">=</span><span class="st">aidacamp2025</span></pre>
+        </div>
+      </div>
+      <div>
+        <h3>Установка за один вечер</h3>
+        <div class="steps" style="margin-top:12px;">
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Скачать GUI и сервер</h4>
+              <p><a href="https://github.com/robocode-dev/tank-royale/releases" target="_blank" class="inline-link">github.com/robocode-dev/tank-royale/releases</a> — файл .jar</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Установить Java 11+</h4>
+              <p>Windows/Mac/Linux. Проверить: <code style="font-family:var(--font-code); color:var(--blue-light);">java --version</code></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Установить Python Bot API</h4>
+              <p><code style="font-family:var(--font-code); color:var(--blue-light);">pip install robocode-tank-royale-bot-api</code></p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Скачать sample bots</h4>
+              <p>Готовые враги. Там же на странице релизов. Распаковать в папку /bots/</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Проверить на двух компьютерах</h4>
+              <p>Запустить бой по сети за день до события.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="highlight highlight-green gap-top">
+      <div class="highlight-title">✅ Gladiabots — отдельно</div>
+      <p>Для Gladiabots нужен интернет (мультиплеер через серверы игры) или Steam. Альтернатива без интернета: Gladiabots поддерживает Sandbox-режим для локальных боёв — изучить до события.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="container">
+    <div class="section-tag">День события</div>
+    <h2>Расписание дня</h2>
+
+    <div class="schedule gap-top">
+      <div class="sched-item">
+        <div class="sched-time">09:00–09:30</div>
+        <div class="sched-body">
+          <h4>Брифинг</h4>
+          <p>Показать видео боя на проекторе. Объяснить уровни 0–3. Раздать карточки ролей и тактики. Легенда: «Война государств».</p>
+        </div>
+      </div>
+      <div class="sched-item">
+        <div class="sched-time">09:30–09:45</div>
+        <div class="sched-body">
+          <h4>Формирование команд</h4>
+          <p>3–4 чел. Придумать название государства и эмблему. Назначить роли по дорожкам.</p>
+        </div>
+      </div>
+      <div class="sched-item">
+        <div class="sched-time">09:45–12:00</div>
+        <div class="sched-body">
+          <h4>Разработка</h4>
+          <p>Тактики заполняют карточку. Блок-мастера строят AI в Gladiabots. Промптеры генерируют код. Кодеры правят. Тестировщики запускают бои.</p>
+        </div>
+      </div>
+      <div class="sched-item">
+        <div class="sched-time">12:00–12:30</div>
+        <div class="sched-body">
+          <h4>Обед + тестовые бои</h4>
+          <p>Каждая команда запускает бота против sample bot. Преподаватель фиксирует уровни 0–3.</p>
+        </div>
+      </div>
+      <div class="sched-item">
+        <div class="sched-time">12:30–13:00</div>
+        <div class="sched-body">
+          <h4>⚡ Апгрейд-сессия</h4>
+          <p>30 минут — последний шанс повысить уровень. Объявить громко. Обновить таблицу уровней.</p>
+        </div>
+      </div>
+      <div class="sched-item">
+        <div class="sched-time">13:00–14:30</div>
+        <div class="sched-body">
+          <h4>🏆 Турнир</h4>
+          <p>Групповой этап: каждый против каждого. Плей-офф: топ-4. Финал на проекторе. Мастер игры управляет событиями.</p>
+        </div>
+      </div>
+      <div class="sched-item">
+        <div class="sched-time">14:30–15:00</div>
+        <div class="sched-body">
+          <h4>Разбор + награждение</h4>
+          <p>Показать код победителя. Объяснить ключевое решение. Вручить все номинации.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>АйДаКемп · Детский IT-лагерь · <a href="https://aidacamp.ru">aidacamp.ru</a></p>
+    <p style="margin-top:8px;">Robocode Tank Royale: <a href="https://robocode.dev" target="_blank">robocode.dev</a> · Gladiabots: <a href="https://gladiabots.com" target="_blank">gladiabots.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

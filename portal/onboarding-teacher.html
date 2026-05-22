@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тур преподавателя · AI-студия АйДаКемп</title>
+<link rel="icon" href="/branding/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/docs/assets/onboarding.css">
+<link rel="stylesheet" href="/docs/assets/style.css">
+<style>
+  body { margin: 0; font-family: 'Inter', sans-serif; background: #0d1a2b; color: white; height: 100vh; overflow: hidden; padding-bottom: 110px; box-sizing: border-box; }
+  .page { width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0; }
+  iframe.dashboard { width: 100%; height: 100%; border: none; background: #f5f3ec; }
+</style>
+<script src="/docs/assets/layout.js" defer></script>
+</head>
+<body>
+
+<div class="page">
+  <iframe class="dashboard" src="/docs/dashboard.html?onboarding=1" id="dashboardFrame"></iframe>
+</div>
+
+<script src="/docs/assets/onboarding.js"></script>
+<script>
+// Стартовый экран
+const startBar = document.createElement('div');
+startBar.className = 'onb-start-bar';
+startBar.innerHTML = `
+  <div class="voice-avatar"><i class="i i-headphones"></i></div>
+  <div class="text">
+    <div class="who">Тур по кабинету · Филипп</div>
+    <div class="what">3 минуты с голосом — что у вас есть и куда смотреть</div>
+  </div>
+  <div class="actions">
+    <button class="btn-go" id="onbGo">▶ начать</button>
+    <button class="btn-skip" id="onbSkip">пропустить</button>
+  </div>
+`;
+document.body.appendChild(startBar);
+document.getElementById('onbGo').addEventListener('click', () => { startBar.remove(); startTour(); });
+document.getElementById('onbSkip').addEventListener('click', () => startBar.remove());
+
+function startTour() {
+  startBar.remove();
+  const frame = document.getElementById('dashboardFrame');
+  // Шаги тура. Цель — элементы внутри iframe или (если null) fallback в центр
+  const steps = [
+    {
+      audio: '/docs/audio/teacher/01_hello.mp3',
+      text: 'Это короткий тур по кабинету преподавателя. Покажу, что у вас есть и куда смотреть.',
+      target: null
+    },
+    {
+      audio: '/docs/audio/teacher/02_dashboard.mp3',
+      text: 'Главный экран — кабинет. Live-сетка учеников. Зелёный — активен, жёлтый — задумался, красный — перерасход.',
+      targetInFrame: '#students',
+      placement: 'left'
+    },
+    {
+      audio: '/docs/audio/teacher/03_stats.mp3',
+      text: 'Сверху агрегаты класса: онлайн, расход, сообщения, алерты.',
+      targetInFrame: '.stats-row',
+      placement: 'bottom'
+    },
+    {
+      audio: '/docs/audio/teacher/04_alerts.mp3',
+      text: 'Справа — лента алертов. Перерасход, длинный простой, спам. Реагируйте в течение минуты.',
+      targetInFrame: 'aside.right',
+      placement: 'left'
+    },
+    {
+      audio: '/docs/audio/teacher/05_click.mp3',
+      text: 'Клик на карточку ученика — откроется его чат с полной историей.',
+      targetInFrame: '.card-student',
+      placement: 'right'
+    },
+    {
+      audio: '/docs/audio/teacher/06_bonus.mp3',
+      text: '«+токены» — окно с пресетами 10/20/50. Скажите классу: «Маша получила бонус» — это работает.',
+      targetInFrame: '.card-student .actions button:nth-child(2)',
+      placement: 'right'
+    },
+    {
+      audio: '/docs/audio/teacher/07_pause.mp3',
+      text: '«Пауза» — ученик увидит «учитель попросил подождать». Снимаете той же кнопкой.',
+      targetInFrame: '.card-student .actions button:nth-child(3)',
+      placement: 'right'
+    },
+    {
+      audio: '/docs/audio/teacher/08_money.mp3',
+      text: 'Главное: у каждого ученика должен быть лимит. По умолчанию 100 единиц энергии в день.',
+      targetInFrame: '.stats-row',
+      placement: 'bottom'
+    },
+  ];
+
+  // Превращаем targetInFrame → реальный elem из iframe (через bounding rect)
+  const enriched = steps.map(s => {
+    if (!s.targetInFrame) return s;
+    return {
+      ...s,
+      target: () => {
+        const doc = frame.contentDocument;
+        const el = doc && doc.querySelector(s.targetInFrame);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const fr = frame.getBoundingClientRect();
+        // Возвращаем виртуальный «объект» с getBoundingClientRect для overlay
+        return {
+          getBoundingClientRect: () => ({
+            top: r.top + fr.top,
+            left: r.left + fr.left,
+            right: r.right + fr.left,
+            bottom: r.bottom + fr.top,
+            width: r.width,
+            height: r.height,
+          })
+        };
+      }
+    };
+  });
+
+  // Кастомный конструктор Onboarding — поддерживает функции в target
+  class FrameOnboarding extends Onboarding {
+    show(i) {
+      const s = this.steps[i];
+      if (s.target && typeof s.target === 'function') {
+        s.target = s.target();
+      }
+      super.show(i);
+    }
+  }
+
+  new FrameOnboarding(enriched, {
+    onClose: () => { window.location.href = '/docs/welcome.html'; }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<title>Тренировка танка — AidaCamp</title>
+<style>
+:root {
+  --bg:#0f172a; --card:#1e293b; --border:#334155;
+  --accent:#22c55e; --accent2:#3b82f6; --warn:#f59e0b;
+  --red:#ef4444; --purple:#a855f7; --gold:#f59e0b;
+  --text:#e2e8f0; --muted:#94a3b8; --code-bg:#0d1117;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);
+     color:var(--text);display:flex;flex-direction:column}
+
+/* ── HEADER ─────────────────────────────────────────────────────── */
+.hdr{background:var(--card);border-bottom:1px solid var(--border);
+     padding:8px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;
+     min-height:48px}
+.hdr-logo{font-size:.95rem;font-weight:800;white-space:nowrap}
+.hdr-logo span{color:var(--accent)}
+
+/* Mode toggle */
+.mode-toggle{display:flex;background:var(--code-bg);border:1px solid var(--border);
+             border-radius:8px;overflow:hidden;flex-shrink:0}
+.mode-btn{padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;
+          border:none;background:transparent;color:var(--muted);transition:all .2s;
+          white-space:nowrap}
+.mode-btn.active.teacher{background:#1e3a5f;color:#60a5fa}
+.mode-btn.active.student{background:#1a2e1a;color:var(--accent)}
+
+.sep{width:1px;background:var(--border);align-self:stretch;flex-shrink:0}
+
+.chip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;
+      border:1px solid var(--border);background:var(--card);color:var(--muted);
+      white-space:nowrap;transition:all .3s}
+.chip.running{background:#14532d;border-color:var(--accent);color:var(--accent)}
+.chip.error  {background:#450a0a;border-color:var(--red);color:var(--red)}
+.chip.done   {background:#1c3a1c;border-color:#4ade80;color:#4ade80}
+
+.name-row{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.name-row label{font-size:11px;color:var(--muted)}
+.name-input{background:var(--code-bg);border:1px solid var(--border);border-radius:5px;
+            color:var(--text);padding:4px 8px;font-size:13px;width:110px}
+
+.btn-ai-battle{background:rgba(245,158,11,.12);color:var(--gold);border:1px solid rgba(245,158,11,.4);border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:6px;transition:background .2s;white-space:nowrap}
+.btn-ai-battle:hover{background:rgba(245,158,11,.22)}
+.btn-run{background:var(--accent);color:#000;font-weight:700;border:none;
+         border-radius:7px;padding:6px 16px;font-size:13px;cursor:pointer;
+         display:flex;align-items:center;gap:5px;flex-shrink:0}
+.btn-run:hover{opacity:.85} .btn-run:disabled{opacity:.4;cursor:not-allowed}
+.btn-stop{background:transparent;color:var(--red);border:1px solid var(--red);
+          font-weight:700;border-radius:7px;padding:6px 12px;font-size:13px;
+          cursor:pointer;flex-shrink:0}
+
+/* ── BODY: editor + arena ─────────────────────────────────────── */
+.body{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* Left: editor */
+.editor-col{display:flex;flex-direction:column;width:50%;border-right:2px solid var(--border);
+            flex-shrink:0;min-height:0}
+
+/* Task card (shown in student mode) */
+.task-card{background:var(--card);border-bottom:1px solid var(--border);
+           padding:10px 14px;flex-shrink:0;display:none}
+.task-card.show{display:block}
+.task-label{font-size:10px;font-weight:700;text-transform:uppercase;
+            letter-spacing:.05em;color:var(--accent2);margin-bottom:5px}
+.task-text{font-size:.8rem;color:var(--text);line-height:1.5}
+.task-text code{background:var(--code-bg);padding:1px 5px;border-radius:3px;
+                font-family:monospace;font-size:.78rem;color:#7dd3fc}
+.task-tip{margin-top:6px;font-size:.75rem;color:var(--muted);padding:5px 9px;
+          border-left:3px solid var(--accent2);background:rgba(59,130,246,.07);border-radius:0 5px 5px 0}
+
+/* Monaco */
+.editor-tabs{background:var(--card);border-bottom:1px solid var(--border);
+             padding:0 12px;display:flex;flex-shrink:0}
+.etab{padding:7px 14px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent}
+.etab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.mode-hint{margin-left:auto;padding:7px 0;font-size:11px;color:var(--muted)}
+.mode-hint .mh-teacher{color:#60a5fa} .mode-hint .mh-student{color:var(--accent)}
+
+#editor-container{flex:1;overflow:hidden;min-height:0}
+
+/* Console */
+.console{height:88px;background:var(--code-bg);border-top:1px solid var(--border);
+         overflow-y:auto;padding:5px 10px;font-family:'Consolas',monospace;
+         font-size:11px;flex-shrink:0}
+.lg{line-height:1.6;color:var(--muted)}
+.lg.ok{color:var(--accent)} .lg.err{color:var(--red)} .lg.inf{color:var(--accent2)} .lg.warn{color:var(--warn)}
+
+/* Right: arena */
+.arena-col{flex:1;background:#000;position:relative;min-height:0}
+.arena-col iframe{width:100%;height:100%;border:none}
+.arena-splash{position:absolute;inset:0;display:flex;flex-direction:column;
+              align-items:center;justify-content:center;gap:10px;
+              background:rgba(15,23,42,.9);transition:opacity .4s;pointer-events:none}
+.arena-splash.hide{opacity:0}
+.splash-icon{font-size:3.5rem}
+.splash-txt{color:var(--muted);font-size:.9rem;text-align:center;max-width:240px}
+
+/* ── BOTTOM LESSONS BAR ──────────────────────────────────────── */
+.lessons-bar{background:var(--card);border-top:2px solid var(--border);
+             flex-shrink:0;overflow-x:auto;display:flex;align-items:stretch;
+             min-height:90px;max-height:90px}
+.lesson-btn{min-width:160px;max-width:200px;padding:10px 14px;
+            border-right:1px solid var(--border);cursor:pointer;
+            border-bottom:3px solid transparent;
+            transition:background .2s,border-color .2s;
+            display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.lesson-btn:hover{background:rgba(255,255,255,.04)}
+.lesson-btn.active{background:rgba(34,197,94,.07);border-bottom-color:var(--accent)}
+.lesson-btn.done:not(.active){border-bottom-color:#166534}
+.lb-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+        color:var(--muted);display:flex;align-items:center;gap:5px}
+.lesson-btn.active .lb-num{color:var(--accent)}
+.lesson-btn.done:not(.active) .lb-num{color:#4ade80}
+.lb-icon{font-size:1.2rem;line-height:1;color:inherit}
+.lb-title{font-size:.82rem;font-weight:700;line-height:1.2}
+.lb-sub{font-size:.72rem;color:var(--muted);line-height:1.3}
+.lb-badge{font-size:9px;padding:1px 6px;border-radius:10px;font-weight:700;margin-left:auto}
+.easy{background:#14532d;color:#4ade80} .med{background:#713f12;color:#fbbf24}
+.hard{background:#450a0a;color:#f87171}
+.done-mark{color:#4ade80;margin-left:auto;font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<div class="hdr">
+  <div class="hdr-logo"><i class="bi bi-controller" style="color:var(--accent)"></i> <span>AidaCamp</span> Arena</div>
+
+  <div class="sep"></div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn teacher active" id="btn-teacher" onclick="setMode('teacher')">
+      <i class="bi bi-easel2"></i> Преподаватель
+    </button>
+    <button class="mode-btn student" id="btn-student" onclick="setMode('student')">
+      <i class="bi bi-person-arms-up"></i> Ученик
+    </button>
+  </div>
+
+  <div class="chip" id="chip"><i class="bi bi-hourglass-split"></i> Выбери урок</div>
+
+  <div class="sep"></div>
+
+  <div class="name-row">
+    <label>Имя:</label>
+    <input class="name-input" id="bot-name" value="Student" maxlength="20" spellcheck="false">
+  </div>
+  <a class="btn-ai-battle" href="/docs/ai-battle.html" title="AI-модели бьются друг с другом"><i class="bi bi-cpu-fill"></i> AI vs AI</a>
+  <button class="btn-stop" id="btn-stop" style="display:none" onclick="stopAll()">⏹ Стоп</button>
+  <button class="btn-run" id="btn-run" onclick="runLesson()">▶ Запустить</button>
+</div>
+
+<!-- ═══════════════ BODY ═══════════════ -->
+<div class="body">
+
+  <!-- Left: editor -->
+  <div class="editor-col">
+
+    <!-- Task card (student mode only) -->
+    <div class="task-card" id="task-card">
+      <div class="task-label">📋 Задание</div>
+      <div class="task-text" id="task-text"></div>
+    </div>
+
+    <!-- Editor tabs -->
+    <div class="editor-tabs">
+      <div class="etab active">my_bot.py</div>
+      <div class="mode-hint" id="mode-hint">
+        <span class="mh-teacher">👨‍🏫 Режим показа — код готов, просто запусти</span>
+      </div>
+    </div>
+
+    <div id="editor-container"></div>
+
+    <div class="console" id="console">
+      <div class="lg inf">[старт] Выбери урок внизу и нажми ▶ Запустить</div>
+    </div>
+  </div>
+
+  <!-- Right: arena -->
+  <div class="arena-col">
+    <iframe id="arena" src="/docs/arena.html" title="Robocode Arena" allow="fullscreen"></iframe>
+    <div class="arena-splash" id="splash">
+      <div class="splash-icon"><i class="bi bi-joystick"></i></div>
+      <div class="splash-txt">Выбери урок внизу и нажми <strong>▶ Запустить</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LESSONS BAR ═══════════════ -->
+<div class="lessons-bar" id="lessons-bar">
+
+  <div class="lesson-btn" id="lb-1" onclick="selectLesson(1)">
+    <div class="lb-num">Урок 1 <span class="lb-badge easy">Старт</span></div>
+    <div class="lb-icon"><i class="bi bi-arrows-move"></i></div>
+    <div class="lb-title">Первое движение</div>
+    <div class="lb-sub">forward · back · turn</div>
+  </div>
+
+  <div class="lesson-btn" id="lb-2" onclick="selectLesson(2)">
+    <div class="lb-num">Урок 2 <span class="lb-badge easy">Лёгкий</span></div>
+    <div class="lb-icon"><i class="bi bi-arrow-repeat"></i></div>
+    <div class="lb-title">Патруль</div>
+    <div class="lb-sub">while True · квадрат · стены</div>
+  </div>
+
+  <div class="lesson-btn" id="lb-3" onclick="selectLesson(3)">
+    <div class="lb-num">Урок 3 <span class="lb-badge easy">Лёгкий</span></div>
+    <div class="lb-icon"><i class="bi bi-broadcast"></i></div>
+    <div class="lb-title">Радар и выстрел</div>
+    <div class="lb-sub">on_scanned_bot · fire()</div>
+  </div>
+
+  <div class="lesson-btn" id="lb-4" onclick="selectLesson(4)">
+    <div class="lb-num">Урок 4 <span class="lb-badge med">Средний</span></div>
+    <div class="lb-icon"><i class="bi bi-crosshair"></i></div>
+    <div class="lb-title">Прицеливание</div>
+    <div class="lb-sub">atan2 · gun_direction · угол</div>
+  </div>
+
+  <div class="lesson-btn" id="lb-5" onclick="selectLesson(5)">
+    <div class="lb-num">Урок 5 <span class="lb-badge med">Средний</span></div>
+    <div class="lb-icon"><i class="bi bi-lightning-charge"></i></div>
+    <div class="lb-title">Уклонение</div>
+    <div class="lb-sub">on_hit_by_bullet · dodge_dir</div>
+  </div>
+
+  <div class="lesson-btn" style="background:rgba(34,197,94,.04);border-bottom-color:var(--gold)" id="lb-6" onclick="selectLesson(6)">
+    <div class="lb-num"><i class="bi bi-fire"></i> БОЙ <span class="lb-badge hard">Финал</span></div>
+    <div class="lb-icon"><i class="bi bi-trophy-fill"></i></div>
+    <div class="lb-title">Настоящая битва</div>
+    <div class="lb-sub">Умный противник — применяй всё!</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+<script>
+const API = '/api/bot';
+let currentLesson = null;
+let currentMode   = 'teacher';  // 'teacher' | 'student'
+let pollTimer     = null;
+let doneLessons   = new Set();
+
+// ═══════════════ LESSON DATA ═══════════════════════════════════════════════
+
+const LESSONS = {
+
+  // ────────────────────────────────────────────────────────────────────────
+  1: {
+    title: 'Урок 1 — Первое движение',
+    sparringLevel: 1,
+    task: `Заставь танк <strong>проехать вперёд</strong>, потом <strong>назад</strong> и <strong>повернуть</strong>.
+<br><br>Твои команды:<br>
+• <code>self.forward(N)</code> — вперёд на N единиц<br>
+• <code>self.back(N)</code> — назад на N единиц<br>
+• <code>self.turn_right(°)</code> — поворот вправо<br>
+• <code>self.turn_left(°)</code> — поворот влево
+<div class="task-tip">💡 Противник стоит и не стреляет — тренируйся спокойно!</div>`,
+
+    teacher: `def run(self):
+    """Урок 1: Первое движение — forward, back, turn"""
+
+    # Едем вперёд на 200 единиц
+    self.forward(200)
+
+    # Поворачиваем направо на 90°
+    self.turn_right(90)
+
+    # Ещё вперёд
+    self.forward(200)
+
+    # Поворот влево
+    self.turn_left(45)
+
+    # Назад
+    self.back(100)
+
+    # Снова вперёд — танк едет по ломаной
+    self.forward(150)
+    self.turn_right(135)
+    self.forward(200)
+`,
+
+    student: `def run(self):
+    """Урок 1: Первое движение"""
+
+    # ЗАДАНИЕ: заставь танк нарисовать букву «Г»
+    # Сначала вперёд, потом поворот, потом вперёд
+
+    # 1) Едем вперёд — впиши число вместо 0:
+    self.forward(0)      # TODO: замени 0 на нужное расстояние
+
+    # 2) Поворачиваем направо — впиши угол:
+    self.turn_right(0)   # TODO: замени 0 на угол (90 = прямой угол)
+
+    # 3) Ещё раз вперёд:
+    self.forward(0)      # TODO: замени 0 на расстояние
+`,
+  },
+
+  // ────────────────────────────────────────────────────────────────────────
+  2: {
+    title: 'Урок 2 — Патруль',
+    sparringLevel: 1,
+    task: `Сделай так чтобы танк <strong>ездил по квадрату бесконечно</strong>.
+<br><br>Новое — цикл <code>while True:</code> — выполняется вечно.<br><br>
+Арена: <strong>800 × 600</strong> единиц. Координаты: <code>self.x</code> и <code>self.y</code>
+<div class="task-tip">💡 Попробуй разные числа в forward() — что изменится?</div>`,
+
+    teacher: `def run(self):
+    """Урок 2: Патруль по квадрату — цикл while True"""
+
+    while True:
+        # Одна сторона квадрата — вперёд 250 единиц
+        self.forward(250)
+
+        # Поворот на 90° (прямой угол)
+        self.turn_right(90)
+
+        # Так 4 раза = полный квадрат
+        # while True повторяет это снова и снова!
+`,
+
+    student: `def run(self):
+    """Урок 2: Патруль по квадрату"""
+
+    # ЗАДАНИЕ: езди по квадрату бесконечно
+    # Квадрат = 4 стороны + 4 поворота по 90°
+
+    while True:
+        # TODO: впиши команду "вперёд" на нужное расстояние:
+        pass   # замени pass на self.forward(???)
+
+        # TODO: впиши поворот на 90°:
+        pass   # замени pass на self.turn_right(???)
+`,
+  },
+
+  // ────────────────────────────────────────────────────────────────────────
+  3: {
+    title: 'Урок 3 — Радар и первый выстрел',
+    sparringLevel: 2,
+    task: `Враг <strong>ездит медленно</strong> и не стреляет. Найди его радаром и <strong>выстрели!</strong>
+<br><br>Новые инструменты:<br>
+• <code>self.set_turn_radar_right(45)</code> — крутить радар<br>
+• <code>self.set_fire(1.0)</code> — выстрел (ставь в run или on_scanned_bot)<br>
+• <code>on_scanned_bot(event)</code> — сработает когда радар увидит врага<br>
+• <code>event.direction</code> — направление на врага (0–360°)
+<div class="task-tip">💡 Используй <code>self.go()</code> в конце run() чтобы применить set_* команды</div>
+<div class="task-tip">⚡ Выстрел тратит энергию: <code>set_fire(1.0)</code> = −1 HP. Попадёшь в врага — вернёшь 3 HP. Промажешь — потеряешь навсегда. Не стреляй вхолостую!</div>`,
+
+    teacher: `def run(self):
+    """Урок 3: Радар крутится, при обнаружении — огонь!"""
+
+    while True:
+        # Постоянно вращаем радар на 45° каждый тик
+        self.set_turn_radar_right(45)
+
+        # Стреляем каждый тик (пусть и мимо — практика!)
+        self.set_fire(1.0)
+
+        # go() применяет все set_* команды за этот тик
+        self.go()
+
+def on_scanned_bot(self, event):
+    """Радар нашёл врага! event содержит его данные."""
+    dist = self.distance_to(event.x, event.y)
+    print(f"Вижу врага! Дистанция: {dist:.0f}")
+    # Стреляем прямо на текущий угол пушки
+    self.set_fire(2.0)
+    self.go()
+`,
+
+    student: `def run(self):
+    """Урок 3: Крутим радар и ищем врага"""
+
+    while True:
+        # TODO: добавь вращение радара:
+        # self.set_turn_radar_right(???)
+
+        # Применяем команды
+        self.go()
+
+def on_scanned_bot(self, event):
+    """Радар нашёл врага! Теперь нужно выстрелить."""
+
+    # TODO: выстрели! Используй self.fire(мощность)
+    # мощность от 0.1 (слабый) до 3.0 (сильный)
+    pass  # замени pass на выстрел
+`,
+  },
+
+  // ────────────────────────────────────────────────────────────────────────
+  4: {
+    title: 'Урок 4 — Прицеливание',
+    sparringLevel: 3,
+    task: `Враг едет <strong>по кругу</strong>. Нужно повернуть пушку <strong>точно на врага</strong>.
+<br><br>Формула угла:<br>
+<code>dx = event.x - self.x</code><br>
+<code>dy = event.y - self.y</code><br>
+<code>angle = math.degrees(math.atan2(dx, dy)) % 360</code><br>
+<code>gun_turn = angle - self.gun_direction</code><br>
+<code>while gun_turn &gt; 180: gun_turn -= 360</code><br>
+<code>while gun_turn &lt; -180: gun_turn += 360</code><br>
+• <code>event.x, event.y</code> — координаты врага<br>
+• <code>self.gun_direction</code> — текущий угол пушки
+<div class="task-tip">💡 Нормализация угла нужна чтобы пушка не крутилась лишний раз</div>`,
+
+    teacher: `def run(self):
+    """Урок 4: Прицеливание — пушка поворачивается на врага"""
+
+    while True:
+        # Крутим радар чтобы постоянно видеть врага
+        self.set_turn_radar_right(360)
+        self.go()
+
+def on_scanned_bot(self, event):
+    """Вычисляем угол поворота пушки на врага."""
+
+    # Вычисляем угол от нашей позиции до врага через atan2
+    dx = event.x - self.x
+    dy = event.y - self.y
+    angle = math.degrees(math.atan2(dx, dy)) % 360
+
+    # Разница между целевым углом и текущим углом пушки
+    gun_turn = angle - self.gun_direction
+
+    # Нормализация: чтобы угол был в диапазоне -180..+180
+    while gun_turn > 180:  gun_turn -= 360
+    while gun_turn < -180: gun_turn += 360
+
+    # Поворачиваем пушку в нужную сторону
+    if gun_turn >= 0:
+        self.set_turn_gun_right(gun_turn)
+    else:
+        self.set_turn_gun_left(-gun_turn)
+
+    # Огонь! Мощность 1.5 — хороший баланс урон/скорость
+    self.set_fire(1.5)
+    self.go()
+`,
+
+    student: `def run(self):
+    """Урок 4: Прицеливаемся на врага"""
+
+    while True:
+        # Крутим радар — не меняй
+        self.set_turn_radar_right(360)
+        self.go()
+
+def on_scanned_bot(self, event):
+    """Вычисли угол и поверни пушку на врага."""
+
+    # TODO: вычисли на сколько нужно повернуть пушку:
+    gun_turn = 0  # ЗАМЕНИ: angle - self.gun_direction (считай angle через math.atan2)
+
+    # TODO: нормализация угла (скопируй из описания):
+    # while gun_turn > 180:  gun_turn -= 360
+    # while gun_turn < -180: gun_turn += 360
+
+    # TODO: поверни пушку (вправо если gun_turn > 0, влево если < 0):
+    pass  # ЗАМЕНИ на if gun_turn >= 0: self.set_turn_gun_right(...)
+
+    # TODO: выстрели:
+    pass  # self.set_fire(???)
+    self.go()
+`,
+  },
+
+  // ────────────────────────────────────────────────────────────────────────
+  5: {
+    title: 'Урок 5 — Уклонение',
+    sparringLevel: 4,
+    task: `Враг стреляет! Нужно <strong>двигаться и уклоняться</strong> от пуль.
+<br><br>Новый метод:<br>
+• <code>on_hit_by_bullet(event)</code> — нас задели<br>
+• <code>self.energy</code> — очки жизни (100 = полный, 0 = смерть)<br>
+<br>Стратегия: при попадании — <strong>резко меняй направление!</strong>
+<div class="task-tip">💡 Неподвижный танк — лёгкая мишень. Двигайся всегда!</div>`,
+
+    teacher: `dodge_dir = 1     # направление уклонения: +1 или -1
+
+def run(self):
+    """Урок 5: Двигаемся и уклоняемся от пуль"""
+
+    while True:
+        # Едем вперёд — постоянное движение!
+        self.set_forward(9999)
+
+        # Плавно поворачиваем (меняем направление)
+        self.set_turn_right(8 * self.dodge_dir)
+
+        # Крутим радар и прицеливаемся
+        self.set_turn_radar_right(360)
+        self.go()
+
+def on_scanned_bot(self, event):
+    """Видим врага — стреляем с прицелом."""
+    dx = event.x - self.x
+    dy = event.y - self.y
+    angle = math.degrees(math.atan2(dx, dy)) % 360
+    gun_turn = angle - self.gun_direction
+    while gun_turn > 180:  gun_turn -= 360
+    while gun_turn < -180: gun_turn += 360
+    if gun_turn >= 0: self.set_turn_gun_right(gun_turn)
+    else:             self.set_turn_gun_left(-gun_turn)
+    self.set_fire(1.5)
+    self.go()
+
+def on_hit_by_bullet(self, event):
+    """Нас задели! Меняем направление уклонения."""
+    self.dodge_dir *= -1   # разворачиваемся!
+    print(f"Задели! HP={self.energy:.0f}, меняю направление")
+`,
+
+    student: `dodge_dir = 1   # направление уклонения
+
+def run(self):
+    """Урок 5: Движение + уклонение"""
+
+    while True:
+        # TODO: добавь постоянное движение вперёд:
+        # self.set_forward(9999)
+
+        # TODO: добавь поворот (используй self.dodge_dir):
+        # self.set_turn_right(8 * self.dodge_dir)
+
+        self.set_turn_radar_right(360)
+        self.go()
+
+def on_scanned_bot(self, event):
+    """Прицеливаемся и стреляем (из урока 4)."""
+    dx = event.x - self.x
+    dy = event.y - self.y
+    angle = math.degrees(math.atan2(dx, dy)) % 360
+    gun_turn = angle - self.gun_direction
+    while gun_turn > 180:  gun_turn -= 360
+    while gun_turn < -180: gun_turn += 360
+    if gun_turn >= 0: self.set_turn_gun_right(gun_turn)
+    else:             self.set_turn_gun_left(-gun_turn)
+    self.set_fire(1.5)
+    self.go()
+
+def on_hit_by_bullet(self, event):
+    """Нас задели! Нужно сменить направление уклонения."""
+
+    # TODO: измени self.dodge_dir на противоположный
+    # Подсказка: если dodge_dir = 1, сделай его -1 и наоборот
+    pass  # ЗАМЕНИ: self.dodge_dir *= ???
+`,
+  },
+
+  // ────────────────────────────────────────────────────────────────────────
+  6: {
+    title: 'Финальная битва',
+    sparringLevel: 5,
+    task: `<strong>Умный противник</strong> — атакует, уклоняется, стреляет точно.
+<br><br>Используй всё что выучил:<br>
+• Постоянное движение (урок 5)<br>
+• Точное прицеливание (урок 4)<br>
+• Уклонение при попадании (урок 5)<br><br>
+<em>Можешь добавить упреждение — стрелять туда, где враг БУДЕТ!</em>
+<div class="task-tip">🏆 Это финал — пиши лучший код который умеешь!</div>`,
+
+    teacher: `enemy_x = 400.0;  enemy_y = 300.0
+enemy_heading = 0.0;  enemy_speed = 0.0
+enemy_found = False
+dodge_dir = 1
+
+def run(self):
+    """Финальная битва: упреждение + уклонение"""
+    while True:
+        self.set_forward(9999)
+        self.set_turn_right(6 * self.dodge_dir)
+        self.set_turn_radar_right(360)
+
+        if self.enemy_found:
+            # Линейное упреждение
+            bullet_speed = 20 - 3 * 1.5
+            dx = self.enemy_x - self.x
+            dy = self.enemy_y - self.y
+            dist = math.sqrt(dx*dx + dy*dy)
+            t  = dist / bullet_speed
+            hr = math.radians(self.enemy_heading)
+            px = self.enemy_x + self.enemy_speed * math.sin(hr) * t
+            py = self.enemy_y + self.enemy_speed * math.cos(hr) * t
+
+            angle = math.degrees(math.atan2(px - self.x, py - self.y)) % 360
+            gt = angle - self.gun_direction
+            while gt > 180:  gt -= 360
+            while gt < -180: gt += 360
+            if gt >= 0: self.set_turn_gun_right(gt)
+            else:       self.set_turn_gun_left(-gt)
+            self.set_fire(1.5)
+        self.go()
+
+def on_scanned_bot(self, event):
+    self.enemy_x = event.x;  self.enemy_y = event.y
+    self.enemy_heading = event.direction;  self.enemy_speed = event.speed
+    self.enemy_found = True
+
+def on_hit_by_bullet(self, event):
+    self.dodge_dir *= -1
+`,
+
+    student: `enemy_x = 400.0;  enemy_y = 300.0
+enemy_heading = 0.0;  enemy_speed = 0.0
+enemy_found = False
+dodge_dir = 1
+
+def run(self):
+    """Финальная битва — напиши своего лучшего бота!"""
+
+    while True:
+        # TODO: добавь движение, поворот, радар, прицел
+        # Используй всё из уроков 1–5!
+        self.set_turn_radar_right(360)
+        self.go()
+
+def on_scanned_bot(self, event):
+    # TODO: сохраняй данные о враге и стреляй точно
+    self.enemy_x = event.x;  self.enemy_y = event.y
+    self.enemy_heading = event.direction;  self.enemy_speed = event.speed
+    self.enemy_found = True
+    # Добавь прицеливание из урока 4...
+
+def on_hit_by_bullet(self, event):
+    # TODO: уклонение из урока 5...
+    pass
+`,
+  },
+};
+
+// ═══════════════ РЕЖИМЫ ════════════════════════════════════════════════════
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-teacher').classList.toggle('active', mode === 'teacher');
+  document.getElementById('btn-student').classList.toggle('active', mode === 'student');
+
+  const hint = document.getElementById('mode-hint');
+  if (mode === 'teacher') {
+    hint.innerHTML = '<span class="mh-teacher">👨‍🏫 Режим показа — код готов, просто запусти</span>';
+  } else {
+    hint.innerHTML = '<span class="mh-student">👨‍🎓 Режим ученика — заполни TODO и запусти!</span>';
+  }
+
+  const taskCard = document.getElementById('task-card');
+  taskCard.classList.toggle('show', mode === 'student');
+
+  // Перезагружаем код для текущего урока
+  if (currentLesson !== null) {
+    loadLessonCode(currentLesson);
+  }
+}
+
+// ═══════════════ ВЫБОР УРОКА ═══════════════════════════════════════════════
+
+function selectLesson(n) {
+  currentLesson = n;
+  const data = LESSONS[n];
+
+  // Подсветка кнопки
+  document.querySelectorAll('.lesson-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lb-' + n).classList.add('active');
+
+  // Задание (ученик)
+  document.getElementById('task-text').innerHTML = data.task || '';
+
+  loadLessonCode(n);
+
+  log('inf', `${data.title} — уровень спаррингбота: ${data.sparringLevel}`);
+}
+
+function loadLessonCode(n) {
+  const data = LESSONS[n];
+  const code = currentMode === 'teacher' ? data.teacher : data.student;
+  if (window.editor) {
+    window.editor.setValue(code);
+    window.editor.setScrollPosition({scrollTop: 0});
+    window.editor.focus();
+  }
+}
+
+// ═══════════════ ЗАПУСК ════════════════════════════════════════════════════
+
+async function runLesson() {
+  if (currentLesson === null) { log('warn', 'Сначала выбери урок!'); return; }
+  const data = LESSONS[currentLesson];
+  const code = window.editor ? window.editor.getValue() : '';
+  const name = document.getElementById('bot-name').value.trim() || 'Student';
+
+  log('inf', `▶ Запускаем «${data.title}» (спарринг уровень ${data.sparringLevel})…`);
+  setChip('running');
+  document.getElementById('splash').classList.add('hide');
+  document.getElementById('btn-run').disabled = true;
+
+  try {
+    const res = await fetch(`${API}/train`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({level: data.sparringLevel, code, name}),
+    });
+    const d = await res.json();
+    if (d.error) { log('err', d.error); setChip('error'); document.getElementById('btn-run').disabled=false; return; }
+    log('ok', `✓ Запущено! Спарринг L${data.sparringLevel} vs ${name}`);
+    document.getElementById('btn-stop').style.display = '';
+    document.getElementById('btn-run').disabled = false;
+    startPolling();
+  } catch(e) {
+    log('err', e.message);
+    setChip('error');
+    document.getElementById('btn-run').disabled = false;
+  }
+}
+
+async function stopAll() {
+  stopPolling();
+  await fetch(`${API}/stop`, {method:'POST'}).catch(()=>{});
+  log('inf', '⏹ Остановлено.');
+  setChip('idle');
+  document.getElementById('btn-stop').style.display = 'none';
+  document.getElementById('splash').classList.remove('hide');
+}
+
+// ═══════════════ POLLING ═══════════════════════════════════════════════════
+
+function startPolling() { stopPolling(); pollTimer = setInterval(doPoll, 2500); }
+function stopPolling()  { clearInterval(pollTimer); pollTimer = null; }
+
+async function doPoll() {
+  try {
+    const r = await fetch(`${API}/status`);
+    const d = await r.json();
+    if (d.student === 'exited') {
+      const errLines = (d.log||[]).filter(l => /error|exception|traceback/i.test(l));
+      if (errLines.length) {
+        errLines.slice(-3).forEach(l => log('err', l));
+        setChip('error');
+      } else {
+        // Урок завершён успешно
+        if (currentLesson !== null) {
+          doneLessons.add(currentLesson);
+          document.getElementById('lb-' + currentLesson).classList.add('done');
+        }
+        log('ok', '🏁 Бой завершён!');
+        setChip('done');
+      }
+      document.getElementById('btn-stop').style.display = 'none';
+      stopPolling();
+    }
+  } catch {}
+}
+
+// ═══════════════ UI HELPERS ════════════════════════════════════════════════
+
+const CHIP_LABELS = {
+  idle:    'Выбери урок',
+  running: '<i class="bi bi-play-circle-fill"></i> Бой идёт!',
+  error:   'Ошибка в коде',
+  done:    'Завершено!',
+};
+
+function setChip(s) {
+  const el = document.getElementById('chip');
+  el.innerHTML = CHIP_LABELS[s] || s;
+  el.className = 'chip ' + (s === 'running' ? 'running' : s === 'error' ? 'error' : s === 'done' ? 'done' : '');
+}
+
+function log(type, text) {
+  const box = document.getElementById('console');
+  const d   = document.createElement('div');
+  d.className = 'lg ' + type;
+  const ts = new Date().toLocaleTimeString('ru');
+  d.textContent = `[${ts}] ${text}`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+// ═══════════════ MONACO INIT ═══════════════════════════════════════════════
+
+require.config({paths:{vs:'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs'}});
+require(['vs/editor/editor.main'], () => {
+  monaco.editor.defineTheme('robo-dark', {
+    base:'vs-dark', inherit:true,
+    rules:[
+      {token:'comment',foreground:'6a9955'},{token:'keyword',foreground:'c586c0'},
+      {token:'string',foreground:'ce9178'},{token:'number',foreground:'b5cea8'},
+    ],
+    colors:{'editor.background':'#0d1117'}
+  });
+
+  window.editor = monaco.editor.create(
+    document.getElementById('editor-container'), {
+      value: '# ← Выбери урок внизу\n',
+      language: 'python', theme: 'robo-dark',
+      fontSize: 13, lineHeight: 21,
+      minimap:{enabled:false}, scrollBeyondLastLine:false,
+      automaticLayout:true, wordWrap:'on',
+      tabSize:4, insertSpaces:true,
+      renderLineHighlight:'line',
+    }
+  );
+
+  // Ctrl+Enter → запуск
+  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, runLesson);
+
+  // Авто-выбор первого урока
+  selectLesson(1);
+});
+</script>
+</body>
+</html>

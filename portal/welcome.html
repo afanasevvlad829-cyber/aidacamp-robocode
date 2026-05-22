@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Привет, преподаватель · AI-студия АйДаКемп</title>
+<link rel="icon" href="/branding/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/docs/assets/style.css">
+<link rel="stylesheet" href="/docs/assets/icons.css">
+<style>
+  .letter { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  .letter h1 em { color: var(--orange); font-style: normal; }
+  .letter h2 { margin-top: 48px; }
+  .letter p { font-size: 16px; line-height: 1.75; }
+  .signoff { font-style: italic; color: var(--gray-text); margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--gray-line); }
+
+  .quick-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 24px 0; }
+  .quick-card { background: white; border: 1px solid var(--gray-line); border-radius: var(--r-md); padding: 18px; text-decoration: none; color: inherit; transition: all 0.2s; display: block; }
+  .quick-card:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(13,26,43,0.08); }
+  .quick-card .icon-circle { width: 36px; height: 36px; border-radius: 8px; background: var(--orange-100); color: var(--orange-700); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; font-size: 18px; }
+  .quick-card .name { font-weight: 500; font-size: 15px; margin: 4px 0; }
+  .quick-card .desc { color: var(--gray-text); font-size: 13px; line-height: 1.5; }
+
+  .check-card { background: var(--orange-50); border-left: 3px solid var(--orange); border-radius: var(--r-md); padding: 18px 22px; margin: 18px 0; }
+  .check-card h3 { margin: 0 0 10px; font-size: 15px; color: var(--orange-700); }
+  .check-card ul { margin: 0; padding-left: 20px; }
+  .check-card li { padding: 4px 0; }
+
+  .price-table { width: 100%; border-collapse: collapse; margin: 16px 0; background: white; border: 1px solid var(--gray-line); border-radius: var(--r-md); overflow: hidden; }
+  .price-table th, .price-table td { padding: 11px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--gray-line); }
+  .price-table th { background: var(--bg-subtle); font-weight: 500; }
+  .price-table tr:last-child td { border: none; }
+  .price-table .free { color: var(--green); font-weight: 500; }
+  .price-table .paid { color: var(--red); font-weight: 500; }
+  .price-table .freemium { color: var(--orange-700); font-weight: 500; }
+
+  .ribbon { background: var(--navy); color: white; padding: 32px 24px; border-radius: var(--r-lg); margin: 36px 0; text-align: center; }
+  .ribbon h3 { color: var(--orange); margin: 0 0 6px; font-size: 20px; font-weight: 500; }
+  .ribbon p { margin: 0 0 14px; color: rgba(255,255,255,0.78); }
+  .ribbon a { display: inline-block; background: var(--orange); color: var(--navy); padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 500; }
+</style>
+</head>
+<body data-active="welcome">
+
+<section class="hero">
+  <div class="container">
+    <h1>Привет, <em>добро пожаловать</em></h1>
+    <p>Эта страница для тех, кто открыл AI-студию впервые. За 5 минут расскажу, куда смотреть, что нажимать, где деньги, где идеи.</p>
+  </div>
+</section>
+
+<div class="letter container-narrow">
+
+<p>Если коротко: AI-студия АйДаКемп — это рабочее место, где дети 7–16 лет учатся работать с нейросетями. Они пишут промпты, рисуют картинки, делают мультики, программируют ботов и игры — всё в одном браузере, без миллиона подписок.</p>
+
+<p>Твоя роль — не «оператор AI». Ты дирижёр. Дети сами думают и пишут код, а ты направляешь, объясняешь, ловишь когда они начинают лениться и хотят чтобы AI сделал всё за них. Ниже — что делать прямо сейчас.</p>
+
+<h2>Шаг 1. Открой три вкладки</h2>
+<p>Это твой минимальный набор на каждый урок:</p>
+
+<div class="quick-cards">
+  <a class="quick-card" href="/" target="_blank">
+    <div class="icon-circle"><i class="i i-bot lg"></i></div>
+    <div class="name">ai.aidacamp.ru</div>
+    <div class="desc">Сама студия. Здесь ты как обычный пользователь — попробуй чат, картинки, AI-сериал.</div>
+  </a>
+  <a class="quick-card" href="/docs/dashboard.html" target="_blank">
+    <div class="icon-circle"><i class="i i-target lg"></i></div>
+    <div class="name">Кабинет преподавателя</div>
+    <div class="desc">Live-сетка учеников. Кто онлайн, кто застрял, кто тратит много. Открыта весь урок.</div>
+  </a>
+  <a class="quick-card" href="/admin" target="_blank">
+    <div class="icon-circle"><i class="i i-key lg"></i></div>
+    <div class="name">Admin Panel</div>
+    <div class="desc">Здесь создаёшь учеников, ставишь лимиты, включаешь модели. До и после урока.</div>
+  </a>
+</div>
+
+<h2>Шаг 2. Перед уроком — три минуты</h2>
+
+<div class="check-card">
+  <h3>Чек-лист</h3>
+  <ul>
+    <li><strong>Открой кабинет преподавателя</strong> — увидишь, кто уже зашёл, у всех ли есть бюджет на сегодня.</li>
+    <li><strong>Проверь модели</strong> — Admin → Models. Урок про код? Оставь <code>smart</code> и <code>fast</code>, выключи картинки. Урок про рисование — наоборот.</li>
+    <li><strong>Подготовь промпт-шаблон</strong> — возьми из <a href="/docs/handbook.html#prompts">методички</a>, скопируй в групповой чат класса.</li>
+    <li><strong>Заложи 5 минут «без AI»</strong> — где дети руками работают на бумаге или в редакторе. Без этого AI просто пишет за них.</li>
+  </ul>
+</div>
+
+<h2>Шаг 3. Во время урока — куда смотреть</h2>
+
+<p>Главный экран — <strong>кабинет преподавателя</strong>. Карточка каждого ученика обновляется каждые 10 секунд. Что искать:</p>
+
+<ul>
+  <li><strong>Зелёная точка</strong> — ученик активен, пишет промпты. Хорошо.</li>
+  <li><strong>Жёлтая точка + 15 минут без активности</strong> — завис. Подойди, спроси, что не получается.</li>
+  <li><strong>Красная карточка</strong> — перерасход (>$0.50 за час). Чаще всего ребёнок крутит картинки в цикле. Останови, объясни.</li>
+  <li><strong>25+ сообщений за полчаса</strong> — спам. Возможно, копипаста. Открой его чат и посмотри.</li>
+</ul>
+
+<p>Алерты справа в кабинете — система сама отметит подозрительные паттерны. Реагируй в течение минуты.</p>
+
+<h2>Шаг 4. Где деньги</h2>
+
+<p>Это важно. Чтобы курс не разорил лагерь — у каждого ребёнка должен быть лимит. По умолчанию 100 единиц энергии в день. Этого хватает примерно на 50 запросов или 8 картинок.</p>
+
+<table class="price-table">
+  <tr><th>Что используем</th><th>Цена</th><th>Когда</th></tr>
+  <tr><td><code>smart</code> (Claude Haiku)</td><td class="freemium">копейки</td><td>Серьёзный код-ревью, объяснения.</td></tr>
+  <tr><td><code>fast</code> (GPT-4o-mini)</td><td class="freemium">копейки</td><td>Когда нужно быстро.</td></tr>
+  <tr><td><code>free-llama</code>, <code>free-gemini</code>, <code>free-gpt-oss</code>, <code>free-glm</code></td><td class="free">бесплатно</td><td>Тренировка. Дёргай сколько хочешь.</td></tr>
+  <tr><td><code>cheap-deepseek</code>, <code>cheap-qwen-coder</code></td><td class="freemium">очень дёшево</td><td>Для серьёзного кода у подростков.</td></tr>
+  <tr><td><code>yandex-lite</code> / <code>gigachat</code></td><td class="freemium">копейки</td><td>Уроки литературы, истории. Лучше всех знают русский.</td></tr>
+  <tr><td><code>image-flux</code> (картинки)</td><td class="paid">~5 ₽/штука</td><td>Это дорого. Включай только на уроках рисования.</td></tr>
+  <tr><td>AI-сериал (4 кадра)</td><td class="free">бесплатно</td><td>Использует Pollinations. Без копейки.</td></tr>
+  <tr><td>Веб-поиск, Knowledge</td><td class="free">бесплатно</td><td>Безлимит.</td></tr>
+</table>
+
+<p>Где смотреть фактический расход:</p>
+<ul>
+  <li><strong>Кабинет преподавателя</strong> — расход группы и каждого ребёнка за день</li>
+  <li><strong>LiteLLM Admin</strong> (<a href="/litellm/">/litellm/</a>) — детально по моделям и периодам</li>
+  <li><strong>Langfuse Cloud</strong> (<a href="https://cloud.langfuse.com" target="_blank">cloud.langfuse.com</a>) — каждый запрос с полным текстом</li>
+</ul>
+
+<h2>Шаг 5. Где идеи для уроков</h2>
+
+<div class="quick-cards">
+  <a class="quick-card" href="/docs/handbook.html#age-7" target="_blank">
+    <div class="icon-circle"><i class="i i-book lg"></i></div>
+    <div class="name">15 готовых сценариев</div>
+    <div class="desc">5 для 7–10 лет, 5 для 10–12, 5 для 13–16. Расписаны по минутам.</div>
+  </a>
+  <a class="quick-card" href="/docs/handbook.html#prompts" target="_blank">
+    <div class="icon-circle"><i class="i i-bolt lg"></i></div>
+    <div class="name">12 готовых промптов</div>
+    <div class="desc">Через <code>/имя</code> в чате. Объяснить термин, проверить код, отчёт родителям. С кнопкой «копировать».</div>
+  </a>
+  <a class="quick-card" href="/docs/handbook.html#battles" target="_blank">
+    <div class="icon-circle"><i class="i i-trophy lg"></i></div>
+    <div class="name">14 боевых турниров</div>
+    <div class="desc">Battlesnake, Tank Arena, Capture the Flag — командные соревнования.</div>
+  </a>
+  <a class="quick-card" href="/docs/catalog.html" target="_blank">
+    <div class="icon-circle"><i class="i i-gamepad lg"></i></div>
+    <div class="name">Каталог 214 проектов</div>
+    <div class="desc">С поиском, фильтрами, оценками. От Scratch до олимпиад. Бесплатное и платное.</div>
+  </a>
+  <a class="quick-card" href="/docs/handbook.html#bots" target="_blank">
+    <div class="icon-circle"><i class="i i-bot lg"></i></div>
+    <div class="name">20 кейсов AI в ботах</div>
+    <div class="desc">Telegram-боты, NPC, ассистенты. С Python-стартерами.</div>
+  </a>
+  <a class="quick-card" href="/docs/handbook.html#train" target="_blank">
+    <div class="icon-circle"><i class="i i-brain lg"></i></div>
+    <div class="name">5 кейсов «обучи свою»</div>
+    <div class="desc">Свой классификатор по фото, fine-tune персонажа, RAG по учебнику.</div>
+  </a>
+</div>
+
+<h2>Шаг 6. Если что-то идёт не так</h2>
+
+<p>Самые частые ситуации и быстрые решения:</p>
+
+<ul>
+  <li><strong>«Превышен лимит»</strong> у ученика — Admin → Users → найди → max_budget +0.20. Через 5 секунд работает.</li>
+  <li><strong>«Модель недоступна»</strong> — Admin → Models. Проверь, что нужная модель в Public.</li>
+  <li><strong>AI отвечает на английском</strong> — переключи на <code>yandex-lite</code> или <code>gigachat</code>. Они нативно по-русски.</li>
+  <li><strong>Ребёнок 5 раз задаёт один и тот же вопрос</strong> — это про лень. Открой его чат, покажи последний ответ, обсуди.</li>
+  <li><strong>Картинка не сгенерилась</strong> — Pollinations иногда тупит. Cmd+R, попробовать ещё раз.</li>
+  <li><strong>Не понимаю, как ребёнок до этого дошёл</strong> — открой Langfuse, найди trace, прочитай весь его диалог.</li>
+</ul>
+
+<h2>Шаг 7. Главный принцип</h2>
+
+<p><strong>AI — помощник, не заменитель</strong>. В каждом сценарии методички есть фаза «без AI» — 5–10 минут, когда ребёнок руками меняет 1–3 строки, объясняет одноклассникам, разбирает ошибку. Без этой фазы AI просто пишет за детей, и они ничему не учатся.</p>
+
+<p>Если замечаешь, что ребёнок копирует ответ AI без понимания — попроси объяснить эту строку своими словами. Если не может — переписать руками. Это самая важная часть твоей работы.</p>
+
+<div class="ribbon">
+  <h3>Готов начать?</h3>
+  <p>В кабинете уже есть 5 тестовых учеников для демо. Зайди, поработай, прочувствуй интерфейс.</p>
+  <a href="/docs/dashboard.html"><i class="i i-play"></i> открыть кабинет</a>
+</div>
+
+<h2>Куда ещё посмотреть</h2>
+
+<ul>
+  <li><a href="/docs/handbook.html">Методичка с поиском</a> — главный справочник, можно сохранить как PDF</li>
+  <li><a href="/docs/teacher.html">Подробная инструкция преподавателя</a> — расширенно про управление</li>
+  <li><a href="/docs/admin.html">Инструкция администратора</a> — если придётся настраивать стек</li>
+  <li><a href="/docs/tour.html">Тур по UI</a> — пошагово куда нажимать с картинками</li>
+  <li><a href="/docs/student.html">Что показывать ребёнку</a> — его инструкция, на её основе делай уроки</li>
+  <li><a href="/docs/onboarding-teacher.html">Голосовой тур по кабинету (3 мин)</a> — Дмитрий рассказывает голосом</li>
+</ul>
+
+<p class="signoff">Хорошего урока. Дети получают шанс попробовать инструменты, которые ещё 5 лет назад были недоступны. Им повезло, что у них есть ты.<br><br>— команда АйДаКемп</p>
+
+</div>
+<script src="/docs/assets/layout.js"></script>
+</body>
+</html>

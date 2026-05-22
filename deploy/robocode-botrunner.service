@@ -1,0 +1,15 @@
+[Unit]
+Description=Robocode Bot Runner API
+After=robocode.service
+Requires=robocode.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/robocode/bot_runner.py
+Restart=always
+RestartSec=3
+WorkingDirectory=/opt/robocode
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

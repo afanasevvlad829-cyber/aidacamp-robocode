@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Уроки Tank Royale — Python за 10 занятий</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--gold:#f59e0b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .hero{background:linear-gradient(135deg,#0f172a,#1e293b);border-bottom:1px solid var(--border);padding:60px 24px;text-align:center}
+  .hero h1{font-size:2.5rem;font-weight:800;margin-bottom:12px}
+  .hero h1 span{color:var(--accent)}
+  .hero p{color:var(--muted);font-size:1.1rem;max-width:560px;margin:0 auto 28px}
+  .meta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px}
+  .server-box{display:inline-flex;align-items:center;gap:10px;background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:8px 16px;margin-top:20px;font-family:monospace;font-size:14px;color:var(--accent)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .container{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+  h2{font-size:1.3rem;font-weight:700;margin:40px 0 16px;color:var(--accent2)}
+  .lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:20px 0}
+  .lesson-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;text-decoration:none;color:var(--text);transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:8px}
+  .lesson-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .lesson-card.final{border-color:var(--gold)}
+  .lesson-num{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .lesson-card.final .lesson-num{color:var(--gold)}
+  .lesson-title{font-weight:700;font-size:1rem}
+  .lesson-desc{font-size:.85rem;color:var(--muted);line-height:1.5}
+  .lesson-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .tag{font-size:.75rem;background:var(--code-bg);border:1px solid var(--border);border-radius:4px;padding:2px 8px;color:var(--muted)}
+  .install-box{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;margin:20px 0;font-family:monospace;font-size:14px}
+  .install-box .cmd{color:var(--accent)}
+  .install-box .comment{color:#6a9955}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../tank-battle.html">← Главная методичка</a>
+</div>
+
+<div class="hero">
+  <h1>Robocode <span>Tank Royale</span></h1>
+  <p>10 уроков по программированию боевых танков на Python. Для ребят 10–14 лет, по 15–20 минут каждый.</p>
+  <div class="meta-row">
+    <div class="meta-chip">🐍 Python</div>
+    <div class="meta-chip">⏱ 10 × 20 мин</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🏆 Финальный турнир</div>
+  </div>
+  <div class="server-box">
+    <span class="dot"></span>
+    Сервер: ws://159.194.223.55:7654
+  </div>
+</div>
+
+<div class="container">
+
+  <h2>Быстрый старт</h2>
+  <div class="install-box">
+    <div class="comment"># 1. Установить библиотеку (один раз)</div>
+    <div class="cmd">pip install robocode-tank-royale-bot-api</div>
+    <br>
+    <div class="comment"># 2. Создать файл my_bot.py и запустить</div>
+    <div class="cmd">python my_bot.py</div>
+    <br>
+    <div class="comment"># 3. Открыть GUI в браузере</div>
+    <div><a href="https://ai.aidacamp.ru/docs/gui/" target="_blank" style="color:var(--accent2)">https://ai.aidacamp.ru/docs/gui/</a> → подключиться к 159.194.223.55:7654</div>
+  </div>
+
+  <h2>Уроки</h2>
+  <div class="lessons-grid">
+
+    <a href="lesson-01.html" class="lesson-card">
+      <div class="lesson-num">Урок 1</div>
+      <div class="lesson-title">Знакомство с ареной</div>
+      <div class="lesson-desc">Что такое Robocode, как устроен танк, первый бот который просто стоит</div>
+      <div class="lesson-tags"><span class="tag">подключение</span><span class="tag">go()</span><span class="tag">BotInfo</span></div>
+    </a>
+
+    <a href="lesson-02.html" class="lesson-card">
+      <div class="lesson-num">Урок 2</div>
+      <div class="lesson-title">Движение танка</div>
+      <div class="lesson-desc">forward(), back(), turn_left/right. Патруль по квадрату и случайные маршруты</div>
+      <div class="lesson-tags"><span class="tag">forward</span><span class="tag">turn</span><span class="tag">random</span></div>
+    </a>
+
+    <a href="lesson-03.html" class="lesson-card">
+      <div class="lesson-num">Урок 3</div>
+      <div class="lesson-title">Стрельба</div>
+      <div class="lesson-desc">Мощность снаряда, команды пушки, вращение 360°, событие on_bullet_hit_bot</div>
+      <div class="lesson-tags"><span class="tag">fire()</span><span class="tag">gun</span><span class="tag">events</span></div>
+    </a>
+
+    <a href="lesson-04.html" class="lesson-card">
+      <div class="lesson-num">Урок 4</div>
+      <div class="lesson-title">Радар: видеть врагов</div>
+      <div class="lesson-desc">on_scanned_bot, координаты и дистанция до врага, удержание цели</div>
+      <div class="lesson-tags"><span class="tag">radar</span><span class="tag">ScannedBotEvent</span></div>
+    </a>
+
+    <a href="lesson-05.html" class="lesson-card">
+      <div class="lesson-num">Урок 5</div>
+      <div class="lesson-title">Стены и столкновения</div>
+      <div class="lesson-desc">Избегание стен через координаты, события on_hit_wall и on_hit_bot</div>
+      <div class="lesson-tags"><span class="tag">self.x/y</span><span class="tag">HitWallEvent</span></div>
+    </a>
+
+    <a href="lesson-06.html" class="lesson-card">
+      <div class="lesson-num">Урок 6</div>
+      <div class="lesson-title">Прицеливание</div>
+      <div class="lesson-desc">atan2 для вычисления угла, нормализация, бот-снайпер</div>
+      <div class="lesson-tags"><span class="tag">math.atan2</span><span class="tag">gun_heading</span></div>
+    </a>
+
+    <a href="lesson-07.html" class="lesson-card">
+      <div class="lesson-num">Урок 7</div>
+      <div class="lesson-title">Первый настоящий бой</div>
+      <div class="lesson-desc">Три фазы боя, CombatBot, первая дуэль ученик vs ученик</div>
+      <div class="lesson-tags"><span class="tag">FSM</span><span class="tag">PvP</span><span class="tag">бой</span></div>
+    </a>
+
+    <a href="lesson-08.html" class="lesson-card">
+      <div class="lesson-num">Урок 8</div>
+      <div class="lesson-title">Упреждение</div>
+      <div class="lesson-desc">Предсказание позиции движущейся цели, скорость пули, линейное упреждение</div>
+      <div class="lesson-tags"><span class="tag">predict</span><span class="tag">bullet speed</span></div>
+    </a>
+
+    <a href="lesson-09.html" class="lesson-card">
+      <div class="lesson-num">Урок 9</div>
+      <div class="lesson-title">Стратегия и уклонение</div>
+      <div class="lesson-desc">Круговое движение, управление дистанцией, on_hit_by_bullet</div>
+      <div class="lesson-tags"><span class="tag">circle</span><span class="tag">dodge</span><span class="tag">distance</span></div>
+    </a>
+
+    <a href="lesson-10.html" class="lesson-card final">
+      <div class="lesson-num">🏆 Урок 10</div>
+      <div class="lesson-title">Финальный турнир</div>
+      <div class="lesson-desc">Финальный шаблон бота, турнир всей группой, разбор стратегий, что дальше</div>
+      <div class="lesson-tags"><span class="tag">турнир</span><span class="tag">MyChampion</span><span class="tag">финал</span></div>
+    </a>
+
+  </div>
+
+</div>
+</body>
+</html>

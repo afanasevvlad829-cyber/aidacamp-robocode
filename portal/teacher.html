@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Инструкция преподавателя · AI-студия АйДаКемп</title>
+  <link rel="icon" href="/branding/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/assets/style.css">
+</head>
+<body data-active="teacher">
+
+<section class="hero">
+  <div class="container">
+    <h1>Преподаватель — <em>дирижёр</em> AI-студии</h1>
+    <p>Ты создаёшь учеников, видишь каждый их запрос, ставишь лимиты на токены, ведёшь живой урок и при необходимости заходишь за плечо.</p>
+  </div>
+</section>
+
+<div class="container">
+
+<section>
+  <h2>1. Что у тебя есть как у преподавателя</h2>
+  <p class="subtitle">Три экрана, где живёт твоя работа.</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="icon">A</div>
+      <h3>Open WebUI Admin Panel</h3>
+      <p>Кнопка с шестерёнкой → «Admin Panel». Создаёшь учеников, ставишь дневные лимиты, выдаёшь модели, делаешь группы.</p>
+      <p class="muted" style="margin-top:8px;font-size:13px;">URL: <code>ai.aidacamp.ru/admin</code></p>
+    </div>
+    <div class="card">
+      <div class="icon">L</div>
+      <h3>Langfuse Cloud</h3>
+      <p>Каждый запрос ученика — там. Видишь модель, токены, цену, время. Полнотекстовый поиск по всем диалогам класса.</p>
+      <p class="muted" style="margin-top:8px;font-size:13px;">URL: <code>cloud.langfuse.com</code> · вход через ключи проекта</p>
+    </div>
+    <div class="card">
+      <div class="icon">$</div>
+      <h3>LiteLLM Admin</h3>
+      <p>Лимиты в рублях/токенах, allowlist моделей, biling по группе. Это для тонкой настройки — обычно достаточно админки Open WebUI.</p>
+      <p class="muted" style="margin-top:8px;font-size:13px;">URL: <code>ai.aidacamp.ru/litellm/</code> · master key из <code>.env</code></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Создать учеников — пачкой и по одному</h2>
+  <p class="subtitle">Без регистрации со стороны ученика. Логин/пароль выдаёшь сам, на бумажке.</p>
+
+  <h4>По одному (быстро, для 1–5 учеников)</h4>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><h4>Admin Panel → Users → Add User</h4>
+        <p>Email — придумай по схеме <code>имя@class.aidacamp.ru</code>, например <code>masha@class.aidacamp.ru</code>. Это просто метка, ученику не пригодится.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><h4>Имя — настоящее</h4>
+        <p>«Маша Котова» — так ученик увидит себя в чате, а ты увидишь имя в Langfuse.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><h4>Пароль — короткий, читаемый</h4>
+        <p>Например <code>kosmo-12</code>, <code>krasnyi-domik</code>. Ребёнок 7 лет должен суметь ввести с бумажки.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><h4>Role — User</h4>
+        <p>Не давай ученикам Admin. Иначе они увидят твою админку.</p></div>
+    </div>
+  </div>
+
+  <h4 class="mt-2">Пачкой (для группы 15+)</h4>
+  <p>Подготовь CSV формата:</p>
+<pre><code>имя,email,пароль
+Маша Котова,masha@class.aidacamp.ru,kosmo-12
+Никита Орлов,nikita@class.aidacamp.ru,krasnyi-domik
+Тимур Шаров,timur@class.aidacamp.ru,delfin-7</code></pre>
+  <p class="muted">Передай админу — он импортирует пачкой через скрипт. Раздай детям бумажки с логином/паролем — это лучше, чем рассылать в TG.</p>
+</section>
+
+<section>
+  <h2>3. Лимиты — кому сколько токенов</h2>
+  <p class="subtitle">Главное правило безопасности: всегда ставь лимит, иначе один любопытный 11-летка может потратить $20 за час.</p>
+
+  <table>
+    <thead><tr><th>Параметр</th><th>Где</th><th>Значение по умолчанию</th></tr></thead>
+    <tbody>
+      <tr><td>Дневной лимит на ученика</td><td>Admin → Users → User → Settings → max_budget</td><td><code>$0.50/day</code> — это ~50 ₽, ~50 запросов</td></tr>
+      <tr><td>Лимит запросов в минуту</td><td>То же, поле <code>rpm_limit</code></td><td><code>20/min</code> — защита от копипаста скрипта</td></tr>
+      <tr><td>Какие модели разрешены</td><td>Admin → Models → выбрать ученика</td><td>На уроке Python — <code>smart, fast</code>. Без видео.</td></tr>
+      <tr><td>Бесплатная модель</td><td>Та же страница</td><td><code>free-llama</code> — её можно дать без ограничений</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Тонкость:</strong> Open WebUI пока не показывает потраченное в реальном времени — для этого открывай Langfuse параллельно. Это нормально, но скоро добавим виджет в админку.
+  </div>
+</section>
+
+<section>
+  <h2>4. Наблюдение в Langfuse — главный инструмент учителя</h2>
+  <p class="subtitle">Каждый промпт каждого ребёнка — здесь.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><h4>Открой <code>cloud.langfuse.com</code></h4>
+        <p>Залогинься тем email, который использовал при регистрации проекта. Если забыл — посмотри в <code>/opt/aistudio/.env</code> на сервере.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><h4>Раздел Tracing → Traces</h4>
+        <p>Это лента всех запросов. Каждая строка = один диалог-шаг. Видишь модель, токены, время, цену.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><h4>Фильтруй по ученику</h4>
+        <p>Сверху — поиск. Можно по user_id, по тексту в промпте, по модели. Пример: <code>user="masha"</code> → видишь только её запросы.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><h4>Открой trace — увидишь полный диалог</h4>
+        <p>Промпт, ответ AI, все шаги (если это AI-сериал — все 5 шагов), цена каждого, время. Это и есть «зайти за плечо».</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body"><h4>Дашборд → суммы по дням</h4>
+        <p>Раздел Dashboards → готовый шаблон «Cost &amp; usage». Видишь, кто сколько потратил за неделю, какая модель самая популярная.</p></div>
+    </div>
+  </div>
+
+  <h4 class="mt-2">Что искать в трейсах</h4>
+  <ul>
+    <li><span class="badge badge-red">тревожно</span> — ученик за 5 минут сделал 20 запросов на видео = перерасход</li>
+    <li><span class="badge badge-orange">проверить</span> — промпт длиннее 2000 символов = списали из чата всё подряд</li>
+    <li><span class="badge badge-orange">проверить</span> — ученик 30 минут не задавал вопросов = завис, не получается, нужно подойти</li>
+    <li><span class="badge badge-green">отлично</span> — короткие точные промпты, понятные ответы — ребёнок понимает что делает</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. Включить/выключить модели на урок</h2>
+  <p class="subtitle">Сегодня учим циклы — оставляем только <code>smart</code>. Завтра рисуем мультик — добавляем <code>image-flux</code>.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><h4>Admin Panel → Settings → Models</h4>
+        <p>Список всех подключённых моделей (приходит из LiteLLM).</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><h4>Включи только нужные</h4>
+        <p>Visibility: <code>Public</code> — увидят все. <code>Private</code> — только админ. Хочешь дать только своей группе — заведи группу и выбери её.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><h4>Кнопка применить — и в чате у ученика обновится список</h4>
+        <p>Изменения мгновенные. Но если ученик уже в чате — он увидит после обновления страницы.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Дать +токены за хорошую работу</h2>
+  <p class="subtitle">Прямо во время урока, одной кнопкой. Самая мотивационная фишка.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><h4>Admin → Users → найди ученика</h4>
+        <p>Можно по имени, по статусу «онлайн» или «потратил больше всех».</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><h4>Settings → max_budget</h4>
+        <p>Прибавь $0.20–0.50 — это пара десятков запросов. Вручную, ползунком.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><h4>Скажи классу: «Маша получила +$0.50 за крутую идею»</h4>
+        <p>Это работает в обе стороны — другие тоже стараются.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>7. Поставить ученика на паузу</h2>
+  <p class="subtitle">Если ребёнок отвлекается, спамит запросами или не слушает.</p>
+  <p>Admin → Users → ученик → переключатель <code>active</code>. Через 5 секунд у него в чате запрос вернёт «учитель попросил подождать». Включай обратно, когда вернётся в строй.</p>
+</section>
+
+<section>
+  <h2>8. Что важно НЕ делать</h2>
+  <div class="callout callout-warning">
+    <strong>Не давай детям логиниться в Open WebUI Admin.</strong> Они увидят все диалоги класса, ключи API, лимиты других. Ставь Role: User всегда.
+  </div>
+  <div class="callout callout-warning">
+    <strong>Не пиши свой пароль в чат AI.</strong> Все запросы уходят на серверы OpenRouter/Yandex/Сбер. Они не злодеи, но зачем им твой пароль.
+  </div>
+  <div class="callout callout-warning">
+    <strong>Не убирай safesearch у поисковика.</strong> SearXNG настроен на детский режим. Это защищает от случайного 18+.
+  </div>
+</section>
+
+<section>
+  <h2>9. Если что-то сломалось</h2>
+  <table>
+    <thead><tr><th>Проблема</th><th>Что делать</th></tr></thead>
+    <tbody>
+      <tr><td>Ученик не может зайти</td><td>Admin → Users → проверь, что аккаунт active. Сбрось пароль — кнопка «Reset password».</td></tr>
+      <tr><td>«Превышен лимит»</td><td>Admin → User → подыми <code>max_budget</code> на $0.20.</td></tr>
+      <tr><td>«Модель недоступна»</td><td>Admin → Models — проверь, что модель Public. Или скажи админу, что упал LiteLLM.</td></tr>
+      <tr><td>AI отвечает медленно</td><td>Это OpenRouter. Попробуй переключить класс на <code>fast</code> или <code>free-llama</code> — они шустрее.</td></tr>
+      <tr><td>Картинка не сгенерилась</td><td>Pollinations.ai иногда тупит. Попроси ребёнка обновить страницу и нажать ещё раз.</td></tr>
+      <tr><td>Не понимаю, как ребёнок до этого дошёл</td><td>Открой Langfuse, найди trace, прочитай весь его диалог.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>10. Чек-лист перед уроком</h2>
+  <ul>
+    <li>Открыта Langfuse на втором мониторе</li>
+    <li>Проверены лимиты — у всех учеников есть бюджет на сегодня</li>
+    <li>Включены нужные модели на урок (<code>smart</code> или <code>fast</code>)</li>
+    <li>Подготовлены 1–2 промпт-шаблона на доске</li>
+    <li>Готов план «без AI»: 5 минут руками без помощи модели</li>
+  </ul>
+</section>
+
+</div>
+<script src="/docs/assets/layout.js"></script>
+</body>
+</html>

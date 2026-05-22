@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-студия АйДаКемп · справочный портал</title>
+  <link rel="icon" href="/branding/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/docs/">
+      <span class="brand-logo">АК</span>
+      <span>AI-студия · документация</span>
+    </a>
+    <nav class="nav">
+      <a href="/docs/student.html">Ученик</a>
+      <a href="/docs/teacher.html">Преподаватель</a>
+      <a href="/docs/admin.html">Администратор</a>
+      <a href="/docs/scenarios.html">Сценарии</a>
+      <a href="/docs/bots.html">Боты и игры</a>
+      <a href="/docs/train.html">Своя нейросеть</a>
+      <a href="/docs/tour.html">Тур по UI</a>
+      <a href="/" style="color: var(--orange);"><i class="i i-play"></i> открыть студию</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>AI-студия для <em>обучения детей</em> работе с нейросетями</h1>
+    <p>Один логин в браузер — и ученик пробует Claude, GPT, YandexGPT, рисует через FLUX, слушает голос, всё под контролем преподавателя и в кэше для экономии.</p>
+  </div>
+</section>
+
+<div class="container">
+
+  <div class="callout" style="margin: 32px auto; max-width: 760px; background: var(--orange-soft); border-left: 4px solid var(--orange); border-radius: 8px; padding: 18px 22px;">
+    <strong style="color: var(--orange-dark);">📘 Методичка для преподавателей с поиском</strong> — все сценарии, готовые промпты, кейсы и тур по UI в одном HTML-документе. Можно сохранить как PDF, открыть оффлайн, искать по словам.<br>
+    <a href="/docs/handbook.html" style="display: inline-block; margin-top: 8px; background: var(--orange-dark); color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 500;">→ открыть методичку</a>
+  </div>
+
+  <div class="callout" style="margin: 32px auto; max-width: 760px; background: var(--navy); color: white; border-left: 4px solid var(--orange); border-radius: 8px; padding: 22px 26px;">
+    <strong style="color: var(--orange); font-size: 16px;"><i class="i i-wave"></i> Впервые тут?</strong>
+    <p style="margin: 8px 0; color: rgba(255,255,255,0.85); font-size: 15px;">Прочти короткое письмо для нового преподавателя — что делать в первый день, куда смотреть, где деньги, где идеи.</p>
+    <a href="/docs/welcome.html" style="display: inline-block; margin-top: 6px; background: var(--orange); color: var(--navy); padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 500;">→ Открыть письмо</a>
+  </div>
+
+<section style="border: none; padding-top: 16px;">
+  <h2>Кем ты пришёл сегодня?</h2>
+  <p class="subtitle">Выбери роль — увидишь свой раздел инструкций.</p>
+
+  <div class="cards">
+    <a class="card role" href="/docs/student.html">
+      <div class="icon">У</div>
+      <h3>Ученик</h3>
+      <p>Как зайти, что в чате значат значки, сколько энергии у тебя сегодня, что такое промпт, как сделать AI-сериал и сохранить в портфолио.</p>
+    </a>
+    <a class="card role" href="/docs/teacher.html">
+      <div class="icon">П</div>
+      <h3>Преподаватель</h3>
+      <p>Как создать ученика, как наблюдать за классом в Langfuse, как ставить лимиты, как «зайти за плечо» во время урока, как давать +токены.</p>
+    </a>
+    <a class="card role" href="/docs/admin.html">
+      <div class="icon">А</div>
+      <h3>Администратор</h3>
+      <p>Как добавлять модели, как настраивать кэш, бэкапы, обновления Watchtower, безопасность, 152-ФЗ, как растить инфраструктуру.</p>
+    </a>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2>Сценарии для уроков</h2>
+    <p class="subtitle">Готовые планы коллективной работы — для разных возрастов и уровней.</p>
+    <div class="cards">
+      <a class="card" href="/docs/scenarios.html#age-7-10">
+        <div class="icon" style="background:#eaf3de;color:#173404;">7+</div>
+        <h3>7–10 лет · блочные истории</h3>
+        <p>5 сценариев: зоопарк фантастики, сказка по кругу, эмоции в коде, цвета и переменные. Через картинки — к понятию pattern и if.</p>
+      </a>
+      <a class="card" href="/docs/scenarios.html#age-10-12">
+        <div class="icon" style="background:#e6f1fb;color:#0c447c;">10+</div>
+        <h3>10–12 лет · первый Python</h3>
+        <p>5 сценариев: битва промптов, свой Telegram-бот, текстовый квест классом, сравнение моделей, AI-расследование.</p>
+      </a>
+      <a class="card" href="/docs/scenarios.html#age-13-16">
+        <div class="icon" style="background:#fbeaf0;color:#4b1528;">13+</div>
+        <h3>13–16 лет · агенты и проекты</h3>
+        <p>5 сценариев: свой агент с инструментами, RAG над учебником, fine-tune модели, реальное web-приложение, командный хакатон.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2>Готовые кейсы для проектов</h2>
+    <p class="subtitle">Что можно сделать руками с помощью AI — для каждой темы есть Python-код и пошаговая инструкция.</p>
+
+    <div class="cards">
+      <a class="card" href="/docs/bots.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);">20</div>
+        <h3>Кейсов AI в ботах и играх</h3>
+        <p>Telegram-боты, NPC, генераторы уровней, AI-судья, чат-помощники для родителей и одноклассников.</p>
+      </a>
+      <a class="card" href="/docs/train.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);">5</div>
+        <h3>Кейсов «обучи свою нейросеть»</h3>
+        <p>Свой классификатор по фото, RAG над учебником, fine-tune на 50 примерах, своя классификация почерка, мини-предсказание погоды.</p>
+      </a>
+      <a class="card" href="/docs/quests.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);">95</div>
+        <h3>AI-ресурсы для квестов</h3>
+        <p>95 платформ для AI-литературы, кодинга, чтения, робототехники. 10 станций + 7 готовых связок-сценариев + чек-лист безопасности.</p>
+      </a>
+      <a class="card" href="/docs/catalog.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);">214</div>
+        <h3>Каталог игровых проектов</h3>
+        <p>214 платформ для программирования, ботов, игр, робототехники и AI с поиском, фильтрами и оценками 1-99.</p>
+      </a>
+      <a class="card" href="/docs/onboarding-student.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);"><i class="i i-headphones"></i></div>
+        <h3>Голосовой тур ученика</h3>
+        <p>3 минуты с голосом Светланы — что куда нажимать в студии. Подсветка, облачка-подсказки, автопрокрутка.</p>
+      </a>
+      <a class="card" href="/docs/onboarding-teacher.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);"><i class="i i-headphones"></i></div>
+        <h3>Голосовой тур преподавателя</h3>
+        <p>3 минуты с голосом Дмитрия — кабинет, алерты, как давать +токены, как ставить на паузу.</p>
+      </a>
+      <a class="card" href="/docs/dashboard.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);">📊</div>
+        <h3>Кабинет преподавателя</h3>
+        <p>Live-сетка учеников, расход, алерты. Авто-вход через сессию Open WebUI.</p>
+      </a>
+      <a class="card" href="/docs/tour.html">
+        <div class="icon" style="background:var(--orange-soft);color:var(--orange-dark);">▶</div>
+        <h3>Интерактивный тур по UI</h3>
+        <p>Анимированный пошаговый рассказ: где модель, где промпт, где галерея, где лимиты — для ученика, преподавателя и админа.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2>Принципы AI-студии</h2>
+    <p class="subtitle">Чем мы отличаемся от «дай ChatGPT 30 детям и пусть пишут».</p>
+
+    <div class="row">
+      <div>
+        <h3>AI — помощник, не заменитель</h3>
+        <p class="muted">Ребёнок не должен через AI написать код, который сам не понимает. Все сценарии устроены так: AI объясняет, AI помогает с синтаксисом, но решение и логика — ребёнка.</p>
+      </div>
+      <div>
+        <h3>Прозрачные деньги</h3>
+        <p class="muted">Каждый запрос виден учителю в Langfuse: цена, модель, время, кто, что попросил. Лимиты в LiteLLM выставляются на ученика, на группу и на курс.</p>
+      </div>
+      <div>
+        <h3>Не вместо классики</h3>
+        <p class="muted">В каждом сценарии есть кусок «без AI»: ребёнок руками меняет 2 строки, объясняет другу, разбирает ошибку. AI помогает, не пишет за.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p>AI-студия АйДаКемп · документация v1.0 · <a href="/">открыть студию</a> · <a href="https://aidacamp.ru">сайт лагеря</a></p>
+</footer>
+</body>
+</html>

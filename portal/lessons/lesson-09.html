@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 9 — Стратегия и уклонение | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .strategy-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+  @media(max-width:600px){.strategy-grid{grid-template-columns:1fr}}
+  .s-card{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .s-card h3{font-size:.95rem;margin-bottom:8px;color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 9 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 9.</span> Стратегия и уклонение</h1>
+  <p class="subtitle">Уклонение от пуль, управление дистанцией и продвинутые стратегии выживания</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 20 минут</div>
+    <div class="meta-chip">🎯 11–14 лет</div>
+    <div class="meta-chip">🐍 Python</div>
+    <div class="meta-chip">📦 Нужны уроки 1–8</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Научить бота уклоняться от пуль, управлять дистанцией до врага
+    и применять несколько тактик в зависимости от ситуации.</p>
+  </div>
+
+  <h2>1. Четыре стратегии движения</h2>
+
+  <div class="strategy-grid">
+    <div class="s-card">
+      <h3>🔵 Круговое уклонение</h3>
+      <p>Ехать по дуге вокруг врага. Сложно прицелиться — ты всё время боком.</p>
+      <code>Перпендикулярно к врагу + forward()</code>
+    </div>
+    <div class="s-card">
+      <h3>🔴 Зигзаг</h3>
+      <p>Чередовать направление каждые N тиков. Непредсказуемо, просто реализовать.</p>
+      <code>Менять знак set_forward() каждые 15 тиков</code>
+    </div>
+    <div class="s-card">
+      <h3>🟡 Оптимальная дистанция</h3>
+      <p>Держаться в 200–300 единицах от врага: близко для попаданий, далеко от рукопашки.</p>
+      <code>if dist &lt; 150: back() elif dist &gt; 300: forward()</code>
+    </div>
+    <div class="s-card">
+      <h3>🟢 Реакция на пулю</h3>
+      <p>При получении урона — немедленно менять направление движения.</p>
+      <code>on_hit_by_bullet: turn_right(random angle)</code>
+    </div>
+  </div>
+
+  <h2>2. Круговое уклонение — реализация</h2>
+  <p>Идея: всегда держаться <em>перпендикулярно</em> к врагу.
+  Если враг прямо перед нами — ехать вбок, а не на него и не от него.</p>
+
+  <pre><span style="color:#c586c0">import</span> math
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> ScannedBotEvent, HitByBulletEvent
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">CircleBot</span>(Bot):
+    enemy_angle = <span style="color:#b5cea8">0.0</span>    <span style="color:#6a9955"># угол на врага</span>
+    enemy_dist = <span style="color:#b5cea8">999</span>     <span style="color:#6a9955"># дистанция до врага</span>
+    dodge_dir = <span style="color:#b5cea8">1</span>        <span style="color:#6a9955"># направление кружения: 1 или -1</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            self.set_turn_radar_right(<span style="color:#b5cea8">45</span>)
+
+            <span style="color:#6a9955"># Управление дистанцией</span>
+            <span style="color:#c586c0">if</span> self.enemy_dist < <span style="color:#b5cea8">150</span>:
+                self.set_back(<span style="color:#b5cea8">50</span>)    <span style="color:#6a9955"># слишком близко — отходим</span>
+            <span style="color:#c586c0">elif</span> self.enemy_dist > <span style="color:#b5cea8">350</span>:
+                self.set_forward(<span style="color:#b5cea8">50</span>)  <span style="color:#6a9955"># слишком далеко — сближаемся</span>
+            <span style="color:#c586c0">else</span>:
+                <span style="color:#6a9955"># Оптимальная дистанция — кружим вокруг врага</span>
+                <span style="color:#6a9955"># Поворачиваемся перпендикулярно к врагу</span>
+                perp_angle = (self.enemy_angle + <span style="color:#b5cea8">90</span> * self.dodge_dir) % <span style="color:#b5cea8">360</span>
+                body_turn = perp_angle - self.heading
+                <span style="color:#c586c0">while</span> body_turn > <span style="color:#b5cea8">180</span>: body_turn -= <span style="color:#b5cea8">360</span>
+                <span style="color:#c586c0">while</span> body_turn < -<span style="color:#b5cea8">180</span>: body_turn += <span style="color:#b5cea8">360</span>
+                <span style="color:#c586c0">if</span> body_turn >= <span style="color:#b5cea8">0</span>: self.set_turn_right(body_turn)
+                <span style="color:#c586c0">else</span>: self.set_turn_left(-body_turn)
+                self.set_forward(<span style="color:#b5cea8">50</span>)
+
+            <span style="color:#6a9955"># Всегда стреляем в сторону врага</span>
+            self.set_fire(<span style="color:#b5cea8">1.0</span>)
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_scanned_bot</span>(self, event: ScannedBotEvent):
+        self.enemy_angle = event.direction
+        self.enemy_dist = event.distance
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_by_bullet</span>(self, event: HitByBulletEvent):
+        <span style="color:#6a9955"># Нас задели — меняем направление кружения!</span>
+        self.dodge_dir *= -<span style="color:#b5cea8">1</span>
+        print(<span style="color:#ce9178">f"Задели! Меняю направление на {'по' if self.dodge_dir==1 else 'против'} часовой"</span>)
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"CircleBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = CircleBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>3. Уклонение от пуль — событие on_hit_by_bullet</h2>
+  <pre><span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> HitByBulletEvent
+
+<span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_by_bullet</span>(self, event: HitByBulletEvent):
+    print(<span style="color:#ce9178">f"Попали! Урон {event.damage:.1f}, осталось HP: {self.energy:.1f}"</span>)
+    print(<span style="color:#ce9178">f"Пуля летела под углом {event.bullet.heading:.1f}°"</span>)
+    <span style="color:#6a9955"># Уходим перпендикулярно направлению пули</span>
+    bullet_dir = event.bullet.heading
+    escape_angle = bullet_dir + <span style="color:#b5cea8">90</span>   <span style="color:#6a9955"># убегаем в сторону</span>
+    self.set_turn_right(escape_angle - self.heading)
+    self.set_forward(<span style="color:#b5cea8">80</span>)
+</pre>
+
+  <div class="card tip">
+    <div class="card-title">💡 Главный секрет уклонения</div>
+    <p>Пули летят прямо. Враг целится туда где ты <em>сейчас</em> или туда где ты <em>будешь</em> при линейном движении.
+    Лучшее уклонение — непредсказуемое: менять направление каждые несколько тиков, особенно после попадания.</p>
+  </div>
+
+  <h2>4. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>CircleBot</code> против <code>SniperBot</code> из урока 6 — кто выигрывает?</li>
+      <li>Добавь зигзаг: каждые 20 тиков меняй <code>dodge_dir</code></li>
+      <li><strong>Задача:</strong> если HP меньше 40 — переходить в «режим паники»: максимальная скорость + случайные повороты каждые 5 тиков</li>
+      <li><strong>Бонус:</strong> реализуй «горячую точку» — центр арены (400, 300) как безопасную позицию при отсутствии врага</li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li>Круговое уклонение — держаться перпендикулярно врагу</li>
+    <li>Управление дистанцией: 150–350 — оптимальная зона боя</li>
+    <li><code>on_hit_by_bullet</code> — реагируем на попадание, меняем поведение</li>
+    <li>Непредсказуемость движения важнее скорости реакции</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-08.html" class="btn secondary">← Урок 8</a>
+    <a href="lesson-10.html" class="btn">Урок 10: Финал →</a>
+  </div>
+
+</div>
+</body>
+</html>

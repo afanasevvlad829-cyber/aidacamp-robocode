@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Арена Tank Royale — AidaCamp</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --border: #334155;
+  --accent: #22c55e;
+  --accent2: #3b82f6;
+  --red: #ef4444;
+  --warn: #f59e0b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --code-bg: #0d1117;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+.header-title { font-size: 1.1rem; font-weight: 700; }
+.header-title span { color: var(--accent); }
+
+.name-wrap { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.name-wrap label { font-size: 13px; color: var(--muted); }
+.name-input {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 5px 10px;
+  font-size: 14px;
+  width: 140px;
+}
+
+.btn-run {
+  background: var(--accent);
+  color: #000;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity .2s;
+}
+.btn-run:hover { opacity: .85; }
+.btn-run:disabled { opacity: .4; cursor: not-allowed; }
+.btn-stop {
+  background: var(--card);
+  color: var(--red);
+  border: 1px solid var(--red);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.btn-stop:hover { opacity: .75; }
+
+.status-chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  transition: all .3s;
+}
+.status-chip.running { background: #14532d; border-color: var(--accent); color: var(--accent); }
+.status-chip.error   { background: #450a0a; border-color: var(--red);    color: var(--red);    }
+
+/* ── Split layout ── */
+.split {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 0;
+}
+.pane-editor {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  border-right: 2px solid var(--border);
+  overflow: hidden;
+}
+.pane-arena {
+  flex: 1;
+  background: #000;
+  position: relative;
+}
+.pane-arena iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tab {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  user-select: none;
+}
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── Editor ── */
+#editor-container {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Console ── */
+.console-panel {
+  height: 130px;
+  background: var(--code-bg);
+  border-top: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 8px 12px;
+  font-family: 'Consolas', 'Fira Code', monospace;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.console-panel .log-line { color: var(--muted); line-height: 1.6; }
+.console-panel .log-line.ok  { color: var(--accent); }
+.console-panel .log-line.err { color: var(--red); }
+.console-panel .log-line.info { color: var(--accent2); }
+
+/* ── Divider handle ── */
+.resize-handle {
+  width: 4px;
+  background: var(--border);
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+.resize-handle:hover { background: var(--accent2); }
+
+/* ── Hint bar ── */
+.hint-bar {
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  padding: 6px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.hint-bar kbd {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--text);
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div class="header-title">🎮 Tank Royale — <span>AidaCamp</span></div>
+  <div id="status-chip" class="status-chip">⏳ Ждём ботов…</div>
+  <div class="name-wrap">
+    <label>Имя бота:</label>
+    <input class="name-input" id="bot-name" value="MyBot" maxlength="20" spellcheck="false">
+  </div>
+  <button class="btn-stop" id="btn-stop" onclick="stopBot()" style="display:none">⏹ Стоп</button>
+  <button class="btn-run" id="btn-run" onclick="runBot()">▶ Запустить танк</button>
+</div>
+
+<!-- ── Split ── -->
+<div class="split" id="split">
+  <!-- Left: editor -->
+  <div class="pane-editor" id="pane-editor">
+    <div class="tabs">
+      <div class="tab active">my_bot.py</div>
+    </div>
+    <div id="editor-container"></div>
+    <div class="console-panel" id="console"></div>
+  </div>
+
+  <!-- Resize handle -->
+  <div class="resize-handle" id="resize-handle"></div>
+
+  <!-- Right: arena -->
+  <div class="pane-arena">
+    <iframe id="arena-frame"
+      src="/docs/gui/"
+      allow="fullscreen"
+      title="Robocode Arena">
+    </iframe>
+  </div>
+</div>
+
+<!-- ── Hint bar ── -->
+<div class="hint-bar">
+  <span><kbd>Ctrl+Enter</kbd> — запустить</span>
+  <span><kbd>Ctrl+Z</kbd> — отменить</span>
+  <span>Пишешь только логику внутри методов — всё остальное добавляется автоматически</span>
+  <span style="margin-left:auto">🌐 Арена: <a href="https://ai.aidacamp.ru/docs/gui/" target="_blank" style="color:var(--accent2)">открыть отдельно</a></span>
+</div>
+
+<!-- ── Monaco Editor ── -->
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+<script>
+const API = '/api/bot';
+
+const DEFAULT_CODE = `    def run(self):
+        """Главный цикл бота — выполняется каждый раунд."""
+        while True:
+            self.forward(100)
+            self.turn_left(90)
+
+    # Необязательные методы — удали или добавь свои:
+
+    # def on_scanned_bot(self, event):
+    #     """Вызывается когда радар видит врага."""
+    #     self.fire(1)
+
+    # def on_hit_by_bullet(self, event):
+    #     """Нас задели — меняем направление."""
+    #     self.turn_right(90)
+`;
+
+const TEMPLATE_HEADER = `# ─────────────────────────────────────────────────────────
+# Это код твоего танка! Пиши логику ниже.
+# Доступные методы:
+#   self.forward(px)        — вперёд
+#   self.back(px)           — назад
+#   self.turn_left(°)       — повернуть корпус
+#   self.turn_right(°)      — повернуть корпус
+#   self.turn_gun_left(°)   — повернуть пушку
+#   self.turn_gun_right(°)  — повернуть пушку
+#   self.fire(мощность)     — выстрел (0.1 – 3.0)
+#   self.x, self.y          — координаты
+#   self.energy             — очки жизни (100 = полный)
+#   self.heading            — курс корпуса (0–360°)
+# ─────────────────────────────────────────────────────────
+
+`;
+
+require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' }});
+require(['vs/editor/editor.main'], function () {
+  monaco.editor.defineTheme('robo-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'comment', foreground: '6a9955' },
+      { token: 'keyword', foreground: 'c586c0' },
+      { token: 'string',  foreground: 'ce9178' },
+      { token: 'number',  foreground: 'b5cea8' },
+    ],
+    colors: { 'editor.background': '#0d1117' }
+  });
+
+  window.editor = monaco.editor.create(
+    document.getElementById('editor-container'),
+    {
+      value: TEMPLATE_HEADER + DEFAULT_CODE,
+      language: 'python',
+      theme: 'robo-dark',
+      fontSize: 14,
+      lineHeight: 22,
+      minimap: { enabled: false },
+      scrollBeyondLastLine: false,
+      automaticLayout: true,
+      wordWrap: 'on',
+      tabSize: 4,
+      insertSpaces: true,
+      renderLineHighlight: 'line',
+      cursorBlinking: 'smooth',
+      smoothScrolling: true,
+    }
+  );
+
+  // Ctrl+Enter → run
+  editor.addCommand(
+    monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
+    runBot
+  );
+});
+
+// ── Run bot ─────────────────────────────────────────────
+async function runBot() {
+  const code = window.editor ? window.editor.getValue() : '';
+  const name = document.getElementById('bot-name').value.trim() || 'MyBot';
+
+  log('info', `▶ Запускаем бота "${name}"…`);
+  setStatus('running');
+
+  try {
+    const res = await fetch(`${API}/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, name }),
+    });
+    const data = await res.json();
+    if (data.error) {
+      log('err', '❌ ' + data.error);
+      setStatus('error');
+    } else {
+      log('ok', `✓ Бот запущен (PID ${data.pid}). Жди противника…`);
+      document.getElementById('btn-stop').style.display = '';
+      startPolling();
+    }
+  } catch (e) {
+    log('err', '❌ Ошибка сети: ' + e.message);
+    setStatus('error');
+  }
+}
+
+async function stopBot() {
+  await fetch(`${API}/stop`, { method: 'POST' });
+  log('info', '⏹ Бот остановлен.');
+  setStatus('idle');
+  document.getElementById('btn-stop').style.display = 'none';
+  stopPolling();
+}
+
+// ── Status polling ───────────────────────────────────────
+let pollTimer = null;
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(pollStatus, 2000);
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function pollStatus() {
+  try {
+    const res = await fetch(`${API}/status`);
+    const data = await res.json();
+    if (data.status === 'exited') {
+      log('info', '🏁 Бот завершил работу.');
+      setStatus('idle');
+      document.getElementById('btn-stop').style.display = 'none';
+      stopPolling();
+    }
+    // показываем последние строки лога бота
+    if (data.log && data.log.length) {
+      const lastLine = data.log[data.log.length - 1];
+      if (lastLine && lastLine !== window._lastBotLine) {
+        window._lastBotLine = lastLine;
+        // только ошибки — не засоряем консоль тиками
+        if (/error|exception|traceback/i.test(lastLine)) {
+          log('err', lastLine);
+        }
+      }
+    }
+  } catch {}
+}
+
+// ── UI helpers ───────────────────────────────────────────
+const LABELS = {
+  idle:    '⏳ Ждём ботов…',
+  running: '⚔️ Бот в бою!',
+  error:   '❌ Ошибка',
+};
+function setStatus(s) {
+  const el = document.getElementById('status-chip');
+  el.textContent = LABELS[s] || s;
+  el.className = 'status-chip ' + (s === 'running' ? 'running' : s === 'error' ? 'error' : '');
+}
+
+function log(type, text) {
+  const box = document.getElementById('console');
+  const line = document.createElement('div');
+  line.className = 'log-line ' + type;
+  const ts = new Date().toLocaleTimeString('ru');
+  line.textContent = `[${ts}] ${text}`;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+// ── Resizable split ─────────────────────────────────────
+(function() {
+  const handle = document.getElementById('resize-handle');
+  const pane   = document.getElementById('pane-editor');
+  const split  = document.getElementById('split');
+  let dragging  = false, startX = 0, startW = 0;
+
+  handle.addEventListener('mousedown', e => {
+    dragging = true;
+    startX = e.clientX;
+    startW = pane.offsetWidth;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const total = split.offsetWidth;
+    const newW = Math.min(Math.max(startW + dx, 300), total - 300);
+    pane.style.width = newW + 'px';
+  });
+  document.addEventListener('mouseup', () => {
+    dragging = false;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  });
+})();
+
+log('info', '👋 Привет! Напиши код и нажми ▶ или Ctrl+Enter');
+</script>
+</body>
+</html>

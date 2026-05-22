@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 8 — Упреждение | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .diagram{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:16px 0;font-family:monospace;font-size:13px;color:#fbbf24;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 8 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 8.</span> Упреждение — стрелять вперёд</h1>
+  <p class="subtitle">Пуля не мгновенная. Если враг движется — надо целиться туда где он БУДЕТ</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 20 минут</div>
+    <div class="meta-chip">🎯 11–14 лет</div>
+    <div class="meta-chip">🐍 Python + математика</div>
+    <div class="meta-chip">📦 Нужны уроки 1–7</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Понять почему прямое прицеливание работает плохо по движущейся цели.
+    Реализовать упреждение — прогнозировать куда переместится враг за время полёта пули.</p>
+  </div>
+
+  <h2>1. Проблема прямого прицеливания</h2>
+  <p>В уроке 6 мы целились прямо на текущие координаты врага.
+  Но пуля летит не мгновенно:</p>
+
+  <div class="diagram">
+Скорость пули:  20 - 3 × fire_power   единиц/тик
+
+Пример (power=1): скорость = 20-3 = 17 ед/тик
+Расстояние до врага 300 единиц
+Время полёта: 300 / 17 ≈ 18 тиков
+
+За 18 тиков враг при скорости 6 ед/тик пройдёт:
+18 × 6 = 108 единиц в сторону!
+
+Вывод: надо целиться на 108 единиц ВПЕРЁД по курсу врага
+  </div>
+
+  <h2>2. Формула упреждения</h2>
+  <p>Алгоритм линейного упреждения:</p>
+  <ol>
+    <li>Знаем: координаты врага (ex, ey), его курс (heading) и скорость (speed)</li>
+    <li>Знаем: скорость нашей пули = <code>20 - 3 × power</code></li>
+    <li>Оцениваем время полёта: <code>t = distance / bullet_speed</code></li>
+    <li>Предсказываем позицию: <code>predicted_x = ex + speed × sin(heading) × t</code></li>
+    <li>Целимся на предсказанную позицию</li>
+  </ol>
+
+  <h2>3. Реализация</h2>
+  <pre><span style="color:#c586c0">import</span> math
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> ScannedBotEvent
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">PredictorBot</span>(Bot):
+    <span style="color:#6a9955"># Данные о враге</span>
+    enemy_x = <span style="color:#b5cea8">400</span>
+    enemy_y = <span style="color:#b5cea8">300</span>
+    enemy_heading = <span style="color:#b5cea8">0.0</span>
+    enemy_speed = <span style="color:#b5cea8">0.0</span>
+    enemy_found = <span style="color:#569cd6">False</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            self.set_turn_radar_right(<span style="color:#b5cea8">45</span>)
+
+            <span style="color:#c586c0">if</span> self.enemy_found:
+                <span style="color:#6a9955"># Вычисляем упреждённую точку</span>
+                px, py = self.predict_position(power=<span style="color:#b5cea8">1.5</span>)
+                self.aim_at_point(px, py)
+                self.set_fire(<span style="color:#b5cea8">1.5</span>)
+
+            <span style="color:#6a9955"># Движение + уход от стен</span>
+            <span style="color:#c586c0">if</span> self.x < <span style="color:#b5cea8">80</span> <span style="color:#c586c0">or</span> self.x > <span style="color:#b5cea8">720</span> <span style="color:#c586c0">or</span> self.y < <span style="color:#b5cea8">80</span> <span style="color:#c586c0">or</span> self.y > <span style="color:#b5cea8">520</span>:
+                self.set_turn_right(<span style="color:#b5cea8">90</span>)
+            <span style="color:#c586c0">else</span>:
+                self.set_forward(<span style="color:#b5cea8">25</span>)
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">predict_position</span>(self, power: float):
+        <span style="color:#ce9178">"""Прогнозируем где окажется враг к прилёту пули"""</span>
+        dx = self.enemy_x - self.x
+        dy = self.enemy_y - self.y
+        distance = math.sqrt(dx*dx + dy*dy)
+
+        bullet_speed = <span style="color:#b5cea8">20</span> - <span style="color:#b5cea8">3</span> * power
+        travel_time = distance / bullet_speed  <span style="color:#6a9955"># тики до попадания</span>
+
+        <span style="color:#6a9955"># Предсказываем позицию врага через travel_time тиков</span>
+        heading_rad = math.radians(self.enemy_heading)
+        predicted_x = self.enemy_x + self.enemy_speed * math.sin(heading_rad) * travel_time
+        predicted_y = self.enemy_y + self.enemy_speed * math.cos(heading_rad) * travel_time
+
+        <span style="color:#6a9955"># Держим в пределах арены</span>
+        predicted_x = max(<span style="color:#b5cea8">0</span>, min(<span style="color:#b5cea8">800</span>, predicted_x))
+        predicted_y = max(<span style="color:#b5cea8">0</span>, min(<span style="color:#b5cea8">600</span>, predicted_y))
+
+        <span style="color:#c586c0">return</span> predicted_x, predicted_y
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">aim_at_point</span>(self, target_x: float, target_y: float):
+        <span style="color:#ce9178">"""Направить пушку в точку (target_x, target_y)"""</span>
+        dx = target_x - self.x
+        dy = target_y - self.y
+        angle = math.degrees(math.atan2(dx, dy)) % <span style="color:#b5cea8">360</span>
+        gun_turn = angle - self.gun_heading
+        <span style="color:#c586c0">while</span> gun_turn > <span style="color:#b5cea8">180</span>: gun_turn -= <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">while</span> gun_turn < -<span style="color:#b5cea8">180</span>: gun_turn += <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">if</span> gun_turn >= <span style="color:#b5cea8">0</span>: self.set_turn_gun_right(gun_turn)
+        <span style="color:#c586c0">else</span>: self.set_turn_gun_left(-gun_turn)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_scanned_bot</span>(self, event: ScannedBotEvent):
+        self.enemy_x = event.x
+        self.enemy_y = event.y
+        self.enemy_heading = event.heading
+        self.enemy_speed = event.speed
+        self.enemy_found = <span style="color:#569cd6">True</span>
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"PredictorBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = PredictorBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <div class="card tip">
+    <div class="card-title">💡 Почему упреждение не идеально?</div>
+    <p>Мы предполагаем что враг продолжит движение по прямой.
+    Если он резко повернёт — промажем. Это называется «линейное упреждение».
+    Продвинутые боты используют более сложные методы предсказания (например анализ паттернов движения).</p>
+  </div>
+
+  <h2>4. Сравнение: с упреждением и без</h2>
+  <p>Запусти <code>SniperBot</code> из урока 6 против <code>PatrolBot</code> из урока 2 (подвижной цели).
+  Потом замени на <code>PredictorBot</code>. Разница в % попаданий должна быть заметной.</p>
+
+  <h2>5. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>PredictorBot</code> против <code>PatrolBot</code></li>
+      <li>Добавь счётчик попаданий через <code>on_bullet_hit_bot</code></li>
+      <li>Сравни: сколько попаданий за 100 выстрелов у SniperBot (без упреждения) и PredictorBot?</li>
+      <li><strong>Бонус:</strong> если враг стоит (скорость ≈ 0) — не используй упреждение</li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li>Скорость пули = 20 − 3 × мощность; при power=1 скорость 17 ед/тик</li>
+    <li>Время полёта = дистанция / скорость пули</li>
+    <li>Предсказанная позиция = текущая + скорость × направление × время</li>
+    <li>Линейное упреждение эффективно против ботов с постоянным движением</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-07.html" class="btn secondary">← Урок 7</a>
+    <a href="lesson-09.html" class="btn">Урок 9: Стратегия →</a>
+  </div>
+
+</div>
+</body>
+</html>

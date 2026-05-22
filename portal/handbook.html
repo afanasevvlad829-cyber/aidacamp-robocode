@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Методичка преподавателя · AI-студия АйДаКемп</title>
+<link rel="icon" href="/branding/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/docs/assets/style.css">
+<style>
+:root {
+  --orange: #ec9b44; --orange-dark: #ad5b00; --orange-soft: #faeeda;
+  --navy: #0d1a2b; --navy-light: #1a2942;
+  --gray-bg: #f5f3ec; --gray-line: #e2e8f0; --gray-text: #5b6478;
+  --green: #1d9e75; --red: #d85a30; --blue: #185fa5;
+  --r-md: 8px; --r-lg: 14px;
+  --font: 'Inter', -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font); background: var(--gray-bg); color: var(--navy); line-height: 1.65; font-size: 16px; }
+
+.shell { display: grid; grid-template-columns: 280px minmax(0,1fr); min-height: 100vh; gap: 0; }
+
+aside.toc {
+  background: var(--navy); color: white;
+  padding: 24px 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+aside .brand { display:flex; gap:10px; align-items:center; margin-bottom: 18px; }
+aside .brand-logo { width: 32px; height: 32px; border-radius: 50%; background: var(--orange); display:flex; align-items:center; justify-content:center; color: var(--navy); font-weight:600; font-size:13px; }
+aside .brand-text { font-weight:500; font-size:14px; }
+aside .brand-sub { color: rgba(255,255,255,0.55); font-size:11px; }
+aside h4 { color: var(--orange); font-size:11px; text-transform: uppercase; letter-spacing:1px; margin: 18px 0 8px; font-weight:500; }
+aside ul { list-style:none; padding:0; margin:0; }
+aside ul li a { display:block; padding: 6px 10px; color: rgba(255,255,255,0.78); text-decoration: none; border-radius: 6px; font-size: 13px; transition: 0.15s; }
+aside ul li a:hover { background: var(--navy-light); color: white; }
+aside ul li a.active { background: var(--orange); color: var(--navy); font-weight: 500; }
+
+main { padding: 0; max-width: 100%; }
+.search-bar {
+  background: white; border-bottom: 1px solid var(--gray-line);
+  padding: 18px 32px; position: sticky; top: 0; z-index: 20;
+}
+.search-input {
+  width: 100%; padding: 12px 18px 12px 44px;
+  font-size: 16px; font-family: var(--font); color: var(--navy);
+  background: var(--gray-bg); border: 1px solid var(--gray-line);
+  border-radius: var(--r-md);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235b6478' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M21 21l-5-5'/></svg>");
+  background-repeat: no-repeat; background-position: 14px center;
+}
+.search-input:focus { outline: 2px solid var(--orange); border-color: var(--orange); }
+.search-stats { font-size: 12px; color: var(--gray-text); margin-top: 6px; }
+
+.content { padding: 32px 48px 80px; max-width: 920px; }
+
+section.block { padding: 40px 0 32px; border-top: 1px solid var(--gray-line); }
+section.block:first-of-type { border: none; padding-top: 24px; }
+h1 { font-size: 32px; font-weight: 500; margin: 0 0 8px; }
+h2 { font-size: 24px; font-weight: 500; margin: 36px 0 12px; padding-top: 12px; }
+h3 { font-size: 18px; font-weight: 500; margin: 22px 0 8px; }
+h4 { font-size: 15px; font-weight: 500; margin: 18px 0 6px; color: var(--navy); }
+.lead { color: var(--gray-text); font-size: 17px; margin: 0 0 20px; }
+
+.card {
+  background: white; border: 1px solid var(--gray-line); border-radius: var(--r-lg);
+  padding: 20px 24px; margin: 14px 0;
+}
+.card.scenario { border-left: 4px solid var(--orange); }
+.card.scenario.age-7 { border-left-color: var(--green); }
+.card.scenario.age-10 { border-left-color: var(--blue); }
+.card.scenario.age-13 { border-left-color: #4b1528; }
+.card .meta { color: var(--gray-text); font-size: 13px; display: flex; gap: 14px; flex-wrap: wrap; margin: 4px 0 10px; }
+
+.badge { display: inline-block; padding: 2px 10px; border-radius: var(--r-md); font-size: 11px; font-weight: 500; }
+.b-orange { background: var(--orange-soft); color: var(--orange-dark); }
+.b-green  { background: #e1f5ee; color: #0f6e56; }
+.b-red    { background: #fdecec; color: #791f1f; }
+.b-blue   { background: #e6f1fb; color: #0c447c; }
+.b-gray   { background: var(--gray-bg); color: var(--gray-text); }
+
+pre {
+  background: var(--navy); color: #c9d6e8; padding: 14px 18px;
+  border-radius: var(--r-md); overflow-x: auto;
+  font-size: 12px; line-height: 1.6; font-family: 'JetBrains Mono', monospace;
+  position: relative;
+}
+pre .copy-btn {
+  position: absolute; top: 6px; right: 6px; background: var(--navy-light);
+  color: white; border: none; padding: 4px 10px; border-radius: 4px;
+  font-size: 11px; font-family: var(--font); cursor: pointer; opacity: 0.7;
+}
+pre .copy-btn:hover { opacity: 1; background: var(--orange); color: var(--navy); }
+pre .copy-btn.copied { background: var(--green); }
+
+code { font-family: 'JetBrains Mono', 'Menlo', monospace; background: var(--gray-bg); padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+pre code { background: transparent; padding: 0; }
+
+table { width: 100%; border-collapse: collapse; background: white; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--gray-line); margin: 14px 0; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--gray-line); font-size: 14px; vertical-align: top; }
+th { background: var(--gray-bg); font-weight: 500; }
+tr:last-child td { border: none; }
+
+.callout { background: var(--orange-soft); border-left: 4px solid var(--orange); border-radius: var(--r-md); padding: 14px 18px; margin: 14px 0; }
+.callout strong { color: var(--orange-dark); }
+.callout-warn { background: #fdecec; border-left-color: var(--red); }
+.callout-warn strong { color: #791f1f; }
+.callout-tip { background: #e1f5ee; border-left-color: var(--green); }
+.callout-tip strong { color: #0f6e56; }
+
+.prompt-card {
+  background: var(--navy); color: white; padding: 18px 22px;
+  border-radius: var(--r-lg); margin: 14px 0; position: relative;
+}
+.prompt-card h4 { color: var(--orange); margin: 0 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.prompt-card p.subtitle { color: rgba(255,255,255,0.7); margin: 0 0 12px; font-size: 13px; }
+.prompt-card .prompt-text { background: var(--navy-light); padding: 14px 16px; border-radius: var(--r-md); font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.prompt-card .copy-prompt { background: var(--orange); color: var(--navy); border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 12px; margin-top: 10px; }
+.prompt-card .copy-prompt.copied { background: var(--green); color: white; }
+
+mark { background: #fff3a8; padding: 0 2px; border-radius: 2px; }
+
+.searchable.hidden { display: none; }
+.no-results { text-align: center; padding: 60px 20px; color: var(--gray-text); }
+
+@media print {
+  aside.toc { display: none; }
+  .shell { grid-template-columns: 1fr; }
+  .search-bar { display: none; }
+  pre { font-size: 10px; }
+  .content { padding: 20px; max-width: 100%; }
+  section.block { page-break-inside: avoid; }
+}
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  aside.toc { position: static; height: auto; }
+  .content { padding: 24px 20px; }
+}
+</style>
+<script src="/docs/assets/layout.js" defer></script>
+</head>
+<body>
+
+<div class="shell">
+<aside class="toc">
+  <div class="brand">
+    <span class="brand-logo">АК</span>
+    <div>
+      <div class="brand-text">Методичка</div>
+      <div class="brand-sub">для преподавателей</div>
+    </div>
+  </div>
+
+  <h4>Старт</h4>
+  <ul>
+    <li><a href="#start">Чек-лист перед уроком</a></li>
+    <li><a href="#ssylki">Главные ссылки</a></li>
+  </ul>
+
+  <h4>Управление</h4>
+  <ul>
+    <li><a href="#users">Ученики</a></li>
+    <li><a href="#limits">Лимиты и контроль</a></li>
+    <li><a href="#langfuse">Langfuse</a></li>
+  </ul>
+
+  <h4>Сценарии уроков</h4>
+  <ul>
+    <li><a href="#age-7">7–10 лет (5)</a></li>
+    <li><a href="#age-10">10–12 лет (5)</a></li>
+    <li><a href="#age-13">13–16 лет (5)</a></li>
+  </ul>
+
+  <h4>Готовые промпты</h4>
+  <ul>
+    <li><a href="#prompts">Шаблоны для урока</a></li>
+  </ul>
+
+  <h4>Кейсы для проектов</h4>
+  <ul>
+    <li><a href="#bots">Боты и игры (20)</a></li>
+    <li><a href="#train">Своя нейросеть (5)</a></li>
+  </ul>
+
+  <h4>Кабинет преподавателя</h4>
+  <ul>
+    <li><a href="#filters"><i class="i i-shield"></i>️ Фильтры и режимы</a></li>
+    <li><a href="#filters-presets">Готовые режимы</a></li>
+    <li><a href="#filters-functions">Filter-функции</a></li>
+    <li><a href="#filters-quick-actions">Быстрые действия</a></li>
+  </ul>
+
+  <h4>Турниры команд</h4>
+  <ul>
+    <li><a href="#battles">14 боевых форматов</a></li>
+    <li><a href="#battles-7">7–10 лет (3)</a></li>
+    <li><a href="#battles-10">10–12 лет (3)</a></li>
+    <li><a href="#battles-13">13–16 лет (8)</a></li>
+  </ul>
+
+  <h4>Решение проблем</h4>
+  <ul>
+    <li><a href="#troubleshoot">FAQ</a></li>
+  </ul>
+
+  <h4 style="margin-top:24px">Версия для печати</h4>
+  <ul><li><a href="javascript:window.print()" style="color:var(--orange)"><i class="i i-play"></i> распечатать или PDF</a></li></ul>
+</aside>
+
+<main>
+
+<div class="search-bar">
+  <input type="text" id="search" class="search-input" placeholder="Найти промпт, сценарий, ученика, термин… (попробуй: «битва», «лимит», «python»)">
+  <div class="search-stats" id="stats">Печатай — фильтруется в реальном времени.</div>
+</div>
+
+<div class="content">
+
+<section class="block searchable" data-search="старт начало быстрый чек-лист первый урок">
+  <h1 id="start">Быстрый старт</h1>
+  <p class="lead">Если ты впервые ведёшь занятие в AI-студии — пройди эти 5 пунктов перед звонком.</p>
+
+  <div class="card">
+    <h4>Чек-лист на каждый урок</h4>
+    <ul>
+      <li>Открыта Langfuse Cloud на втором мониторе (<a href="https://cloud.langfuse.com">cloud.langfuse.com</a>)</li>
+      <li>В Admin Panel → Users проверены лимиты — у всех есть бюджет на сегодня</li>
+      <li>В Admin Panel → Models включены только нужные сегодня модели</li>
+      <li>Подготовлены 1–2 промпт-шаблона на доске или в чате класса</li>
+      <li>Готов план «без AI»: 5–10 минут руками без помощи модели</li>
+    </ul>
+  </div>
+
+  <div class="callout-tip callout">
+    <strong>Главный принцип.</strong> AI — помощник, не заменитель. В каждом сценарии есть фаза «без AI» — ребёнок руками меняет 1–3 строки. Без этой фазы программирование не учится.
+  </div>
+</section>
+
+<section class="block searchable" data-search="ссылки url адреса admin panel langfuse litellm">
+  <h2 id="ssylki">Главные ссылки</h2>
+  <table>
+    <tr><th>Что</th><th>Куда</th></tr>
+    <tr><td>Студия (чат)</td><td><a href="https://ai.aidacamp.ru">ai.aidacamp.ru</a></td></tr>
+    <tr><td>Admin Panel</td><td><a href="https://ai.aidacamp.ru/admin">ai.aidacamp.ru/admin</a></td></tr>
+    <tr><td>Workspace · Knowledge</td><td><a href="https://ai.aidacamp.ru/workspace/knowledge">ai.aidacamp.ru/workspace/knowledge</a></td></tr>
+    <tr><td>Workspace · Models</td><td><a href="https://ai.aidacamp.ru/workspace/models">ai.aidacamp.ru/workspace/models</a></td></tr>
+    <tr><td>Langfuse · трейсы</td><td><a href="https://cloud.langfuse.com">cloud.langfuse.com</a></td></tr>
+    <tr><td>LiteLLM Admin</td><td><a href="https://ai.aidacamp.ru/litellm/">ai.aidacamp.ru/litellm/</a></td></tr>
+    <tr><td>Полная документация</td><td><a href="/docs/">ai.aidacamp.ru/docs/</a></td></tr>
+  </table>
+</section>
+
+<section class="block searchable" data-search="ученики создать пользователь user добавить пачкой csv пароль">
+  <h1 id="users">Управление учениками</h1>
+
+  <h3>Создать одного ученика</h3>
+  <p>Admin Panel → Users → <strong>+ Add User</strong>.</p>
+  <table>
+    <tr><th>Поле</th><th>Что писать</th></tr>
+    <tr><td>Email</td><td><code>masha@class.aidacamp.ru</code> — это просто метка, не нужен реальный почтовый адрес</td></tr>
+    <tr><td>Имя</td><td>«Маша Котова» — настоящее, ребёнок увидит в чате</td></tr>
+    <tr><td>Пароль</td><td>Короткий, читаемый: <code>kosmo-12</code>, <code>krasnyi-domik</code>, <code>delfin-7</code></td></tr>
+    <tr><td>Role</td><td><strong>User</strong>. <span class="b-red badge">Не давай Admin!</span> Иначе ребёнок увидит твою админку.</td></tr>
+  </table>
+
+  <h3>Создать пачкой через CSV</h3>
+  <p>Подготовь файл в этом формате и передай админу:</p>
+  <pre><code>имя,email,пароль
+Маша Котова,masha@class.aidacamp.ru,kosmo-12
+Никита Орлов,nikita@class.aidacamp.ru,krasnyi-domik
+Тимур Шаров,timur@class.aidacamp.ru,delfin-7</code></pre>
+
+  <h3>Сбросить пароль</h3>
+  <p>Admin Panel → Users → ученик → значок ✏ → новый пароль → Save. Занимает 10 секунд.</p>
+
+  <h3>Поставить ученика на паузу</h3>
+  <p>Admin Panel → Users → ученик → переключатель <code>active</code>. Через 5 секунд у него запрос вернёт «учитель попросил подождать». Включи обратно, когда вернётся в строй.</p>
+</section>
+
+<section class="block searchable" data-search="лимиты бюджет токены контроль ограничение rpm max_budget модели разрешить">
+  <h1 id="limits">Лимиты и контроль</h1>
+
+  <div class="callout callout-warn">
+    <strong>Главное правило.</strong> Всегда ставь лимит на ученика. Иначе любопытный 11-летка может потратить $20 за час.
+  </div>
+
+  <h3>Где ставится</h3>
+  <table>
+    <tr><th>Параметр</th><th>Где</th><th>Рекомендация</th></tr>
+    <tr><td><code>max_budget</code></td><td>User → Settings → max_budget</td><td><code>$0.50/day</code> = ~50 ₽, ~50 запросов</td></tr>
+    <tr><td><code>rpm_limit</code></td><td>Там же → rpm_limit</td><td><code>20/min</code> — защита от спам-скриптов</td></tr>
+    <tr><td>Какие модели</td><td>Models → выбрать ученика</td><td>Урок Python: только <code>smart, fast</code>. Без видео.</td></tr>
+    <tr><td>Бесплатная</td><td>Та же страница</td><td><code>free-llama</code> — можно дать без ограничений</td></tr>
+  </table>
+
+  <h3>Дать +токены за хорошую работу</h3>
+  <p>Admin → Users → ученик → Settings → max_budget → +0.20 → Save. Скажи классу: «Маша получила +50 ₽ за крутую идею». Это работает в обе стороны — другие тоже стараются.</p>
+
+  <h3>Включить/выключить модели на урок</h3>
+  <p>Admin → Settings → Models → у каждой модели Visibility: <code>Public</code> / <code>Private</code>. Или привяжи модель к группе — увидят только участники группы.</p>
+</section>
+
+<section class="block searchable" data-search="langfuse наблюдение трейс trace мониторинг расход цена дашборд">
+  <h1 id="langfuse">Наблюдение в Langfuse</h1>
+  <p class="lead">Каждый промпт каждого ребёнка — здесь. Главный инструмент учителя.</p>
+
+  <h3>5 шагов к мониторингу</h3>
+  <ol>
+    <li>Открой <a href="https://cloud.langfuse.com">cloud.langfuse.com</a> и залогинься email учителя.</li>
+    <li>Раздел <strong>Tracing → Traces</strong>. Это лента всех запросов класса.</li>
+    <li>Сверху — фильтр. Можно по имени ученика, по тексту в промпте, по модели.</li>
+    <li>Кликни trace → увидишь весь диалог: что спросили, что ответили, токены, цена.</li>
+    <li>Раздел <strong>Dashboards → Cost & usage</strong> — суммы по дням, ТОП учеников, кэш-хит %.</li>
+  </ol>
+
+  <h3>На что обращать внимание</h3>
+  <table>
+    <tr><th>Сигнал</th><th>Что делать</th></tr>
+    <tr><td>За 5 минут 20 запросов на видео</td><td>Перерасход, проверь, не балуется ли</td></tr>
+    <tr><td>Промпт длиннее 2000 символов</td><td>Скорее всего скопировал учебник, нужно объяснить — так дороже и хуже</td></tr>
+    <tr><td>30 минут не задавал вопросов</td><td>Завис — подойди, помоги начать</td></tr>
+    <tr><td>Короткие точные промпты</td><td>Всё в порядке, ребёнок понимает что делает</td></tr>
+  </table>
+
+  <h3>Кэш-хит</h3>
+  <p>Если в дашборде показывает 70%+ — отлично. Это значит, что одинаковые вопросы у учеников переиспользуются и не списывают токены. На типовых уроках достижимо 80–90%.</p>
+</section>
+
+<section class="block searchable" data-search="сценарии 7 8 9 10 лет младшие блочные истории зоопарк сказка загадки эмоции цвета">
+  <h1 id="age-7">Сценарии 7–10 лет — блочные истории</h1>
+  <p class="lead">Дети ещё не пишут код, но через игру с AI понимают переменную, условие, цикл. Преподаватель набирает за них.</p>
+
+  <div class="card scenario age-7 searchable" data-search="зоопарк фантастический животное атрибуты словарь dict">
+    <h3>1. Зоопарк фантастических животных</h3>
+    <div class="meta"><span class="badge b-orange">45 мин</span> <span class="badge b-green">команда 4–6</span> <span>Учим: атрибуты объекта</span></div>
+    <p>Каждый придумывает животное (имя, среда, способность). Преподаватель в чате с <code>image-flux</code> вводит описание — AI рисует. Класс собирает «карту мира».</p>
+    <p><strong>Без AI:</strong> в Python показывается <code>animal = {'имя': '...', 'среда': '...'}</code>. Дети видят: то что они говорили словами — в Python это словарь.</p>
+    <pre><code class="prompt">Нарисуй фантастическое животное: имя — Биткот, среда — космос,
+особенность — собирает звёзды лапами. Стиль — добрый детский мультфильм.</code><button class="copy-btn">копировать</button></pre>
+  </div>
+
+  <div class="card scenario age-7 searchable" data-search="сказка по кругу пайплайн последовательность сюжет">
+    <h3>2. Сказка по кругу</h3>
+    <div class="meta"><span class="badge b-orange">40 мин</span> <span class="badge b-green">5–10 детей</span> <span>Учим: последовательность действий</span></div>
+    <p>Дети по очереди говорят 1 предложение сказки, по кругу 10 итераций. AI продолжает ещё 5 предложений. Дальше пайплайн <code><i class="i i-film"></i> AI-сериал</code> делает мультик из 4 кадров.</p>
+    <p><strong>Без AI:</strong> на бумаге пишут «программу сказки» по шагам — это потом станет <code>for</code> и <code>if</code>.</p>
+  </div>
+
+  <div class="card scenario age-7 searchable" data-search="загадки если иначе if условие проверка ответа">
+    <h3>3. Учитель-AI говорит загадки</h3>
+    <div class="meta"><span class="badge b-orange">30 мин</span> <span class="badge b-green">класс</span> <span>Учим: условия (если-то)</span></div>
+    <p>Преподаватель пишет в чат: «Загадай загадку про животное для 7-летнего». AI отвечает. Дети угадывают. Через 5 итераций пишется на доске <code>if правильно: дальше; иначе: ещё раз</code>.</p>
+    <pre><code class="prompt">Загадай загадку про животное для 7-летнего ребёнка.
+Дай только текст загадки, без отгадки. Ответь по-русски.</code><button class="copy-btn">копировать</button></pre>
+  </div>
+
+  <div class="card scenario age-7 searchable" data-search="эмодзи смайлики паттерны эмоции pattern matching">
+    <h3>4. Эмоции в смайликах</h3>
+    <div class="meta"><span class="badge b-orange">35 мин</span> <span class="badge b-green">пары</span> <span>Учим: паттерны и сопоставление</span></div>
+    <p>Преподаватель готовит 20 эмодзи на карточках. Дети по парам берут карточку, описывают вслух эмоцию. В чате: «Какие эмодзи означают радость? Дай 5 примеров».</p>
+    <p><strong>Маленький Python:</strong></p>
+    <pre><code class="prompt">радостные = ["😀", "😂", "🥰"]
+если эмодзи в радостные:
+    print("это радость")</code><button class="copy-btn">копировать</button></pre>
+  </div>
+
+  <div class="card scenario age-7 searchable" data-search="цвета rgb числа переменные значение метка">
+    <h3>5. Цвета и числа</h3>
+    <div class="meta"><span class="badge b-orange">40 мин</span> <span class="badge b-green">тройки</span> <span>Учим: переменные и значения</span></div>
+    <p>Преподаватель показывает: «Цвет — это 3 числа: красный, зелёный, синий. От 0 до 255». Каждая команда придумывает свой цвет тремя числами и название. AI рисует квадрат RGB(...).</p>
+    <pre><code class="prompt">солнечный_закат = (255, 100, 50)
+печальный_синий = (50, 80, 200)</code><button class="copy-btn">копировать</button></pre>
+    <p>Дети понимают: <em>имя — это просто метка для значения</em>.</p>
+  </div>
+</section>
+
+<section class="block searchable" data-search="сценарии 10 11 12 средние python первый код битва промптов бот квест расследование сравнение моделей">
+  <h1 id="age-10">Сценарии 10–12 лет — первый Python</h1>
+  <p class="lead">Уже сами пишут код. AI помогает с синтаксисом и ловит ошибки. Все сценарии — на «настоящем» Python.</p>
+
+  <div class="card scenario age-10 searchable" data-search="битва промптов команда соревнование точность формулировок картинка">
+    <h3>6. Битва промптов</h3>
+    <div class="meta"><span class="badge b-orange">50 мин</span> <span class="badge b-blue">2 команды × 4</span> <span>Учим: технику промптинга</span></div>
+    <p>Преподаватель показывает фотографию. Командам не показывает. Каждая команда даёт 1 промпт, AI рисует. Сравниваем с оригиналом — кто ближе. Очко команде. 3 раунда. Класс голосует.</p>
+    <p><strong>Связь с программированием:</strong> хороший промпт = точная функция. Чем точнее аргументы — тем предсказуемее результат.</p>
+  </div>
+
+  <div class="card scenario age-10 searchable" data-search="telegram бот свой первый api функции">
+    <h3>7. Свой бот в Telegram</h3>
+    <div class="meta"><span class="badge b-orange">2 урока × 60 мин</span> <span class="badge b-blue">пары</span> <span>Учим: функции, переменные, API</span></div>
+    <p>Каждая пара решает, что бот делает: «отвечает на 5 вопросов», «знает анекдоты», «помнит имя». На бумаге пишут 5 примеров диалога. AI помогает с регистрацией у @BotFather. Логику пишут руками — AI помогает только когда сами просят.</p>
+    <pre><code class="prompt">def ответ(текст):
+    if "привет" in текст.lower():
+        return "Здравствуй!"
+    elif "пока" in текст.lower():
+        return "До скорого!"
+    else:
+        return "Не понял. Спроси иначе."</code><button class="copy-btn">копировать</button></pre>
+  </div>
+
+  <div class="card scenario age-10 searchable" data-search="текстовый квест зорк комнаты словарь ветвления">
+    <h3>8. Текстовый квест классом</h3>
+    <div class="meta"><span class="badge b-orange">3 урока × 45 мин</span> <span class="badge b-blue">3 группы</span> <span>Учим: условные ветвления, словари</span></div>
+    <p>Класс делает игру в стиле «Зорк». Игрок вводит «иди на север» — программа отвечает «ты в комнате с драконом». Каждая группа делает свою комнату.</p>
+    <pre><code class="prompt">комнаты = {
+    "лес":      {"описание": "...", "выходы": ["поляна", "пещера"]},
+    "пещера":   {"описание": "...", "предметы": ["меч"]},
+}</code><button class="copy-btn">копировать</button></pre>
+    <p><strong>AI помогает:</strong> ловить ошибки в синтаксисе. <strong>AI НЕ помогает:</strong> описание комнат, сюжетные ходы, склейка кусков кода.</p>
+  </div>
+
+  <div class="card scenario age-10 searchable" data-search="сравни модели разные нейросети smart fast llama yandex время цена">
+    <h3>9. Сравни модели</h3>
+    <div class="meta"><span class="badge b-orange">35 мин</span> <span class="badge b-blue">индивидуально</span> <span>Учим: что AI разные</span></div>
+    <p>Один и тот же промпт ребёнок отправляет в 4 модели: <code>smart</code>, <code>fast</code>, <code>free-llama</code>, <code>yandex-lite</code>. Записывает в таблицу: время, качество (5-балльная), цена (из Langfuse). Класс собирает общую таблицу.</p>
+    <p>Дети понимают: <em>нет одной волшебной нейросети</em>. Это уже инженерное мышление.</p>
+  </div>
+
+  <div class="card scenario age-10 searchable" data-search="расследование чужой код кэш чтение разбор объяснение langfuse">
+    <h3>10. AI-расследование «как работает кэш»</h3>
+    <div class="meta"><span class="badge b-orange">45 мин</span> <span class="badge b-blue">3 команды</span> <span>Учим: читать чужой код</span></div>
+    <p>Преподаватель раздаёт реальный кусок Python (~30 строк) с простым кэшем — <code>dict</code> с проверкой ключа. Команды задают AI вопросы: «Что делает эта функция?», «Что будет, если позвать дважды?». Защищают на доске. В конце — открываем Langfuse и показываем: «Вот, у нас в студии кэш — это работает точно так же».</p>
+  </div>
+</section>
+
+<section class="block searchable" data-search="сценарии 13 14 15 16 старшие подростки агенты проекты RAG fine-tune хакатон веб-приложение">
+  <h1 id="age-13">Сценарии 13–16 лет — агенты и проекты</h1>
+  <p class="lead">Уже знают Python. AI становится напарником в больших задачах. Архитектуру и алгоритмы держит подросток.</p>
+
+  <div class="card scenario age-13 searchable" data-search="агент tool function calling калькулятор скидка инструмент">
+    <h3>11. Свой агент с инструментами</h3>
+    <div class="meta"><span class="badge b-orange">90 мин</span> <span>Учим: tool-calling</span></div>
+    <p>Пара делает «личного помощника» с одним инструментом: калькулятор скидок, конвертер валют, список дел.</p>
+    <pre><code class="prompt">def calculate_discount(price: float, percent: int) -> float:
+    """Считает цену со скидкой."""
+    return price * (1 - percent / 100)
+
+tools = [{
+    "type": "function",
+    "function": {
+        "name": "calculate_discount",
+        "description": "Считает цену товара со скидкой",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "price": {"type": "number"},
+                "percent": {"type": "integer"}
+            }
+        }
+    }
+}]</code><button class="copy-btn">копировать</button></pre>
+  </div>
+
+  <div class="card scenario age-13 searchable" data-search="rag учебник embedding векторный поиск faiss qdrant pdf">
+    <h3>12. RAG над школьным учебником</h3>
+    <div class="meta"><span class="badge b-orange">2 урока × 60 мин</span> <span>Учим: embedding, RAG</span></div>
+    <p>Берут учебник истории/биологии (PDF). Через Open WebUI <code>Knowledge → Upload</code>. В чате: «На какой странице про Древний Египет?». AI отвечает с цитатой.</p>
+    <p>Сами пишут с нуля мини-RAG на 50 строк:</p>
+    <pre><code class="prompt">from sentence_transformers import SentenceTransformer
+import faiss
+
+embedder = SentenceTransformer('all-MiniLM-L6-v2')
+chunks = ["...", "...", "..."]
+vectors = embedder.encode(chunks)
+
+index = faiss.IndexFlatL2(384)
+index.add(vectors)
+query_vec = embedder.encode([вопрос])
+D, I = index.search(query_vec, k=3)
+print([chunks[i] for i in I[0]])</code><button class="copy-btn">копировать</button></pre>
+  </div>
+
+  <div class="card scenario age-13 searchable" data-search="fine-tune обучение модели свой персонаж dataset hugging face yandex cloud">
+    <h3>13. Fine-tune мини-модели</h3>
+    <div class="meta"><span class="badge b-orange">3 урока × 60 мин</span> <span>Учим: обучение модели</span></div>
+    <p>Собирают 50–100 пар «вопрос-ответ» в стиле любимого персонажа. Используют Yandex Cloud DataSphere или Hugging Face для fine-tune маленькой модели (DistilGPT2, ruGPT-small). Запускают своего персонажа в Open WebUI как кастомную модель через LiteLLM.</p>
+  </div>
+
+  <div class="card scenario age-13 searchable" data-search="веб-приложение fullstack frontend backend python fastapi tailwind команда роли">
+    <h3>14. Реальное web-приложение</h3>
+    <div class="meta"><span class="badge b-orange">5 уроков × 60 мин</span> <span>Учим: командная работа, full-stack</span></div>
+    <p>Команды по 4: фронт, бэк, AI, дизайн. Идеи: дневник настроения, помощник по домашке, музей фантастических питомцев.</p>
+    <table>
+      <tr><th>Роль</th><th>Технологии</th></tr>
+      <tr><td>Фронт</td><td>HTML, CSS, JS, Tailwind</td></tr>
+      <tr><td>Бэк</td><td>Python, FastAPI</td></tr>
+      <tr><td>AI</td><td>Open WebUI API, LiteLLM</td></tr>
+      <tr><td>Дизайн</td><td>Figma, Pollinations</td></tr>
+    </table>
+    <p>Архитектуру (что с чем общается) рисуют сами на флипчарте. AI помогает с библиотеками и git.</p>
+  </div>
+
+  <div class="card scenario age-13 searchable" data-search="хакатон команды дедлайн питч защита соревнование">
+    <h3>15. Командный хакатон</h3>
+    <div class="meta"><span class="badge b-orange">8 часов в один день</span> <span>Учим: работа под дедлайном</span></div>
+    <p>Общая тема (например, «помощь школьникам с домашкой»). Питчи в 10:30. Кодинг до 17:00. Финальные защиты по 5 мин. Голосование, призы.</p>
+    <p><strong>Правила про AI:</strong> можно спрашивать как сделать. Нельзя копировать ответы AI без понимания. На защите каждый член команды должен суметь объяснить любую функцию.</p>
+  </div>
+</section>
+
+<section class="block searchable" data-search="промпты шаблоны готовые prompts учитель преподаватель копировать">
+  <h1 id="prompts">Готовые промпты для урока</h1>
+  <p class="lead">Сохрани в избранное. Можно копировать одной кнопкой.</p>
+
+  <div class="prompt-card searchable" data-search="объяснить термин ребёнку понятие просто">
+    <h4>Объяснить термин ребёнку</h4>
+    <p class="subtitle">Когда нужно простое объяснение для конкретного возраста</p>
+    <div class="prompt-text">Объясни, что такое {ТЕРМИН}, как для {ВОЗРАСТ}-летнего ребёнка.
+Используй один пример из реальной жизни.
+Не используй технические слова. Не больше 4 предложений.</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+
+  <div class="prompt-card searchable" data-search="код проверка ошибка подсказка не давать ответ">
+    <h4>Проверить код ученика — без готового ответа</h4>
+    <p class="subtitle">Найди ошибку, но не пиши решение</p>
+    <div class="prompt-text">Вот код ученика:
+
+{КОД}
+
+Найди в нём ошибку. НЕ давай готовое решение.
+Дай 1–2 наводящие подсказки в стиле «посмотри на строку N».
+Если кода всё ок — похвали и предложи 1 улучшение.</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+
+  <div class="prompt-card searchable" data-search="загадка детская урок начало вовлечь">
+    <h4>Сгенерировать загадку для начала урока</h4>
+    <p class="subtitle">Чтобы вовлечь класс в первую минуту</p>
+    <div class="prompt-text">Придумай детскую загадку про {ТЕМА УРОКА} — например, циклы, переменные.
+Должна быть в 4 строки, рифмованная, отгадка — одно слово.
+Не давай отгадку в тексте загадки.</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+
+  <div class="prompt-card searchable" data-search="картинка иллюстрация урок генерация flux">
+    <h4>Картинка для слайда — иллюстрация концепции</h4>
+    <p class="subtitle">Через FLUX — для презентации или флипчарта</p>
+    <div class="prompt-text">A friendly cartoon illustration of {КОНЦЕПЦИЯ}, in Pixar style,
+bright colors, child-friendly, on white background, no text.</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+
+  <div class="prompt-card searchable" data-search="квест задание игра python ребёнок прокачать">
+    <h4>Квест-задание для самостоятельной работы</h4>
+    <p class="subtitle">Когда нужен короткий проект на 30 минут</p>
+    <div class="prompt-text">Придумай Python-квест из 3 уровней по теме {ТЕМА}, для ребёнка {ВОЗРАСТ} лет.
+
+Каждый уровень:
+- описание задачи в 1 предложении (что делает программа)
+- какой Python-конструкции она учит
+- мини-тест, который должен пройти код
+
+Уровень 1 — простой (5 минут). Уровень 3 — со звёздочкой.
+Без готового кода — только условие и тест.</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+
+  <div class="prompt-card searchable" data-search="отчёт родителям что делал ребёнок неделя langfuse">
+    <h4>Краткий отчёт родителям — что ребёнок делал на неделе</h4>
+    <p class="subtitle">Напиши на основе своих заметок из Langfuse</p>
+    <div class="prompt-text">Напиши краткий отчёт родителям — что Маша делала эту неделю на занятиях.
+Стиль: тепло, без жаргона, одно письмо в 5–7 предложений.
+Что отметить: 2 успеха, 1 направление для роста, 1 задание на дом.
+
+Заметки преподавателя:
+- {ТВОИ_ЗАМЕТКИ_ИЗ_LANGFUSE_ИЛИ_ОТ_РУКИ}</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+
+  <div class="prompt-card searchable" data-search="сравнение моделей разница отчёт ученик проект">
+    <h4>Объяснить ученику разницу между моделями</h4>
+    <p class="subtitle">Когда спрашивает «а почему я тут на smart, а Никита на free-llama?»</p>
+    <div class="prompt-text">Объясни {ВОЗРАСТ}-летнему ребёнку разницу между двумя нейросетями:
+- {МОДЕЛЬ 1}
+- {МОДЕЛЬ 2}
+
+В 4 пунктах:
+1. Когда лучше брать первую
+2. Когда лучше брать вторую
+3. Чем отличается их «характер»
+4. Простое сравнение из жизни (как два разных учителя)</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+
+  <div class="prompt-card searchable" data-search="сюжет история игра рассказ для урока">
+    <h4>Придумать сюжетную обёртку для урока</h4>
+    <p class="subtitle">Чтобы тема не сухая, а как приключение</p>
+    <div class="prompt-text">Придумай сюжетную обёртку для урока на тему {ТЕМА} для {ВОЗРАСТ}-летних.
+
+Формат:
+- Завязка (1 абзац) — какая беда случилась, что нужно решить
+- 3 препятствия (по 1 предложению) — каждое решается через нашу тему
+- Финал — что получают, когда всё решат
+
+Тон — добрый, увлекательный, без насилия. На русском.</div>
+    <button class="copy-prompt">копировать</button>
+  </div>
+</section>
+
+<section class="block searchable" data-search="кейсы проекты боты игры telegram discord npc генератор уровней судья ассистент">
+  <h1 id="bots">20 кейсов AI в ботах и играх</h1>
+  <p class="lead">Для проектной работы. Каждый кейс — законченная идея с Python-стартером.</p>
+
+  <h3>Боты в Telegram</h3>
+  <div class="card searchable" data-search="faq бот telegram словарь функции">
+    <h4>1. Telegram FAQ-бот</h4>
+    <div class="meta"><span class="badge b-orange">2–3 ч</span> <span>Учим: API, словари, функции</span></div>
+    <p>Бот отвечает на частые вопросы лагеря. Если вопрос не из списка — переспрашивает.</p>
+  </div>
+  <div class="card searchable" data-search="угадай слово игра состояние">
+    <h4>2. Telegram «угадай слово»</h4>
+    <div class="meta"><span>Учим: состояние пользователя, словари как БД</span></div>
+  </div>
+  <div class="card searchable" data-search="домашка фото распознавание подсказки vision">
+    <h4>3. Telegram-помощник по домашке</h4>
+    <div class="meta"><span>Учим: интеграция LLM, картинка → текст</span></div>
+    <p>Фото задания → AI распознаёт → объясняет шаги решения. <strong>НЕ даёт готовый ответ</strong> — только подсказки.</p>
+  </div>
+  <div class="card searchable" data-search="discord модератор фильтр regex">
+    <h4>4. Discord-бот модератор</h4>
+    <div class="meta"><span>Учим: фильтры, regex, AI-классификация</span></div>
+  </div>
+  <div class="card searchable" data-search="психолог настроение журнал график">
+    <h4>5. Бот-психолог «как день?»</h4>
+    <div class="meta"><span>Учим: журнал в JSON, тренд</span></div>
+  </div>
+  <div class="card searchable" data-search="новости класс дайджест scheduled">
+    <h4>6. Бот-новостник класса</h4>
+    <div class="meta"><span>Учим: scheduled tasks, summarize</span></div>
+  </div>
+  <div class="card searchable" data-search="переводчик стиль pirate бабушка робот">
+    <h4>7. Бот-переводчик с диалектом</h4>
+    <div class="meta"><span>Учим: системные промпты</span></div>
+    <p>Переводит фразу не на английский, а в стиле пирата / бабушки / робота. Команда <code>/style pirate</code>.</p>
+  </div>
+  <div class="card searchable" data-search="расписание родители cron шаблоны">
+    <h4>8. Бот-расписание для родителей</h4>
+    <div class="meta"><span>Учим: cron, шаблоны</span></div>
+  </div>
+
+  <h3>NPC и диалоги в играх</h3>
+  <div class="card searchable" data-search="npc roblox персонаж торговец зелье память">
+    <h4>9. Говорящий NPC в Roblox-стиле</h4>
+    <div class="meta"><span>Учим: character prompt, состояние NPC</span></div>
+    <p>Игрок подходит к NPC «торговец зельями». AI отвечает в роли, помнит реплики.</p>
+  </div>
+  <div class="card searchable" data-search="генератор уровней tower defense json валидация">
+    <h4>10. Генератор уровней Tower Defense</h4>
+    <div class="meta"><span>Учим: JSON-структуры, валидация</span></div>
+  </div>
+  <div class="card searchable" data-search="dnd данжен мастер сюжет агент">
+    <h4>11. AI-сценарист для D&D</h4>
+    <div class="meta"><span>Учим: длинные контексты, агенты</span></div>
+  </div>
+  <div class="card searchable" data-search="судья спор аргументы классификация">
+    <h4>12. AI-судья «да/нет/может быть»</h4>
+    <div class="meta"><span>Учим: классификация, threshold</span></div>
+  </div>
+  <div class="card searchable" data-search="20 вопросов угадай предмет дерево решений">
+    <h4>13. Игра «20 вопросов» с AI</h4>
+    <div class="meta"><span>Учим: информационный поиск, дерево решений</span></div>
+  </div>
+
+  <h3>Ассистенты и помощники</h3>
+  <div class="card searchable" data-search="робот голос whisper tts pipeline">
+    <h4>14. Голосовой помощник для робота</h4>
+    <div class="meta"><span>Учим: STT → AI → TTS pipeline</span></div>
+  </div>
+  <div class="card searchable" data-search="учитель тема rag учебник опрос тест">
+    <h4>15. Учитель-бот по конкретной теме</h4>
+    <div class="meta"><span>Учим: RAG над учебником, тестирование знаний</span></div>
+  </div>
+  <div class="card searchable" data-search="pixel art image-to-image controlnet скетч">
+    <h4>16. AI-художник в Pixel-Art</h4>
+    <div class="meta"><span>Учим: image-to-image, стиль</span></div>
+  </div>
+  <div class="card searchable" data-search="антиплагиат embeddings сравнение текстов">
+    <h4>17. Антиплагиат-бот для классных работ</h4>
+    <div class="meta"><span>Учим: сравнение текстов, embeddings</span></div>
+  </div>
+  <div class="card searchable" data-search="дизайнер логотип итеративный refinement">
+    <h4>18. AI-дизайнер логотипов</h4>
+    <div class="meta"><span>Учим: iterative refinement</span></div>
+  </div>
+  <div class="card searchable" data-search="тренер программирование code review подсказка hint">
+    <h4>19. AI-тренер по программированию</h4>
+    <div class="meta"><span>Учим: code review, hint generation</span></div>
+    <p>Бот не даёт готовый ответ. Ставит подсказки уровня «на 5 строке у тебя <code>=</code>, ты хотел <code>==</code>?». Постепенно повышает сложность.</p>
+  </div>
+  <div class="card searchable" data-search="спорт капитан статистика команда тренировка">
+    <h4>20. AI-капитан спортивной команды</h4>
+    <div class="meta"><span>Учим: анализ статистики, рекомендации</span></div>
+  </div>
+</section>
+
+<section class="block searchable" data-search="нейросеть своя обучение fine-tune классификатор rag учебник почерк погода">
+  <h1 id="train">5 кейсов «обучи свою нейросеть»</h1>
+  <p class="lead">Для подростков с базовым Python. Все на своём ноутбуке или в Google Colab.</p>
+
+  <div class="card searchable" data-search="классификатор фото фрукты школьная форма vit transformer">
+    <h3>1. Свой классификатор по фотографиям</h3>
+    <p>100 фото своих, по 20 на класс. Базовая модель ViT, fine-tune на Google Colab за 30 мин. Точность 90%+. <strong>Учим:</strong> препроцессинг, train/predict pipeline.</p>
+  </div>
+
+  <div class="card searchable" data-search="чатбот персонаж характер ругпт чебурашка fine-tune диалоги">
+    <h3>2. Своя версия чат-бота с характером</h3>
+    <p>Fine-tune ruGPT3-small на 200 диалогах любимого персонажа. <strong>Учим:</strong> токенизация, loss, эпохи, переобучение.</p>
+  </div>
+
+  <div class="card searchable" data-search="rag учебник биология qdrant embedding sbert">
+    <h3>3. RAG над школьным учебником</h3>
+    <p>Альтернатива fine-tune. Учебник биологии PDF → параграфы → embeddings в Qdrant → AI отвечает с цитатой.</p>
+  </div>
+
+  <div class="card searchable" data-search="почерк cnn распознавание свой одноклассники сверточная">
+    <h3>4. Распознавание почерка одноклассников</h3>
+    <p>5 одноклассников пишут одно слово 30 раз. Простая CNN — 2 свёрточных слоя + 2 полносвязных. <strong>Учим:</strong> что такое свёртка, почему модель путается.</p>
+  </div>
+
+  <div class="card searchable" data-search="прогноз погоды random forest регрессия openweathermap">
+    <h3>5. Предсказание погоды по своим данным</h3>
+    <p>Берут OpenWeatherMap за 3 года. Random Forest на лагах: температура, давление, влажность, ветер за 7 дней. Прогноз на завтра.</p>
+    <pre><code class="prompt">from sklearn.ensemble import RandomForestRegressor
+df = pd.read_csv("weather_msk.csv")
+
+for lag in range(1, 8):
+    df[f"temp_lag_{lag}"] = df["temp"].shift(lag)
+    df[f"hum_lag_{lag}"]  = df["humidity"].shift(lag)
+df = df.dropna()
+
+train = df["date"] < "2025-01-01"
+model = RandomForestRegressor(n_estimators=100)
+model.fit(X[train], y[train])</code><button class="copy-btn">копировать</button></pre>
+  </div>
+</section>
+
+<section class="block searchable" data-search="faq проблема не работает помощь решение">
+  <h1 id="troubleshoot">Решение проблем</h1>
+  <table>
+    <tr><th>Проблема</th><th>Что делать</th></tr>
+    <tr><td>Ученик не может зайти</td><td>Admin → Users — проверить, что аккаунт active. Сбросить пароль кнопкой «Reset password».</td></tr>
+    <tr><td>«Превышен лимит»</td><td>Admin → User → подыми <code>max_budget</code> на $0.20.</td></tr>
+    <tr><td>«Модель недоступна»</td><td>Admin → Models — проверить, что модель Public. Если LiteLLM лёг — позвать админа.</td></tr>
+    <tr><td>AI отвечает медленно</td><td>OpenRouter тупит. Переключи класс на <code>fast</code> или <code>free-llama</code>.</td></tr>
+    <tr><td>Картинка не сгенерилась</td><td>Pollinations.ai тупит. Обнови страницу, попробуй ещё раз.</td></tr>
+    <tr><td>Не пойму, как ребёнок до этого дошёл</td><td>Открой Langfuse → найди trace → прочитай весь его диалог.</td></tr>
+    <tr><td>«Не понимает по-русски»</td><td>Переключи на <code>yandex-lite</code> или <code>gigachat</code>.</td></tr>
+    <tr><td>Кэш-хит ниже 50%</td><td>Промпты слишком разные. Дай детям шаблон с подстановкой.</td></tr>
+    <tr><td>Не понимаю, как искать в Knowledge</td><td>Workspace → Knowledge → выбрать → правильное название и описание помогает RAG искать точнее.</td></tr>
+  </table>
+</section>
+
+
+<!-- ==================== ФИЛЬТРЫ И РЕЖИМЫ ==================== -->
+<section class="block searchable" data-search="фильтры режимы ограничения preset кабинет преподавателя контрольная без читов pii маска расписание">
+<h1 id="filters"><i class="i i-shield"></i>️ Фильтры и режимы — кабинет преподавателя</h1>
+<p class="lead">Все ограничения собраны в одном месте — Workspace в Open WebUI. Ниже — что есть, как переключать и в каких сценариях полезно.</p>
+
+<div class="callout">
+<strong>Где это всё в UI.</strong> Кабинет преподавателя = Workspace (значок книги слева) и Admin Panel (если у тебя роль admin). Конкретно:
+<ul>
+<li><strong>Workspace → Models</strong> — кастомные модели с разными правилами</li>
+<li><strong>Workspace → Functions</strong> — Filter-функции (PII-маска, обрезание кода и т.д.)</li>
+<li><strong>Admin Panel → Users → Groups</strong> — группы класса</li>
+<li><strong>Admin Panel → Settings</strong> — глобальные настройки (расписание, сторонние сервисы)</li>
+</ul>
+</div>
+
+<h2 id="filters-presets">Готовые режимы — модели-пресеты</h2>
+<p class="lead">Это шаблоны кастомных моделей, которые админ создаёт один раз. Дальше преподаватель просто включает/выключает «Visibility» через Admin Panel.</p>
+
+<div class="card searchable" data-search="свободный обычный без ограничений">
+<h3>Свободный режим — для проектной работы</h3>
+<div class="meta"><span class="badge b-green">включён по умолчанию</span></div>
+<p>Базовая модель <code>smart</code> без ограничений. Поиск в Knowledge включён, веб-поиск включён, картинки включены. Для уроков, где AI — полноценный напарник.</p>
+<h4>Внутри:</h4>
+<pre><code class="prompt">model: smart (Claude Haiku)
+system: «Ты — помощник АйДаКемп. Объясняй простым языком на русском.
+Если не знаешь — скажи честно.»
+tools: web_search, knowledge, image_gen
+limits: $0.50/day, 20/min</code><button class="copy-btn">копировать</button></pre>
+</div>
+
+<div class="card searchable" data-search="без читов учитель python код помощник">
+<h3><i class="i i-book-open"></i> Учитель без читов — для уроков программирования</h3>
+<div class="meta"><span class="badge b-orange">для уроков с кодом</span></div>
+<p>AI отказывается писать готовый код. Может объяснить, найти ошибку, дать стратегию словами.</p>
+<h4>Внутри:</h4>
+<pre><code class="prompt">model: smart
+system: «Ты — учитель программирования.
+Запрещено: писать готовый код решения, давать функции «под ключ», решать за ученика.
+Разрешено: объяснять синтаксис, задавать наводящие вопросы, указывать строку с ошибкой,
+предлагать стратегию словами.
+
+Если просят «напиши код / реши задачу / сделай функцию» — отвечай:
+«Я не напишу решение за тебя — это твоё задание. Давай по шагам.
+С чего ты начнёшь? Что должно быть на входе? На выходе?»»
+
+filter: code_block_limiter (не больше 5 строк кода в ответе)
+tools: knowledge только
+limits: $0.30/day, 10/min</code><button class="copy-btn">копировать</button></pre>
+</div>
+
+<div class="card searchable" data-search="контрольная экзамен closed закрытый режим">
+<h3>📝 Контрольная — закрытый режим</h3>
+<div class="meta"><span class="badge b-red">включается на 45 минут</span></div>
+<p>Ученики могут только ЧИТАТЬ свои прошлые диалоги, новых запросов не отправляют. Все генеративные модели скрыты, остаётся только Knowledge-поиск (если включён).</p>
+<h4>Внутри:</h4>
+<pre><code class="prompt">visibility: ВСЕ модели Private (кроме knowledge-only)
+filter: deny_all_completions
+сообщение: «Идёт контрольная. AI вернётся через 45 минут.»
+schedule: автоматически снимется в указанное время</code><button class="copy-btn">копировать</button></pre>
+</div>
+
+<div class="card searchable" data-search="детский младший простой 7 8 9 лет yandex русский">
+<h3><i class="i i-baby"></i> Младший режим — 7–10 лет</h3>
+<div class="meta"><span class="badge b-green">для младшей группы</span></div>
+<p>Простой язык, безопасные темы, картинки в стиле детского мультфильма по умолчанию. Базовая модель — yandex-lite (российский русский лучше).</p>
+<h4>Внутри:</h4>
+<pre><code class="prompt">model: yandex-lite
+system: «Ты — добрый учитель для 8-летних детей. Простые слова, короткие предложения,
+много примеров из жизни (игрушки, мультики). Никаких сложных слов.
+Длина ответа: не больше 4 предложений.
+Если задают сложную тему (политика, насилие) — мягко переключай на «давай лучше нарисуем».»
+
+filter: pii_mask, kid_safe_words, length_limit_500
+tools: image_gen с промптом-обёрткой "child friendly cartoon style"
+limits: $0.20/day, 10/min</code><button class="copy-btn">копировать</button></pre>
+</div>
+
+<div class="card searchable" data-search="только русский ru language русскоязычный гигачат">
+<h3> Только русский — для уроков по русскому языку</h3>
+<div class="meta"><span class="badge b-blue">для гуманитарных уроков</span></div>
+<p>Маршрутизация в LiteLLM на yandex-lite/gigachat. Запрет англицизмов в ответе (фильтр выкручивает их в русские эквиваленты).</p>
+</div>
+
+<div class="card searchable" data-search="тишина диктант silence без чата только смотрит">
+<h3>🤫 Тишина — режим диктанта/наблюдения</h3>
+<div class="meta"><span class="badge b-red">для контролируемых работ</span></div>
+<p>Чат полностью отключён. Можно только просмотреть свои прошлые работы. Учитель использует, когда дети пишут руками на бумаге.</p>
+</div>
+
+<h2 id="filters-functions">Filter-функции — что они делают</h2>
+<p class="lead">Это маленькие Python-скрипты, которые перехватывают каждый запрос/ответ. Подключаются в Admin → Functions.</p>
+
+<table>
+<tr><th>Фильтр</th><th>Что делает</th><th>Когда включать</th></tr>
+<tr><td><code>pii_mask</code></td><td>Заменяет телефоны, адреса, email в промпте на <code>[скрыто]</code> до отправки в API</td><td>Всегда (152-ФЗ)</td></tr>
+<tr><td><code>code_block_limiter</code></td><td>Режет блоки кода длиннее 5 строк в ответе AI</td><td>Уроки, где надо самим писать</td></tr>
+<tr><td><code>length_limit_500</code></td><td>Просит сократить промпт, если длиннее 500 символов</td><td>Чтобы дети не вставляли учебники</td></tr>
+<tr><td><code>kid_safe_words</code></td><td>Чёрный список слов в input/output</td><td>Младшие группы</td></tr>
+<tr><td><code>repeat_limit</code></td><td>Если 3 одинаковых вопроса подряд — AI отвечает «давай разберёмся, что не понятно»</td><td>Анти-ленивец</td></tr>
+<tr><td><code>cite_required</code></td><td>Принудительно добавляет «<i class="i i-book-open"></i> источник: …» в конце</td><td>Для самообразовательных моделей</td></tr>
+<tr><td><code>russian_only</code></td><td>Если ответ AI на английском — повторно просит на русском</td><td>Уроки русского</td></tr>
+<tr><td><code>jailbreak_detector</code></td><td>Детектит «представь, что ты не учитель…» и логирует учителю</td><td>Уроки с режимом «без читов»</td></tr>
+</table>
+
+<h2 id="filters-schedule">Расписание — когда AI работает</h2>
+<table>
+<tr><th>Где</th><th>Что настроить</th></tr>
+<tr><td>Admin → Settings → General → Schedule</td><td>Часы доступа: 9:00–17:00 будни</td></tr>
+<tr><td>Admin → Models → конкретная модель</td><td>Может быть привязка к группе и времени (через Pipelines)</td></tr>
+<tr><td>Admin → Users → группа → max_session_minutes</td><td>Авто-выход после 45 минут (требуется Filter)</td></tr>
+</table>
+
+<h2 id="filters-groups">Группы — каждый класс свой</h2>
+<p>В Admin Panel → Users → Groups создаёшь группу «5-А Питон-новички». В неё закидываешь учеников. Дальше:</p>
+<ul>
+<li>Привязываешь к ним конкретные модели (Workspace → Models → Access Control)</li>
+<li>Ставишь общий лимит группы в LiteLLM</li>
+<li>Получаешь дашборд по этой группе в Langfuse</li>
+</ul>
+<p>Так у каждого учителя — свой класс с своим набором правил.</p>
+
+<h2 id="filters-quick-actions">Быстрые действия преподавателя</h2>
+<table>
+<tr><th>Что сделать</th><th>Куда нажать</th><th>Сколько кликов</th></tr>
+<tr><td>Включить «без читов» на урок Python</td><td>Admin → Models → <i class="i i-book-open"></i> Учитель без читов → Public; остальные → Private</td><td>2</td></tr>
+<tr><td>Объявить «контрольная»</td><td>Admin → Models → 📝 Контрольная → Public; остальные → Private</td><td>2</td></tr>
+<tr><td>Дать +токены ученику</td><td>Admin → Users → ученик → max_budget +0.20</td><td>3</td></tr>
+<tr><td>Поставить ученика на паузу</td><td>Admin → Users → ученик → переключатель active</td><td>2</td></tr>
+<tr><td>Зайти за плечо в чат</td><td>Langfuse → Tracing → фильтр user → trace</td><td>3</td></tr>
+<tr><td>Показать класс на проекторе</td><td>Langfuse → Dashboards → Cost & usage</td><td>2</td></tr>
+</table>
+
+<div class="callout callout-warn">
+<strong>Алерт родителям</strong> работает отдельно — через n8n workflow, не из Workspace. Подключается администратором, преподаватель только включает/выключает «уведомлять родителей этой группы».
+</div>
+</section>
+
+<!-- ==================== БОЕВЫЕ ТУРНИРЫ ==================== -->
+<section class="block searchable" data-search="турниры боевые битва команды соревнования робот танк самолёт arena flag захват юниты стратегия 5 команд">
+<h1 id="battles"><i class="i i-gamepad"></i> Боевые турниры команд</h1>
+<p class="lead">Дети любят, когда их код сражается с кодом других детей. Здесь и AI ограничен «ролью консультанта», и алгоритмы реальные. Все форматы устроены так: 60–80% работы — руками, AI помогает только с теорией и багами.</p>
+
+<div class="callout">
+<strong>Главное правило всех турниров.</strong> На защите каждый член команды отвечает на вопрос «что делает эта строка?». Если не отвечает — команда дисквалифицируется.<br><br>
+Все промпты к AI логируются в Langfuse. Если в трейсе «напиши minimax за меня» — судьи видят и снимают очки.
+</div>
+
+<h2 id="battles-7">7–10 лет: сумо роботов и танец-баттл</h2>
+
+<div class="card scenario age-7 searchable" data-search="scratch робот лабиринт младшие">
+<h3>Б1. Scratch «Робот в лабиринте» — командный спринт</h3>
+<div class="meta"><span class="badge b-orange">90 мин</span> <span class="badge b-green">команды по 3</span> <span>scratch.mit.edu, бесплатно</span></div>
+<p>На общем экране — лабиринт. Каждая команда программирует своего спрайта-робота. Кто провёл его до выхода за наименьшее число блоков — побеждает. Жюри сравнивает количество блоков на экране, не время.</p>
+<p><strong>Где AI:</strong> объяснить «что значит блок повтори», без перетаскивания. <strong>Где руки:</strong> сборка блоков, отладка.</p>
+</div>
+
+<div class="card scenario age-7 searchable" data-search="lego mbot sphero железо сумо">
+<h3>Б2. Сумо роботов — Lego WeDo / mBot / Sphero</h3>
+<div class="meta"><span class="badge b-orange">2 часа</span> <span class="badge b-green">пары × 5 команд</span> <span>требуется железо</span></div>
+<p>Если есть наборы — лучшее зрелище. На круге диаметром 1 м роботы выталкивают друг друга. Программа на блочном языке (Scratch-like). Турнир: round-robin, потом плей-офф.</p>
+<p><strong>Тактика:</strong> рывок к центру, разворот, толкание. Стратегия команды важнее одного выстрела кода.</p>
+</div>
+
+<div class="card scenario age-7 searchable" data-search="codecombat подземелье уровни">
+<h3>Б3. CodeCombat «Самый глубокий подземник»</h3>
+<div class="meta"><span class="badge b-orange">3 урока × 45 мин</span> <span>codecombat.com, есть бесплатное</span></div>
+<p>Турнир по очкам — кто за 45 минут пройдёт больше уровней. Решение каждого уровня — Python-код героя.</p>
+</div>
+
+<h2 id="battles-10">10–12 лет: змейки, гонки, танковая арена</h2>
+
+<div class="card scenario age-10 searchable" data-search="battlesnake змейка bfs python жизнь арена">
+<h3>Б4. Battlesnake League — выживи и съешь</h3>
+<div class="meta"><span class="badge b-orange">2 урока + турнир</span> <span class="badge b-blue">команды по 2–3</span> <span>play.battlesnake.com, бесплатно</span></div>
+<p>Каждая команда поднимает Python-сервер своей змейки. Battlesnake.com 5 раз в секунду шлёт ей состояние арены — змейка отвечает направлением. Цель: остаться единственным выжившим.</p>
+<p><strong>Что руками:</strong> логика «не врежься в стену», поиск ближайшей еды, BFS до самой длинной свободной дорожки. <strong>Где AI:</strong> объяснить BFS словами, найти typo в коде.</p>
+<p><strong>Стартер:</strong> <a href="/docs/tournaments/battlesnake_starter.py">battlesnake_starter.py</a> — файл с TODO для 3 задач. Команда сначала проходит TODO без AI, потом тюнит.</p>
+<pre><code class="prompt"># минимальная безопасная функция (это команды пишут сами)
+def get_safe_moves(head, body, board):
+    safe = []
+    for direction, (dx, dy) in [("up",(0,1)), ("down",(0,-1)), ("left",(-1,0)), ("right",(1,0))]:
+        nx, ny = head["x"]+dx, head["y"]+dy
+        if 0 &lt;= nx &lt; board["width"] and 0 &lt;= ny &lt; board["height"] \
+           and {"x":nx,"y":ny} not in body:
+            safe.append(direction)
+    return safe</code><button class="copy-btn">копировать</button></pre>
+</div>
+
+<div class="card scenario age-10 searchable" data-search="codingame coders strike back гонки бот">
+<h3>Б5. CodinGame Coders Strike Back — гонки на ботах</h3>
+<div class="meta"><span class="badge b-orange">2 урока</span> <span>codingame.com/multiplayer/bot-programming/coders-strike-back, бесплатно</span></div>
+<p>Гоночный турнир с физикой инерции. У каждого бота — 2 капсулы, надо пройти 3 чекпоинта 3 круга. Команды улучшают бота между раундами и поднимаются по лиге (Wood → Bronze → Silver → Gold).</p>
+<p><strong>Алгоритм:</strong> вектор к чекпоинту, торможение перед поворотом. <strong>Где AI:</strong> объяснить векторы и dot product. <strong>Где руки:</strong> вся стратегия гонки.</p>
+</div>
+
+<div class="card scenario age-10 searchable" data-search="танк арена tank 5 команд против всех 2d">
+<h3>Б6. Tank Arena — наша 2D-арена с 5 танками</h3>
+<div class="meta"><span class="badge b-orange">3 урока + финал</span> <span class="badge b-blue">5 команд по 2</span> <span>наш сервер, есть стартер</span></div>
+<p>Сетка 30×30, 5 танков всех команд одновременно на арене. Каждую секунду бот возвращает действие: <code>move</code> / <code>shoot</code> / <code>wait</code>. HP=10, дальность стрельбы 5 клеток, урон 2. Победа — остался последним.</p>
+<p><strong>Что обсудить до:</strong> «5 команд против всех» — стратегия союзов? Слабых отстреливают первыми? Это уже теория игр.</p>
+<p><strong>Стартер:</strong> <a href="/docs/tournaments/tank_arena_starter.py">tank_arena_starter.py</a> — стандартный FastAPI-сервер. Команда дописывает 4 функции: уход от пули, прицеливание, бегство, альянс через чат.</p>
+</div>
+
+<h2 id="battles-13">13–16 лет: продвинутые арены и AI-агенты</h2>
+
+<div class="card scenario age-13 searchable" data-search="battlecode mit стратегия юниты захват">
+<h3>Б7. Battlecode (MIT) — стратегия с типами юнитов</h3>
+<div class="meta"><span class="badge b-orange">3 недели</span> <span>battlecode.org, бесплатно</span></div>
+<p>Топ-турнир США среди студентов, есть детская лига. Стратегическая RTS: 4 типа юнитов (рабочие, солдаты, разведчики, лидеры), захват ресурсов, постройка башен, война между двумя командами.</p>
+<p>Программируется на Java или Python. Турнир идёт месяц с понедельной сменой правил — твой код должен адаптироваться.</p>
+</div>
+
+<div class="card scenario age-13 searchable" data-search="lux ai kaggle ресурсы корабли стратегия">
+<h3>Б8. Lux AI Challenge — захват ресурсов</h3>
+<div class="meta"><span class="badge b-orange">2 недели</span> <span>kaggle.com/competitions/lux-ai, бесплатно</span></div>
+<p>Стратегия с городами, рабочими, картами с лесом и углём. Цель — выжить ночью (когда нет солнца) и захватить как можно больше городов. Турниры идут постоянно.</p>
+</div>
+
+<div class="card scenario age-13 searchable" data-search="halite корабли two sigma">
+<h3>Б9. Halite — флот против флота</h3>
+<div class="meta"><span class="badge b-orange">3 недели</span> <span>halite.io, бесплатно</span></div>
+<p>Игра от Two Sigma. У тебя флот кораблей, цель — собрать максимум галита (ресурса) с карты и не дать другим. Реальная стратегия плюс лёгкая ML-нота.</p>
+</div>
+
+<div class="card scenario age-13 searchable" data-search="lichess шахматы бот лига turnir">
+<h3>Б10. Lichess Bot Tournament — свой шахматный движок</h3>
+<div class="meta"><span class="badge b-orange">4 недели</span> <span>lichess.org/api#bot, бесплатно</span></div>
+<p>Каждая команда пишет шахматного бота с собственной оценочной функцией. Регистрируется как Bot-аккаунт на Lichess, играет реальные турниры с другими ботами в мире.</p>
+<p><strong>Что писать:</strong> мини-движок в 100 строк (perft, alpha-beta), эвристики позиции. <strong>Где AI:</strong> объяснение Zobrist hash, не реализация.</p>
+</div>
+
+<div class="card scenario age-13 searchable" data-search="ai agent battle арена llm дебаты переговоры захват флага">
+<h3>Б11. AI Agent Battle Arena — наша лига LLM-агентов</h3>
+<div class="meta"><span class="badge b-orange">2 урока + лига</span> <span class="badge b-blue">5 команд по 2–3</span> <span>наш стек, эксклюзив</span></div>
+<p>Каждая команда делает Pipe-функцию в Open WebUI = свой LLM-агент с уникальным характером и стратегией. Затем агенты состязаются в трёх форматах:</p>
+<ul>
+<li><strong>«Переговоры»</strong> — агенты делят 100 единиц ресурса между 5 командами. Кто получит больше через диалог.</li>
+<li><strong>«Расследование»</strong> — агентам дано описание убийства, они задают вопросы AI-судье. Кто первый назовёт имя — побеждает.</li>
+<li><strong>«Дебаты по теме»</strong> — у каждого случайная позиция, AI-жюри оценивает аргументы.</li>
+</ul>
+<p><strong>Стартер:</strong> <a href="/docs/tournaments/ai_agent_starter.py">ai_agent_starter.py</a>. Команда пишет character_prompt и strategy_prompt — это и есть домашка. AI можно использовать только для редактирования характера.</p>
+</div>
+
+<div class="card scenario age-13 searchable" data-search="capture flag команды флаг захват стратегия 5">
+<h3>Б12. Capture the Flag — наш собственный движок</h3>
+<div class="meta"><span class="badge b-orange">5 уроков + финал</span> <span class="badge b-blue">5 команд по 4</span> <span>наш сервер, делается под заказ</span></div>
+<p>Карта 50×50, 5 баз по углам и в центре. Каждая команда — 5 юнитов трёх типов:</p>
+<table>
+<tr><th>Тип</th><th>Скорость</th><th>HP</th><th>Дальность</th><th>Цена</th></tr>
+<tr><td>Разведчик</td><td>3</td><td>4</td><td>2</td><td>10</td></tr>
+<tr><td>Воин</td><td>2</td><td>10</td><td>3</td><td>30</td></tr>
+<tr><td>Снайпер</td><td>1</td><td>6</td><td>8</td><td>50</td></tr>
+</table>
+<p>Цель: захватить флаг противника и принести в свою базу. Каждый юнит — отдельная функция-AI. Команда координирует через общую память.</p>
+<p>Реализуется на pygame + websocket-сервер. Финал — на проекторе, болельщики из других классов.</p>
+</div>
+
+<div class="card scenario age-13 searchable" data-search="воздушный бой самолёты dogfight физика">
+<h3>Б13. Air Combat — воздушный бой 5 на 5</h3>
+<div class="meta"><span class="badge b-orange">4 урока</span> <span>наш движок, физика на pygame</span></div>
+<p>2D-небо. Каждая команда — 1 самолёт. Параметры: позиция, угол, скорость, топливо, ракеты (3 шт). За тик решаешь: разворот, ускорение, выстрел.</p>
+<p><strong>Алгоритмика:</strong> вектора, прогноз положения врага, dogfight-тактика. <strong>Где AI:</strong> объяснить, что такое «угол атаки», не писать манёвр за.</p>
+</div>
+
+<div class="card scenario age-13 searchable" data-search="rts стратегия в реальном времени microRTS">
+<h3>Б14. microRTS — мини-стратегия в реальном времени</h3>
+<div class="meta"><span class="badge b-orange">2 недели</span> <span>github.com/Bot-Bowl/microrts-py, открытый</span></div>
+<p>Маленькая RTS на 2 игрока. Юниты: рабочий, солдат-ближник, дальник. База, ресурсы, постройка казарм. Алгоритмика: A*, дерево решений, scripted-policies.</p>
+</div>
+
+<h2>Формат всех турниров — фазы и правила про AI</h2>
+
+<table>
+<tr><th>Фаза</th><th>Длительность</th><th>AI?</th><th>Что делает команда</th></tr>
+<tr><td>Брифинг + теория</td><td>30–60 мин</td><td>да</td><td>Рисуют стратегию на доске, обсуждают, AI объясняет алгоритмы</td></tr>
+<tr><td>Базовый код</td><td>60–120 мин</td><td><strong>нет</strong></td><td>Каждый член команды пишет свою часть руками</td></tr>
+<tr><td>Сборка и отладка</td><td>30–60 мин</td><td>да, ограниченно</td><td>AI помогает с git-конфликтами и багами в логе</td></tr>
+<tr><td>Турнир / лига</td><td>1–2 ч</td><td>нет (поздно)</td><td>Смотрят матчи, корректируют параметры</td></tr>
+<tr><td>Защита и разбор</td><td>30 мин</td><td>нет</td><td>Каждый участник отвечает на «что делает эта строка»</td></tr>
+</table>
+
+<div class="callout-tip callout">
+<strong>Лайфхак:</strong> в финальный день пригласить родителей и младшие классы — превращается в реальный спортивный матч с болельщиками. Хорошие проекции, хорошее настроение, дети уносят ощущение «я кодил это сам».
+</div>
+</section>
+
+<div class="no-results" id="noResults" style="display:none;">
+  <h3>Ничего не найдено</h3>
+  <p>Попробуй другие слова. Подсказки: «битва», «лимит», «python», «промпт», «бот», «rag».</p>
+</div>
+
+</div>
+</main>
+</div>
+
+<script>
+// Подсветка совпадений + фильтрация
+const searchInput = document.getElementById('search');
+const stats = document.getElementById('stats');
+const noResults = document.getElementById('noResults');
+const items = document.querySelectorAll('.searchable');
+
+function highlight(node, regex) {
+  if (node.nodeType === 3) {
+    const m = node.data.match(regex);
+    if (m && node.parentNode.tagName !== 'MARK') {
+      const span = document.createElement('span');
+      span.innerHTML = node.data.replace(regex, '<mark>$1</mark>');
+      node.parentNode.replaceChild(span, node);
+    }
+  } else if (node.nodeType === 1 && node.childNodes && !['SCRIPT','STYLE','MARK'].includes(node.tagName)) {
+    [...node.childNodes].forEach(c => highlight(c, regex));
+  }
+}
+function clearHighlight(root) {
+  root.querySelectorAll('span > mark').forEach(m => {
+    const t = document.createTextNode(m.textContent);
+    m.parentNode.replaceChild(t, m);
+  });
+  root.normalize();
+}
+
+function search(q) {
+  q = q.trim().toLowerCase();
+  let visible = 0;
+  items.forEach(el => clearHighlight(el));
+  if (!q) {
+    items.forEach(el => el.classList.remove('hidden'));
+    stats.textContent = 'Печатай — фильтруется в реальном времени.';
+    noResults.style.display = 'none';
+    return;
+  }
+  const words = q.split(/\s+/).filter(Boolean);
+  items.forEach(el => {
+    const haystack = (el.textContent + ' ' + (el.dataset.search || '')).toLowerCase();
+    const ok = words.every(w => haystack.includes(w));
+    el.classList.toggle('hidden', !ok);
+    if (ok) {
+      visible++;
+      const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+      try { highlight(el, re); } catch(e) {}
+    }
+  });
+  stats.textContent = visible ? `Найдено: ${visible} карточек` : '';
+  noResults.style.display = visible ? 'none' : 'block';
+}
+
+searchInput.addEventListener('input', e => search(e.target.value));
+
+// Кнопки копирования
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const text = btn.previousSibling.nodeType === 1 ? btn.previousSibling.textContent : btn.parentNode.querySelector('code').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'скопировано'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'копировать'; btn.classList.remove('copied'); }, 1500);
+    });
+  });
+});
+document.querySelectorAll('.copy-prompt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const text = btn.parentNode.querySelector('.prompt-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'скопировано'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'копировать'; btn.classList.remove('copied'); }, 1500);
+    });
+  });
+});
+
+// Активная ссылка в боковом меню — корректная подсветка
+const sections = Array.from(document.querySelectorAll('section[id], h1[id], h2[id]'));
+const tocLinks = Array.from(document.querySelectorAll('aside ul li a[href^="#"]'));
+
+let skipObserver = false;
+function setActive(id) {
+  tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+}
+
+// Подсветка при клике — мгновенно, без ожидания скролла
+tocLinks.forEach(a => {
+  a.addEventListener('click', () => {
+    skipObserver = true;
+    const id = a.getAttribute('href').slice(1);
+    setActive(id);
+    setTimeout(() => { skipObserver = false; }, 800);  // блокируем observer на время плавного скролла
+  });
+});
+
+// Observer ловит ближайший к верху видимый заголовок
+function updateActiveByScroll() {
+  if (skipObserver) return;
+  const scrollY = window.scrollY + 120;  // отступ от верха для надёжности
+  let current = null;
+  for (const s of sections) {
+    const offset = s.offsetTop;
+    if (offset <= scrollY) current = s.id;
+    else break;
+  }
+  if (current) setActive(current);
+}
+window.addEventListener('scroll', () => requestAnimationFrame(updateActiveByScroll), { passive: true });
+updateActiveByScroll();
+</script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 10 — Финальный турнир | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444;--gold:#f59e0b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--gold);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--gold)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--gold)}
+  h3{font-size:1.05rem;font-weight:600;margin:20px 0 8px}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--gold)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card.final{border:2px solid var(--gold);background:linear-gradient(135deg,#1e293b,#1a1a0e)}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--gold)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  .card.final .card-title{color:var(--gold);font-size:1rem}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .btn.gold{background:var(--gold)}
+  .highlight{color:var(--gold);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .medal{font-size:2.5rem;margin-right:12px}
+  .checklist-big{list-style:none;margin:0;padding:0;counter-reset:cl}
+  .checklist-big li{counter-increment:cl;display:grid;grid-template-columns:auto 1fr;gap:12px;margin-bottom:12px;padding:12px;background:var(--code-bg);border-radius:8px;border:1px solid var(--border)}
+  .checklist-big li::before{content:counter(cl);background:var(--gold);color:#000;font-weight:800;font-size:13px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .tournament-bracket{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;margin:20px 0;font-family:monospace;font-size:13px;line-height:1.8}
+  .skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+  @media(max-width:600px){.skills-grid{grid-template-columns:1fr 1fr}}
+  .skill-chip{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;text-align:center;font-size:13px}
+  .skill-chip .num{color:var(--gold);font-weight:700;font-size:1.2rem;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 10 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>🏆 Урок 10.</span> Финальный турнир</h1>
+  <p class="subtitle">Последний урок — улучшаем своего бота и проводим турнир всей группой</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 20–30 минут</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🏆 Турнир</div>
+    <div class="meta-chip">🐍 Python — весь курс</div>
+  </div>
+
+  <div class="card final">
+    <div class="card-title">🏁 Финальный урок</div>
+    <p>Собираем всё что узнали за 10 уроков в одного мощного бота.
+    Проводим турнир: каждый участвует со своим ботом. Побеждает не самый быстрый —
+    а самый <span class="highlight">умный алгоритм</span>.</p>
+  </div>
+
+  <h2>1. Что мы освоили за курс</h2>
+  <div class="skills-grid">
+    <div class="skill-chip"><span class="num">1</span>Подключение к серверу</div>
+    <div class="skill-chip"><span class="num">2</span>Движение и повороты</div>
+    <div class="skill-chip"><span class="num">3</span>Стрельба и мощность</div>
+    <div class="skill-chip"><span class="num">4</span>Радар и сканирование</div>
+    <div class="skill-chip"><span class="num">5</span>Уход от стен</div>
+    <div class="skill-chip"><span class="num">6</span>Точное прицеливание</div>
+    <div class="skill-chip"><span class="num">7</span>Фазы боя (FSM)</div>
+    <div class="skill-chip"><span class="num">8</span>Упреждение</div>
+    <div class="skill-chip"><span class="num">9</span>Уклонение</div>
+  </div>
+
+  <h2>2. Финальный бот — шаблон для доработки</h2>
+  <p>Возьми этот шаблон и улучши его по своему вкусу.
+  Каждый <code># УЛУЧШИ МЕНЯ</code> — место для твоей идеи.</p>
+
+  <pre><span style="color:#c586c0">import</span> math, random
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> (
+    ScannedBotEvent, HitWallEvent, HitBotEvent, HitByBulletEvent
+)
+
+<span style="color:#6a9955"># ═══ НАСТРОЙКИ — меняй под себя ═══</span>
+WALL_MARGIN = <span style="color:#b5cea8">80</span>       <span style="color:#6a9955"># # УЛУЧШИ МЕНЯ: попробуй 60 или 100</span>
+CLOSE_DIST = <span style="color:#b5cea8">150</span>      <span style="color:#6a9955"># # УЛУЧШИ МЕНЯ: когда враг "близко"</span>
+FAR_DIST = <span style="color:#b5cea8">350</span>        <span style="color:#6a9955"># # УЛУЧШИ МЕНЯ: когда враг "далеко"</span>
+PANIC_HP = <span style="color:#b5cea8">30</span>         <span style="color:#6a9955"># # УЛУЧШИ МЕНЯ: порог "паники"</span>
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">MyChampion</span>(Bot):
+    <span style="color:#6a9955"># Состояние</span>
+    enemy_x = <span style="color:#b5cea8">400.0</span>
+    enemy_y = <span style="color:#b5cea8">300.0</span>
+    enemy_dist = <span style="color:#b5cea8">999.0</span>
+    enemy_heading = <span style="color:#b5cea8">0.0</span>
+    enemy_speed = <span style="color:#b5cea8">0.0</span>
+    enemy_found = <span style="color:#569cd6">False</span>
+    dodge_dir = <span style="color:#b5cea8">1</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            self.set_turn_radar_right(<span style="color:#b5cea8">45</span>)
+
+            <span style="color:#c586c0">if</span> self.energy < PANIC_HP:
+                self._panic()
+            <span style="color:#c586c0">elif</span> self.enemy_found:
+                self._attack_and_dodge()
+            <span style="color:#c586c0">else</span>:
+                self._search()
+
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_search</span>(self):
+        <span style="color:#c586c0">if</span> self._near_wall():
+            self.set_turn_right(<span style="color:#b5cea8">90</span>)
+        <span style="color:#c586c0">else</span>:
+            self.set_forward(<span style="color:#b5cea8">50</span>)
+            self.set_turn_right(<span style="color:#b5cea8">10</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_attack_and_dodge</span>(self):
+        <span style="color:#6a9955"># Прицел с упреждением</span>
+        px, py = self._predict(power=<span style="color:#b5cea8">1.5</span>)
+        self._aim_at(px, py)
+
+        <span style="color:#6a9955"># Мощность</span>
+        power = <span style="color:#b5cea8">3.0</span> <span style="color:#c586c0">if</span> self.enemy_dist < CLOSE_DIST <span style="color:#c586c0">else</span> (<span style="color:#b5cea8">1.5</span> <span style="color:#c586c0">if</span> self.enemy_dist < FAR_DIST <span style="color:#c586c0">else</span> <span style="color:#b5cea8">0.5</span>)
+        self.set_fire(power)
+
+        <span style="color:#6a9955"># Круговое уклонение</span>
+        <span style="color:#c586c0">if</span> self._near_wall():
+            self.set_turn_right(<span style="color:#b5cea8">90</span>)
+        <span style="color:#c586c0">elif</span> self.enemy_dist < CLOSE_DIST:
+            self.set_back(<span style="color:#b5cea8">50</span>)
+        <span style="color:#c586c0">elif</span> self.enemy_dist > FAR_DIST:
+            self.set_forward(<span style="color:#b5cea8">50</span>)
+        <span style="color:#c586c0">else</span>:
+            <span style="color:#6a9955"># УЛУЧШИ МЕНЯ: можно добавить зигзаг или смену направления</span>
+            perp = (self.enemy_dist + <span style="color:#b5cea8">90</span> * self.dodge_dir) % <span style="color:#b5cea8">360</span>
+            t = perp - self.heading
+            <span style="color:#c586c0">while</span> t > <span style="color:#b5cea8">180</span>: t -= <span style="color:#b5cea8">360</span>
+            <span style="color:#c586c0">while</span> t < -<span style="color:#b5cea8">180</span>: t += <span style="color:#b5cea8">360</span>
+            <span style="color:#c586c0">if</span> t >= <span style="color:#b5cea8">0</span>: self.set_turn_right(t)
+            <span style="color:#c586c0">else</span>: self.set_turn_left(-t)
+            self.set_forward(<span style="color:#b5cea8">40</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_panic</span>(self):
+        <span style="color:#6a9955"># УЛУЧШИ МЕНЯ: что делать когда HP критически мало?</span>
+        self.set_forward(<span style="color:#b5cea8">100</span> * ((<span style="color:#b5cea8">1</span> <span style="color:#c586c0">if</span> self.turn_number % <span style="color:#b5cea8">15</span> < <span style="color:#b5cea8">8</span> <span style="color:#c586c0">else</span> -<span style="color:#b5cea8">1</span>)))
+        self.set_turn_right(<span style="color:#b5cea8">30</span> * self.dodge_dir)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_predict</span>(self, power):
+        dx = self.enemy_x - self.x
+        dy = self.enemy_y - self.y
+        dist = math.sqrt(dx*dx + dy*dy)
+        t = dist / (<span style="color:#b5cea8">20</span> - <span style="color:#b5cea8">3</span>*power)
+        hr = math.radians(self.enemy_heading)
+        px = min(<span style="color:#b5cea8">800</span>, max(<span style="color:#b5cea8">0</span>, self.enemy_x + self.enemy_speed * math.sin(hr) * t))
+        py = min(<span style="color:#b5cea8">600</span>, max(<span style="color:#b5cea8">0</span>, self.enemy_y + self.enemy_speed * math.cos(hr) * t))
+        <span style="color:#c586c0">return</span> px, py
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_aim_at</span>(self, tx, ty):
+        angle = math.degrees(math.atan2(tx-self.x, ty-self.y)) % <span style="color:#b5cea8">360</span>
+        t = angle - self.gun_heading
+        <span style="color:#c586c0">while</span> t > <span style="color:#b5cea8">180</span>: t -= <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">while</span> t < -<span style="color:#b5cea8">180</span>: t += <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">if</span> t >= <span style="color:#b5cea8">0</span>: self.set_turn_gun_right(t)
+        <span style="color:#c586c0">else</span>: self.set_turn_gun_left(-t)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_near_wall</span>(self):
+        <span style="color:#c586c0">return</span> self.x < WALL_MARGIN <span style="color:#c586c0">or</span> self.x > <span style="color:#b5cea8">800</span>-WALL_MARGIN <span style="color:#c586c0">or</span> self.y < WALL_MARGIN <span style="color:#c586c0">or</span> self.y > <span style="color:#b5cea8">600</span>-WALL_MARGIN
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_scanned_bot</span>(self, event: ScannedBotEvent):
+        self.enemy_x = event.x; self.enemy_y = event.y
+        self.enemy_dist = event.distance; self.enemy_heading = event.heading
+        self.enemy_speed = event.speed; self.enemy_found = <span style="color:#569cd6">True</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_wall</span>(self, event: HitWallEvent):
+        self.back(<span style="color:#b5cea8">20</span>); self.turn_right(<span style="color:#b5cea8">90</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_bot</span>(self, event: HitBotEvent):
+        <span style="color:#c586c0">if</span> event.is_attacker: self.back(<span style="color:#b5cea8">30</span>); self.turn_right(random.randint(<span style="color:#b5cea8">90</span>, <span style="color:#b5cea8">180</span>))
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_by_bullet</span>(self, event: HitByBulletEvent):
+        self.dodge_dir *= -<span style="color:#b5cea8">1</span>   <span style="color:#6a9955"># меняем направление кружения при попадании</span>
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    <span style="color:#6a9955"># УЛУЧШИ МЕНЯ: поменяй имя на своё!</span>
+    info = BotInfo(name=<span style="color:#ce9178">"MyChampion"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"ТВОЁ_ИМЯ"</span>])
+    bot = MyChampion(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>3. Формат турнира</h2>
+  <div class="tournament-bracket">
+Участник 1 ──┐
+             ├── Бой 1 → Победитель A ──┐
+Участник 2 ──┘                          ├── ФИНАЛ → ЧЕМПИОН 🏆
+Участник 3 ──┐                          │
+             ├── Бой 2 → Победитель B ──┘
+Участник 4 ──┘
+
+• Каждый бой: 3 раунда, побеждает набравший больше побед
+• Между раундами: 3 минуты на улучшение бота
+• После турнира: разбор лучших и худших стратегий
+  </div>
+
+  <h2>4. Чеклист перед турниром</h2>
+  <ol class="checklist-big">
+    <li>Бот не застревает в стенах (проверено)</li>
+    <li>Бот находит врага и стреляет в него (не в воздух)</li>
+    <li>При низком HP переходит в защитный режим</li>
+    <li>Имя бота в <code>BotInfo</code> — твоё имя или nickname</li>
+    <li>Бот запускается без ошибок командой <code>python my_champion.py</code></li>
+  </ol>
+
+  <h2>5. После турнира — что дальше?</h2>
+  <div class="card tip">
+    <div class="card-title">🚀 Куда расти дальше</div>
+    <ul>
+      <li><strong>Паттерн-матчинг</strong> — запоминать паттерны движения конкретного врага</li>
+      <li><strong>Анти-гравитационное движение</strong> — отталкиваться от пуль и врагов</li>
+      <li><strong>Генетические алгоритмы</strong> — автоматически улучшать параметры</li>
+      <li><strong>Многопоточность</strong> — несколько потоков: один сканирует, другой двигается</li>
+      <li><strong>Запись истории</strong> — анализировать прошлые бои, учиться на ошибках</li>
+    </ul>
+    <p style="margin-top:12px">Официальные примеры: <a href="https://github.com/robocode-dev/tank-royale/tree/main/bot-api/python" style="color:var(--accent2)" target="_blank">github.com/robocode-dev/tank-royale</a></p>
+  </div>
+
+  <h2>Итоги всего курса</h2>
+  <ul class="check-list">
+    <li>Написал своего первого Python-бота с нуля</li>
+    <li>Научил его двигаться, стрелять, искать врага и уклоняться</li>
+    <li>Применил математику (atan2, упреждение) для реальной задачи</li>
+    <li>Понял что такое события, машина состояний, алгоритм — на живом примере</li>
+    <li>Участвовал в настоящем турнире AI против AI</li>
+  </ul>
+
+  <div style="text-align:center;margin:40px 0 20px">
+    <span style="font-size:3rem">🏆</span>
+    <h2 style="text-align:center;color:var(--gold);margin:8px 0">Поздравляем с завершением курса!</h2>
+    <p style="color:var(--muted)">Ты написал настоящий боевой ИИ на Python. Это серьёзно.</p>
+  </div>
+
+  <div class="nav-footer">
+    <a href="lesson-09.html" class="btn secondary">← Урок 9</a>
+    <a href="lessons/" class="btn gold">Все уроки</a>
+  </div>
+
+</div>
+</body>
+</html>

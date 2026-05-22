@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>20 кейсов AI в ботах и играх · AI-студия АйДаКемп</title>
+  <link rel="icon" href="/branding/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/assets/style.css">
+</head>
+<body data-active="bots">
+
+<section class="hero">
+  <div class="container">
+    <h1>20 кейсов <em>AI в ботах и играх</em></h1>
+    <p>Каждый кейс — это законченная идея с Python-кодом, объяснением «как работает» и развилкой «что добавить дальше». AI помогает, но архитектуру держит ребёнок.</p>
+  </div>
+</section>
+
+<div class="container">
+
+<div class="callout">
+  <strong>Как пользоваться этим разделом.</strong> Возьми кейс, который интересен. Прочитай описание. Открой Python-стартер, разбери его строчка за строчкой со своим преподавателем (или попроси <code>smart</code>-модель в чате объяснить). Только потом запускай и расширяй.
+</div>
+
+<section>
+  <h2>Боты в Telegram (1–8)</h2>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>1. Telegram FAQ-бот</h3>
+      <span class="badge badge-orange">первый бот</span>
+      <span class="badge badge-green">2–3 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>API, словари, функции</strong></div>
+    <p>Бот отвечает на самые частые вопросы лагеря: «когда заезд», «что взять», «можно ли с собакой». Если вопрос не из списка — переспрашивает.</p>
+<pre><code>FAQ = {
+    "когда заезд": "Заезд 1 июня в 14:00",
+    "что взять":    "Полотенце, сменку, любимую игрушку",
+    "собака":       "Только с разрешения, обсуждаем индивидуально",
+}
+
+@bot.message_handler(content_types=['text'])
+def answer(message):
+    q = message.text.lower()
+    for key, ans in FAQ.items():
+        if key in q:
+            bot.reply_to(message, ans); return
+    bot.reply_to(message, "Не понял. Спроси: 'когда заезд', 'что взять', 'собака'.")</code></pre>
+    <p><em>Что добавить дальше:</em> вместо <code>in</code> — поиск по embedding'ам через Qdrant. Тогда бот поймёт «во сколько привозить» = «когда заезд».</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>2. Telegram-бот «угадай слово»</h3>
+      <span class="badge badge-green">2–4 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>состояние пользователя, словари как БД</strong></div>
+    <p>Бот загадывает слово, ты пишешь буквы. Каждый user_id — свой прогресс.</p>
+<pre><code>games = {}  # user_id → {"word": "котик", "guessed": set("к", "о")}
+
+@bot.message_handler(commands=['start'])
+def start(m):
+    games[m.chat.id] = {"word": random.choice(WORDS), "guessed": set()}
+
+@bot.message_handler(content_types=['text'])
+def letter(m):
+    g = games.get(m.chat.id)
+    if not g: return
+    g["guessed"].add(m.text.lower()[0])
+    show = "".join([c if c in g["guessed"] else "_" for c in g["word"]])
+    bot.reply_to(m, show)
+    if "_" not in show:
+        bot.reply_to(m, "Угадал! 🎉"); del games[m.chat.id]</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>3. Telegram-помощник по домашке</h3>
+      <span class="badge badge-green">5–6 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>интеграция с LLM, картинка → текст</strong></div>
+    <p>Ребёнок присылает фото задания → бот распознаёт текст (через GPT-4o vision) → объясняет шаги решения. Не даёт ответ — даёт подсказки.</p>
+<pre><code>@bot.message_handler(content_types=['photo'])
+def homework(m):
+    file_url = bot.get_file_url(m.photo[-1].file_id)
+    response = openai.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": [
+            {"type": "text", "text": "Объясни как решать эту задачу. НЕ давай готовый ответ — только подсказки."},
+            {"type": "image_url", "image_url": {"url": file_url}},
+        ]}]
+    )
+    bot.reply_to(m, response.choices[0].message.content)</code></pre>
+    <p>Промпт явно запрещает готовый ответ — это про педагогику.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>4. Discord-бот модератор</h3>
+      <span class="badge badge-green">3–4 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>фильтры, regex, AI-классификация</strong></div>
+    <p>Если в сервере матерятся — бот удаляет сообщение и ставит warn. AI помогает понять, оскорбление это или нет (контекст).</p>
+<pre><code>@bot.event
+async def on_message(msg):
+    if msg.author.bot: return
+    bad = await ai_check(msg.content)  # модель отвечает yes/no
+    if bad:
+        await msg.delete()
+        await msg.channel.send(f"{msg.author.mention}, аккуратнее с выражениями.")</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>5. Бот-психолог «как день?»</h3>
+      <span class="badge badge-green">4 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>журнал в JSON, тренд</strong></div>
+    <p>Каждый вечер шлёт «как прошёл день? оценка от 1 до 10 и пара слов». Хранит. Раз в неделю выдаёт график настроения.</p>
+<pre><code>@bot.message_handler(content_types=['text'])
+def journal(m):
+    diary = json.load(open(f'diary_{m.chat.id}.json', 'r'))
+    diary.append({"date": str(datetime.now()), "text": m.text, "rating": extract_number(m.text)})
+    json.dump(diary, open(f'diary_{m.chat.id}.json', 'w'))</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>6. Бот-новостник класса</h3>
+      <span class="badge badge-green">3 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>scheduled tasks, summarize</strong></div>
+    <p>Каждое утро в 8:00 бот шлёт в групповой чат «дайджест» — что было вчера на уроке, что задано на сегодня. Берёт инфо из Notion/Google Docs, AI делает summary.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>7. Бот-переводчик с диалектом</h3>
+      <span class="badge badge-green">2 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>системные промпты</strong></div>
+    <p>Переводит фразу не просто на английский, а в стиле пирата / бабушки / робота. Системный промпт меняется командой <code>/style pirate</code>.</p>
+<pre><code>STYLES = {
+    "pirate": "Translate to English in pirate slang: arrr, matey, etc.",
+    "robot":  "Translate to English in formal robotic style. Beep-boop optional.",
+    "babushka": "Translate to English как будто говорит русская бабушка-эмигрантка."
+}</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>8. Бот-расписание для родителей</h3>
+      <span class="badge badge-green">2 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>cron, шаблоны</strong></div>
+    <p>Родитель пишет «когда привезти Машу» — бот отвечает по расписанию смены. AI берёт ответ из заранее загруженного PDF расписания.</p>
+  </div>
+</section>
+
+<section>
+  <h2>NPC и диалоги в играх (9–13)</h2>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>9. Говорящий NPC в Roblox-стиле</h3>
+      <span class="badge badge-green">5 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>character prompt, состояние NPC</strong></div>
+    <p>Игрок подходит к NPC «торговец зельями» — может задать любой вопрос. AI отвечает в роли торговца, держит память о предыдущих репликах.</p>
+<pre><code>SYSTEM = """Ты — торговец зельями в фэнтези-мире.
+Твой характер: ворчливый, но добрый. Знаешь 5 зелий.
+Не выходи из роли. Отвечай 1–2 предложениями."""
+
+history = []  # сохраняем контекст одного игрока
+def npc_say(player_msg):
+    history.append({"role": "user", "content": player_msg})
+    r = llm(SYSTEM, history)
+    history.append({"role": "assistant", "content": r})
+    return r</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>10. Генератор уровней Tower Defense</h3>
+      <span class="badge badge-green">8 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>JSON-структуры, валидация</strong></div>
+    <p>Игрок пишет «хочу уровень с пустыней и драконом» — AI генерирует JSON-описание уровня (карта, враги, награды). Игра парсит и рисует.</p>
+<pre><code>prompt = f"""Сгенерируй уровень для Tower Defense по описанию: '{user_request}'.
+Верни строго JSON: {{
+  "tiles": [[0/1/2, ...]],  // 0=земля, 1=вода, 2=скала
+  "spawns": [{{"enemy": "ork", "wave": 1, "count": 5}}],
+  "reward": 100
+}}"""</code></pre>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>11. AI-сценарист для D&D</h3>
+      <span class="badge badge-green">7 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>длинные контексты, агенты</strong></div>
+    <p>Полноценный мастер игры. Ведёт сюжет по сеттингу, бросает кубики (через рандом), ведёт инвентари игроков, рисует карты ручкой через FLUX.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>12. AI-судья «да/нет/может быть»</h3>
+      <span class="badge badge-green">2 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>классификация, threshold</strong></div>
+    <p>Дети спорят: «можно ли есть мороженое в школе?». AI взвешивает аргументы каждой стороны и ставит вердикт «справедливо/нет/нужно ещё подумать».</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>13. Игра «20 вопросов» с AI</h3>
+      <span class="badge badge-green">3 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>информационный поиск, дерево решений</strong></div>
+    <p>AI загадывает предмет, ребёнок задаёт вопросы «да/нет», должен угадать за 20 ходов.</p>
+<pre><code>def play():
+    word = llm("Выбери случайный предмет из списка: яблоко, велосипед, тигр... Ответь только словом")
+    print(f"Я загадал. Задай 20 вопросов!")
+    for i in range(20):
+        q = input("> ")
+        ans = llm(f"Ответь да/нет на вопрос '{q}' про предмет '{word}'.")
+        print(ans)</code></pre>
+  </div>
+</section>
+
+<section>
+  <h2>Ассистенты и помощники (14–20)</h2>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>14. Голосовой помощник для робота</h3>
+      <span class="badge badge-green">10 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>STT → AI → TTS pipeline</strong></div>
+    <p>Микрофон → Whisper → AI решает что делать → TTS отвечает голосом → робот двигается. Реальный аппаратный проект.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>15. Учитель-бот по конкретной теме</h3>
+      <span class="badge badge-green">6 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>RAG над учебником, тестирование знаний</strong></div>
+    <p>Загружает PDF-учебник по биологии. Опрашивает, объясняет, ставит вопросы, поправляет ошибки. AI занимается персонализацией темпа.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>16. AI-художник в Pixel-Art</h3>
+      <span class="badge badge-green">3 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>image-to-image, стиль</strong></div>
+    <p>Ребёнок рисует мышкой, AI превращает в pixel-art. Внутри — простая модель FLUX с control-net на скетче.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>17. Антиплагиат-бот для классных работ</h3>
+      <span class="badge badge-green">5 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>сравнение текстов, embeddings</strong></div>
+    <p>Сравнивает работу ученика с базой работ класса. Если 70%+ совпадение — флаг учителю.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>18. AI-дизайнер логотипов</h3>
+      <span class="badge badge-green">4 часа</span>
+    </div>
+    <div class="meta">Учим: <strong>iterative refinement</strong></div>
+    <p>Спрашивает у пользователя про любимые цвета, стиль, символику → выдаёт 4 варианта → пользователь выбирает → улучшает выбранный.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>19. AI-тренер по программированию</h3>
+      <span class="badge badge-green">8 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>code review, hint generation</strong></div>
+    <p>Ребёнок пишет код. Бот не даёт готовый ответ — ставит подсказки уровня «на 5 строке у тебя <code>=</code>, ты хотел <code>==</code>?». Постепенно повышает сложность задач.</p>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-head">
+      <h3>20. AI-капитан спортивной команды</h3>
+      <span class="badge badge-green">5 часов</span>
+    </div>
+    <div class="meta">Учим: <strong>анализ статистики, рекомендации</strong></div>
+    <p>Берёт данные тренировок (тайминги, результаты), показывает прогресс игроков, рекомендует упражнения слабым звеньям.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Что общего у всех 20 кейсов</h2>
+  <p>Везде одинаковый skeleton:</p>
+  <ol>
+    <li><strong>Сначала ребёнок понимает задачу руками</strong> — рисует на бумаге логику, вход/выход</li>
+    <li><strong>Потом пишет минимальный Python-каркас</strong> — без AI, базовые функции</li>
+    <li><strong>Только потом подключает AI</strong> — через API, как «умную функцию»</li>
+    <li><strong>В конце расширяет</strong> — добавляет фичи, рефакторит</li>
+  </ol>
+  <div class="callout">
+    <strong>Если пропустить шаг 2</strong> — получится «оболочка вокруг ChatGPT», ребёнок не научится программированию. Шаг 2 нельзя пропускать никогда.
+  </div>
+</section>
+
+</div>
+<script src="/docs/assets/layout.js"></script>
+</body>
+</html>

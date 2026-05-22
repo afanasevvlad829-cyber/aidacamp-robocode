@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 3 — Стрельба | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .api-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  .api-table th{background:#0d1117;padding:10px 14px;text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+  .api-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+  .api-table tr:last-child td{border-bottom:none}
+  .power-bar{display:flex;gap:4px;margin:10px 0}
+  .power-bar .dot{width:20px;height:20px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 3 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 3.</span> Стрельба</h1>
+  <p class="subtitle">Учимся стрелять, выбирать мощность снаряда и поворачивать пушку</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 15–20 минут</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🐍 Python</div>
+    <div class="meta-chip">📦 Нужны уроки 1–2</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Научить танк стрелять в заданном направлении. Понять как мощность снаряда
+    влияет на урон и скорость. Создать бота, который стреляет во время движения.</p>
+  </div>
+
+  <h2>1. Как работает пушка?</h2>
+  <p>Пушка — отдельная часть танка. Она вращается <em>независимо</em> от корпуса.
+  Чтобы выстрелить, нужно:</p>
+  <ol>
+    <li>Повернуть пушку в нужном направлении</li>
+    <li>Вызвать <code>fire(power)</code> с нужной мощностью</li>
+  </ol>
+
+  <p>Направление пушки — это <strong>абсолютный угол</strong> (0° = север, 90° = восток, 180° = юг, 270° = запад).</p>
+
+  <h2>2. Мощность снаряда</h2>
+  <p>Мощность — число от <code>0.1</code> до <code>3.0</code>. Выбирай с умом:</p>
+
+  <table class="api-table">
+    <thead><tr><th>Мощность</th><th>Урон</th><th>Скорость пули</th><th>Твои энергозатраты</th><th>Когда использовать</th></tr></thead>
+    <tbody>
+      <tr><td><code>0.1 – 0.9</code></td><td>0.4 – 3.6</td><td>Быстрая</td><td>Минимум</td><td>Далёкий враг, спам</td></tr>
+      <tr><td><code>1.0</code></td><td>4.0</td><td>Средняя</td><td>1.0</td><td>Обычный бой</td></tr>
+      <tr><td><code>2.0</code></td><td>8.0</td><td>Медленная</td><td>2.0</td><td>Близко, уверен в попадании</td></tr>
+      <tr><td><code>3.0</code></td><td>12.0</td><td>Очень медленная</td><td>3.0</td><td>Только в упор!</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card warn">
+    <div class="card-title">⚠️ Энергия на выстрел</div>
+    <p>Каждый выстрел тратит <strong>столько же энергии, сколько его мощность</strong>.
+    Стреляя мощностью 3 три раза подряд — ты потеряешь 9 HP даже без вражеских попаданий!
+    Используй мощный огонь экономно.</p>
+  </div>
+
+  <h2>3. Команды пушки</h2>
+  <table class="api-table">
+    <thead><tr><th>Метод</th><th>Что делает</th></tr></thead>
+    <tbody>
+      <tr><td><code>fire(power)</code></td><td>Стрелять с данной мощностью (0.1–3.0)</td></tr>
+      <tr><td><code>turn_gun_left(deg)</code></td><td>Повернуть пушку влево на deg°</td></tr>
+      <tr><td><code>turn_gun_right(deg)</code></td><td>Повернуть пушку вправо на deg°</td></tr>
+      <tr><td><code>set_fire(power)</code></td><td>Выстрел без блокировки</td></tr>
+      <tr><td><code>set_turn_gun_left(deg)</code></td><td>Поворот пушки без блокировки</td></tr>
+      <tr><td><code>gun_heading</code></td><td>Текущий угол пушки (0–360°)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Бот «Вертушка»: стреляет во все стороны</h2>
+  <p>Самый простой атакующий бот — крутит пушку на 360° и всё время стреляет.
+  Неэффективно, но весело — особенно на арене с несколькими ботами.</p>
+
+  <pre><span style="color:#6a9955"># lesson3_spinner.py — вращающаяся пушка</span>
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">SpinnerBot</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#6a9955"># Двигаемся и одновременно крутим пушку</span>
+            self.set_forward(<span style="color:#b5cea8">50</span>)            <span style="color:#6a9955"># команда движения (без ожидания)</span>
+            self.set_turn_gun_right(<span style="color:#b5cea8">360</span>)     <span style="color:#6a9955"># полный оборот пушки (без ожидания)</span>
+
+            <span style="color:#6a9955"># Стреляем пока выполняются команды выше</span>
+            <span style="color:#c586c0">while</span> self.distance_remaining > <span style="color:#b5cea8">0</span>:
+                self.fire(<span style="color:#b5cea8">1</span>)   <span style="color:#6a9955"># огонь мощностью 1</span>
+                self.go()
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"SpinnerBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = SpinnerBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>5. Обрабатываем попадание во врага</h2>
+  <p>Robocode сообщает нам когда наш снаряд попал в кого-то — это событие
+  <code>on_bullet_hit</code>. Можно реагировать на него:</p>
+
+  <pre><span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> BulletHitBotEvent
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">HunterBot</span>(Bot):
+    hits = <span style="color:#b5cea8">0</span>  <span style="color:#6a9955"># счётчик попаданий</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            self.set_turn_gun_right(<span style="color:#b5cea8">10</span>)
+            self.fire(<span style="color:#b5cea8">1</span>)
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_bullet_hit_bot</span>(self, event: BulletHitBotEvent):
+        self.hits += <span style="color:#b5cea8">1</span>
+        print(<span style="color:#ce9178">f"Попадание #{self.hits}! Враг потерял {event.damage:.1f} HP"</span>)
+        <span style="color:#6a9955"># Бьём сильнее по подбитому врагу!</span>
+        self.fire(<span style="color:#b5cea8">3</span>)
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"HunterBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = HunterBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <div class="card tip">
+    <div class="card-title">💡 События в Robocode</div>
+    <p>Robocode работает через события (events). Каждое событие — это метод <code>on_something</code>,
+    который ты переопределяешь в своём классе. Сервер вызывает их автоматически когда что-то произошло.</p>
+  </div>
+
+  <h2>6. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>SpinnerBot</code> против неподвижного бота из урока 1</li>
+      <li>Создай бота который стреляет <em>только в направлении севера</em> (угол 0°)</li>
+      <li><strong>Задача:</strong> сделай бота который при попадании печатает «Есть!», а при промахе — «Мимо»</li>
+      <li><strong>Бонус:</strong> добавь стрельбу мощностью <code>0.5</code> когда HP меньше 50 (экономия энергии)</li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li>Пушка вращается независимо от корпуса, имеет свой угол от 0° до 360°</li>
+    <li>Мощность снаряда 0.1–3.0: сильнее = медленнее + дороже</li>
+    <li>Событие <code>on_bullet_hit_bot</code> срабатывает при попадании</li>
+    <li><code>set_*</code> методы позволяют делать несколько вещей одновременно</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-02.html" class="btn secondary">← Урок 2</a>
+    <a href="lesson-04.html" class="btn">Урок 4: Радар →</a>
+  </div>
+
+</div>
+</body>
+</html>

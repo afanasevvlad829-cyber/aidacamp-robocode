@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Инструкция администратора · AI-студия АйДаКемп</title>
+  <link rel="icon" href="/branding/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/assets/style.css">
+</head>
+<body data-active="admin">
+
+<section class="hero">
+  <div class="container">
+    <h1>Администратор — <em>хранитель</em> инфраструктуры</h1>
+    <p>Стек, который ты обслуживаешь, состоит из 7 контейнеров на VPS 159.194.223.55. Эта страница — операционный мануал.</p>
+  </div>
+</section>
+
+<div class="container">
+
+<section>
+  <h2>1. Архитектура — что и где живёт</h2>
+
+  <pre><code>┌─ Caddy / nginx ────────── HTTPS, поддомен ai.aidacamp.ru
+│   ├─ /          → Open WebUI (8090)
+│   ├─ /docs/     → этот портал (статика)
+│   ├─ /search/   → SearXNG (8080)
+│   ├─ /static/*  → брендинг (override)
+│   └─ /branding/ → ассеты бренда
+├─ Docker контейнеры в /opt/aistudio/
+│   ├─ aistudio-webui      Open WebUI · 672 МБ
+│   ├─ aistudio-litellm    LiteLLM · 2.1 ГБ ← самый прожорливый
+│   ├─ aistudio-redis      кэш + GPTCache · 5 МБ
+│   ├─ aistudio-qdrant     векторная память · 13 МБ
+│   ├─ aistudio-searxng    приватный поиск · 143 МБ
+│   ├─ aistudio-watchtower авто-обновление · 5 МБ
+│   └─ (опц.) pipelines    функции на Python
+├─ PostgreSQL 16 (хостовый)
+│   ├─ aistudio_webui      пользователи, чаты, функции, custom CSS
+│   └─ aistudio_litellm    биллинг, ключи, расходы
+└─ Внешние сервисы
+    ├─ OpenRouter         все LLM + FLUX
+    ├─ Yandex Cloud       YandexGPT
+    ├─ Сбер GigaChat      резервная RU-модель
+    ├─ Langfuse Cloud     наблюдение
+    ├─ Pollinations.ai    бесплатные картинки
+    └─ Yandex Disk        бэкапы</code></pre>
+</section>
+
+<section>
+  <h2>2. Где конфиги</h2>
+
+  <table>
+    <thead><tr><th>Файл</th><th>Что в нём</th></tr></thead>
+    <tbody>
+      <tr><td><code>/opt/aistudio/docker-compose.yml</code></td><td>Все контейнеры, env-переменные</td></tr>
+      <tr><td><code>/opt/aistudio/.env</code></td><td>Все API-ключи (chmod 600)</td></tr>
+      <tr><td><code>/opt/aistudio/litellm/config.yaml</code></td><td>Список моделей, fallback цепочки, кэш-параметры</td></tr>
+      <tr><td><code>/opt/aistudio/searxng/settings.yml</code></td><td>Поисковые движки, safesearch</td></tr>
+      <tr><td><code>/opt/aistudio/branding/</code></td><td>Лого, splash, favicon, custom.css</td></tr>
+      <tr><td><code>/opt/aistudio/pipelines/</code></td><td>Pipe-функции (например AI-сериал)</td></tr>
+      <tr><td><code>/opt/aistudio/scripts/backup.sh</code></td><td>Ежедневный бэкап в Yandex Disk</td></tr>
+      <tr><td><code>/etc/nginx/sites-enabled/ai-aidacamp.conf</code></td><td>Все маршруты nginx</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>3. Базовые операции</h2>
+
+  <h4>Перезапуск всего</h4>
+  <pre><code>cd /opt/aistudio && docker compose restart</code></pre>
+
+  <h4>Перезапуск одного сервиса</h4>
+  <pre><code>cd /opt/aistudio && docker compose restart open-webui
+# или с пересозданием (после правки .env)
+cd /opt/aistudio && docker compose up -d --force-recreate open-webui</code></pre>
+
+  <h4>Логи</h4>
+  <pre><code>docker logs aistudio-litellm --tail 50 -f
+docker logs aistudio-webui --tail 50 -f</code></pre>
+
+  <h4>Память и CPU</h4>
+  <pre><code>docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}"</code></pre>
+
+  <h4>Полная остановка</h4>
+  <pre><code>cd /opt/aistudio && docker compose down  # без --volumes! иначе потеряешь БД</code></pre>
+</section>
+
+<section>
+  <h2>4. Добавить новую модель в LiteLLM</h2>
+  <p class="subtitle">Все модели описаны декларативно в <code>config.yaml</code>. Никакого кода.</p>
+
+  <h4>Пример: подключить Anthropic напрямую (вместо OpenRouter)</h4>
+  <pre><code># В /opt/aistudio/litellm/config.yaml дописываем:
+  - model_name: claude-direct
+    litellm_params:
+      model: claude-3-5-haiku-20241022
+      api_key: os.environ/ANTHROPIC_API_KEY</code></pre>
+  <p>Добавь <code>ANTHROPIC_API_KEY</code> в <code>.env</code>, пробрось в env litellm в docker-compose, force-recreate. Готово.</p>
+
+  <h4>Пример: подключить локальный Ollama</h4>
+  <pre><code>  - model_name: local-llama
+    litellm_params:
+      model: ollama_chat/llama3.2:3b
+      api_base: http://host.docker.internal:11434</code></pre>
+</section>
+
+<section>
+  <h2>5. Кэш и экономия</h2>
+  <p>Семантический кэш в Redis настроен в <code>litellm/config.yaml</code> блок <code>cache_params</code>. Параметры:</p>
+
+  <table>
+    <thead><tr><th>Параметр</th><th>Что делает</th><th>Сейчас</th></tr></thead>
+    <tbody>
+      <tr><td><code>ttl</code></td><td>Сколько хранить ответ</td><td>1 час</td></tr>
+      <tr><td><code>type</code></td><td>Тип кэша</td><td>redis (точный hash)</td></tr>
+      <tr><td><code>supported_call_types</code></td><td>Что кэшировать</td><td>chat и embedding</td></tr>
+    </tbody>
+  </table>
+
+  <p>Для тестов 1 час хватит. На бою — поднять до 24 часов (<code>ttl: 86400</code>) для типовых уроков. Картинки FLUX кэшируются по hash промпта.</p>
+
+  <div class="callout">
+    <strong>Чтобы включить семантический кэш</strong> (а не точный hash) — поставь <code>type: semantic-redis</code> и embedding-модель в LiteLLM. Это даст 80%+ хит-рейт на повторных вопросах класса.
+  </div>
+</section>
+
+<section>
+  <h2>6. Бэкапы</h2>
+
+  <h4>Что бэкапим</h4>
+  <ul>
+    <li><code>aistudio_webui</code> — пользователи, чаты, функции, портфолио</li>
+    <li><code>aistudio_litellm</code> — лимиты, расходы, ключи</li>
+    <li><code>/opt/aistudio/branding/</code> + <code>config.yaml</code> + <code>.env</code> — конфиг</li>
+  </ul>
+
+  <h4>Куда</h4>
+  <p>Локально — <code>/opt/aistudio/backups/</code>. Параллельно загружается в Yandex Disk → <code>disk:/aistudio-backups/</code>. Cron каждый день в 03:00. Ротация локально — 14 дней.</p>
+
+  <h4>Восстановление</h4>
+  <pre><code># Восстанавливаем БД:
+gunzip -c /opt/aistudio/backups/webui-20260505_0300.sql.gz | sudo -u postgres psql aistudio_webui
+gunzip -c /opt/aistudio/backups/litellm-20260505_0300.sql.gz | sudo -u postgres psql aistudio_litellm
+
+# Восстанавливаем конфиги:
+tar -xzf /opt/aistudio/backups/configs-20260505_0300.tgz -C /opt/aistudio/
+
+# Перезапускаем:
+cd /opt/aistudio && docker compose up -d --force-recreate</code></pre>
+
+  <h4>Проверка</h4>
+  <pre><code>tail -20 /var/log/aistudio-backup.log
+ls -la /opt/aistudio/backups/ | tail -10</code></pre>
+</section>
+
+<section>
+  <h2>7. Обновления</h2>
+  <p>Watchtower обновляет образы автоматически — каждое воскресенье в 04:00 МСК, только контейнеры с меткой <code>com.centurylinklabs.watchtower.enable: true</code>.</p>
+
+  <h4>Обновить руками сразу</h4>
+  <pre><code>cd /opt/aistudio
+docker compose pull
+docker compose up -d</code></pre>
+
+  <h4>Откатить, если что-то сломалось</h4>
+  <pre><code># Зафиксируй версии в docker-compose.yml: вместо :main → :v0.3.32
+# Pull → up -d.</code></pre>
+
+  <div class="callout">
+    <strong>Безопасность обновлений.</strong> Watchtower настроен с <code>WATCHTOWER_LABEL_ENABLE</code> — он трогает ТОЛЬКО наши контейнеры. Codims, CRM, n8n остаются.
+  </div>
+</section>
+
+<section>
+  <h2>8. Импорт учеников пачкой</h2>
+  <p class="subtitle">Скрипт ниже — на сервере в <code>/opt/aistudio/scripts/import_students.py</code>.</p>
+  <pre><code>#!/usr/bin/env python3
+import csv, json, os, time, requests
+import psycopg2
+import bcrypt
+
+BASE = "http://127.0.0.1:8090"
+WEBUI_DB = dict(host='localhost', user='aistudio', password=os.environ['PG_PASSWORD'], dbname='aistudio_webui')
+
+with open('students.csv') as f:
+    rows = list(csv.DictReader(f))
+
+conn = psycopg2.connect(**WEBUI_DB); cur = conn.cursor()
+for r in rows:
+    pw_hash = bcrypt.hashpw(r['пароль'].encode(), bcrypt.gensalt()).decode()
+    user_id = f"u_{int(time.time()*1000)}"
+    cur.execute("""
+        INSERT INTO auth (id, email, password, active) VALUES (%s, %s, %s, true)
+    """, (user_id, r['email'], pw_hash))
+    cur.execute("""
+        INSERT INTO "user" (id, name, email, role, profile_image_url, created_at, updated_at, last_active_at, settings)
+        VALUES (%s, %s, %s, 'user', '/user.png', %s, %s, %s, '{}')
+    """, (user_id, r['имя'], r['email'], int(time.time()), int(time.time()), int(time.time())))
+    print(f'+ {r["имя"]}')
+conn.commit()</code></pre>
+  <p class="muted">Запуск: <code>cd /opt/aistudio/scripts &amp;&amp; PG_PASSWORD=$(grep PG_PASSWORD ../.env | cut -d= -f2) python3 import_students.py</code></p>
+</section>
+
+<section>
+  <h2>9. Безопасность и 152-ФЗ</h2>
+
+  <h4>Что мы храним в РФ</h4>
+  <ul>
+    <li>Persona-данные учеников — только в нашей Postgres на сервере 159.194.223.55 (РФ)</li>
+    <li>Все диалоги — в нашей БД (можно удалить через Admin Panel)</li>
+    <li>Бэкапы — на Yandex Disk (РФ)</li>
+  </ul>
+
+  <h4>Что уходит наружу</h4>
+  <ul>
+    <li>Текст промпта → OpenRouter (США) или YandexGPT/GigaChat (РФ)</li>
+    <li>Описание картинки → Pollinations.ai (Германия) или FLUX через OpenRouter</li>
+    <li>Метаданные запроса (без содержимого) → Langfuse Cloud (Германия)</li>
+  </ul>
+
+  <h4>Как ограничить экспорт ПДн</h4>
+  <ol>
+    <li>Учеников учим: «не пиши имя, телефон, адрес в чат»</li>
+    <li>Для PII-чувствительных запросов делаем pipe-функцию <code>safe-chat</code> с маской через regex и роутингом на <code>yandex-lite</code></li>
+    <li>В договоре с родителями — указано «промпт ребёнка может уходить во внешние сервисы AI»</li>
+  </ol>
+</section>
+
+<section>
+  <h2>10. Расширения и модули</h2>
+
+  <h4>Custom CSS — поверх Open WebUI</h4>
+  <p>Хранится в БД, в таблице <code>config</code>, ключ <code>ui.custom_css</code>. Файл-источник — <code>/opt/aistudio/branding/custom.css</code>. После правки запиши заново через Python:</p>
+  <pre><code>python3 -c "
+import psycopg2, json, os
+with open('/opt/aistudio/branding/custom.css') as f: css = f.read()
+conn = psycopg2.connect(host='localhost', user='aistudio', password=os.environ['PG_PASSWORD'], dbname='aistudio_webui')
+cur = conn.cursor()
+cur.execute('SELECT data FROM config WHERE id=1')
+cfg = cur.fetchone()[0]
+cfg.setdefault('ui', {})['custom_css'] = css
+cur.execute('UPDATE config SET data=%s::json WHERE id=1', (json.dumps(cfg),))
+conn.commit()
+print('обновил CSS')
+"</code></pre>
+
+  <h4>Pipe-функции — расширения «как модели»</h4>
+  <p>Лежат в <code>/opt/aistudio/pipelines/*.py</code>, регистрируются в БД таблицы <code>function</code>. Уже есть <code>ai_serial</code> — пример.</p>
+
+  <h4>Tool-функции — для агентов</h4>
+  <p>Тот же механизм, тип <code>tool</code>. Дают AI возможность звонить твоим API, читать БД, ходить в свой сайт.</p>
+</section>
+
+<section>
+  <h2>11. Когда переезжать на отдельный VPS</h2>
+  <p>Текущий сервер (4.8 ГБ RAM, 2 ядра) держит до 5 параллельных учеников. Признаки, что пора:</p>
+  <ul>
+    <li>Free RAM &lt; 200 МБ часто</li>
+    <li>Litellm перезапускается с OOM</li>
+    <li>Бэкап ночью съедает CPU выше 90%</li>
+    <li>Учеников приближается к 15+</li>
+  </ul>
+  <p><strong>Под бой:</strong> 4 ядра / 16 ГБ / 100 ГБ SSD у Selectel или VK Cloud, ~3500–5000 ₽/мес. Перенос: <code>tar</code> + <code>pg_dump</code> + поднятие docker-compose на новой машине, перенаправление DNS.</p>
+</section>
+
+<section>
+  <h2>12. Полезные команды на каждый день</h2>
+  <table>
+    <thead><tr><th>Что</th><th>Команда</th></tr></thead>
+    <tbody>
+      <tr><td>Сколько RAM/CPU съели контейнеры</td><td><code>docker stats --no-stream</code></td></tr>
+      <tr><td>Сколько диалогов сегодня</td><td><code>sudo -u postgres psql aistudio_webui -c "SELECT count(*) FROM chat_message WHERE created_at &gt; extract(epoch from now() - interval '1 day')"</code></td></tr>
+      <tr><td>Сколько потрачено в LiteLLM</td><td><code>sudo -u postgres psql aistudio_litellm -c "SELECT sum(spend) FROM \"LiteLLM_SpendLogs\" WHERE created_at &gt; now() - interval '1 day'"</code></td></tr>
+      <tr><td>Прогнать бэкап вручную</td><td><code>/opt/aistudio/scripts/backup.sh</code></td></tr>
+      <tr><td>Проверить, всё ли живо</td><td><code>curl -s -o /dev/null -w "%{http_code}\n" https://ai.aidacamp.ru/</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div>
+<script src="/docs/assets/layout.js"></script>
+</body>
+</html>

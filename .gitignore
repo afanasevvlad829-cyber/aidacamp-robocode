@@ -1,5 +1,16 @@
+# Robocode binaries (скачивать отдельно)
 *.jar
-*.bak
+# Python cache
 __pycache__/
-*.patch
 *.pyc
+*.pyo
+# Backups
+*.bak
+*.patch
+# Portal media (heavy binary assets)
+portal/audio/
+portal/promo/
+portal/gui/assets/
+# Secrets
+.env
+*.env

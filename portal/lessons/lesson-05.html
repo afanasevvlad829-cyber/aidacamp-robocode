@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 5 — Стены и столкновения | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 5 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 5.</span> Стены и столкновения</h1>
+  <p class="subtitle">Учимся не врезаться в стены и других ботов — это даёт значительное преимущество</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 15–20 минут</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🐍 Python</div>
+    <div class="meta-chip">📦 Нужны уроки 1–4</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Узнать как танк взаимодействует со стенами и другими ботами.
+    Написать «умное» движение, которое избегает столкновений.</p>
+  </div>
+
+  <h2>1. Что происходит при столкновении?</h2>
+  <p>При ударе о стену или другого бота — <span class="highlight">теряешь очки здоровья</span>.</p>
+  <ul>
+    <li>Удар о стену: −<strong>0.5 × скорость</strong> HP (чем быстрее — тем больнее)</li>
+    <li>Столкновение с ботом: −<strong>0.6</strong> HP обоим</li>
+    <li>Кроме того — скорость обнуляется (застреваешь)</li>
+  </ul>
+
+  <h2>2. Определяем координаты танка</h2>
+  <p>У тебя всегда есть доступ к своим координатам через свойства:</p>
+  <pre><span style="color:#6a9955"># Координаты своего танка (арена 800×600)</span>
+print(self.x)       <span style="color:#6a9955"># горизонталь (0 = левый край, 800 = правый)</span>
+print(self.y)       <span style="color:#6a9955"># вертикаль (0 = нижний край, 600 = верхний)</span>
+print(self.heading) <span style="color:#6a9955"># направление корпуса (0–360°, 0=север)</span>
+print(self.speed)   <span style="color:#6a9955"># текущая скорость</span>
+print(self.energy)  <span style="color:#6a9955"># текущее HP</span>
+</pre>
+
+  <h2>3. Проактивное избегание стен через координаты</h2>
+  <p>Лучший способ — <em>заранее</em> не подходить близко к краям арены.
+  Проверяем координаты и разворачиваемся до удара:</p>
+
+  <pre><span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+
+MARGIN = <span style="color:#b5cea8">80</span>   <span style="color:#6a9955"># держимся в 80 единицах от стены</span>
+ARENA_W = <span style="color:#b5cea8">800</span>
+ARENA_H = <span style="color:#b5cea8">600</span>
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">SmartMover</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#c586c0">if</span> self.near_wall():
+                <span style="color:#6a9955"># Разворачиваемся от стены</span>
+                self.turn_right(<span style="color:#b5cea8">90</span>)
+            <span style="color:#c586c0">else</span>:
+                <span style="color:#6a9955"># Едем вперёд</span>
+                self.set_forward(<span style="color:#b5cea8">100</span>)
+                self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">near_wall</span>(self) -> bool:
+        <span style="color:#ce9178">"""Возвращает True если близко к стене"""</span>
+        <span style="color:#c586c0">return</span> (
+            self.x < MARGIN <span style="color:#c586c0">or</span>
+            self.x > ARENA_W - MARGIN <span style="color:#c586c0">or</span>
+            self.y < MARGIN <span style="color:#c586c0">or</span>
+            self.y > ARENA_H - MARGIN
+        )
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"SmartMover"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = SmartMover(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>4. Реактивное реагирование на удар</h2>
+  <p>Если всё же врезались — обрабатываем события:</p>
+  <pre><span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> HitWallEvent, HitBotEvent
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">ReactBot</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            self.forward(<span style="color:#b5cea8">9999</span>)  <span style="color:#6a9955"># едем пока не врежемся</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_wall</span>(self, event: HitWallEvent):
+        print(<span style="color:#ce9178">"Стена! Разворачиваюсь"</span>)
+        self.back(<span style="color:#b5cea8">30</span>)       <span style="color:#6a9955"># откатиться назад</span>
+        self.turn_right(<span style="color:#b5cea8">90</span>)  <span style="color:#6a9955"># развернуться</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_bot</span>(self, event: HitBotEvent):
+        <span style="color:#c586c0">if</span> event.is_attacker:  <span style="color:#6a9955"># мы врезались в него (не он в нас)</span>
+            print(<span style="color:#ce9178">"Столкновение! Отъезжаю"</span>)
+            self.back(<span style="color:#b5cea8">30</span>)
+            self.turn_right(<span style="color:#b5cea8">45</span>)
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"ReactBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = ReactBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>5. Всё вместе: бот «Умный патруль»</h2>
+  <p>Объединяем движение из урока 2 с защитой от стен:</p>
+  <pre><span style="color:#c586c0">import</span> random
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> HitWallEvent, HitBotEvent
+
+MARGIN = <span style="color:#b5cea8">80</span>
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">SmartPatrol</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#c586c0">if</span> self.x < MARGIN <span style="color:#c586c0">or</span> self.x > <span style="color:#b5cea8">800</span>-MARGIN <span style="color:#c586c0">or</span> self.y < MARGIN <span style="color:#c586c0">or</span> self.y > <span style="color:#b5cea8">600</span>-MARGIN:
+                self.turn_right(<span style="color:#b5cea8">90</span>)
+            <span style="color:#c586c0">else</span>:
+                dist = random.randint(<span style="color:#b5cea8">50</span>, <span style="color:#b5cea8">120</span>)
+                self.forward(dist)
+                self.turn_right(random.choice([<span style="color:#b5cea8">45</span>, <span style="color:#b5cea8">90</span>, -<span style="color:#b5cea8">45</span>]))
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_wall</span>(self, event: HitWallEvent):
+        self.back(<span style="color:#b5cea8">20</span>)
+        self.turn_right(<span style="color:#b5cea8">135</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_bot</span>(self, event: HitBotEvent):
+        <span style="color:#c586c0">if</span> event.is_attacker:
+            self.back(<span style="color:#b5cea8">30</span>)
+            self.turn_right(random.randint(<span style="color:#b5cea8">90</span>, <span style="color:#b5cea8">180</span>))
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"SmartPatrol"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = SmartPatrol(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>6. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>SmartMover</code> — убедись что он не врезается в стены</li>
+      <li>Измени MARGIN с 80 до 40 — что изменилось?</li>
+      <li><strong>Задача:</strong> при попадании в угол (оба условия x и y рядом со стеной) — повернуть на 180°</li>
+      <li><strong>Бонус:</strong> при столкновении с ботом — стрельнуть в него мощностью 2 (в упор)</li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li>Столкновения дорого стоят — избегать проактивно через координаты</li>
+    <li><code>self.x</code>, <code>self.y</code> — всегда доступны текущие координаты танка</li>
+    <li>События <code>on_hit_wall</code> и <code>on_hit_bot</code> — реактивная защита</li>
+    <li>Комбо «координатный контроль + события» = бот который не зависает в углах</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-04.html" class="btn secondary">← Урок 4</a>
+    <a href="lesson-06.html" class="btn">Урок 6: Прицеливание →</a>
+  </div>
+
+</div>
+</body>
+</html>

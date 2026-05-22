@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет преподавателя · AI-студия АйДаКемп</title>
+<link rel="icon" href="/branding/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/docs/assets/style.css">
+<style>
+:root {
+  --orange: #ec9b44; --orange-dark: #ad5b00; --orange-soft: #faeeda;
+  --navy: #0d1a2b; --navy-light: #1a2942;
+  --gray-bg: #f5f3ec; --gray-line: #e2e8f0; --gray-text: #5b6478;
+  --green: #1d9e75; --red: #d85a30; --blue: #185fa5;
+  --r-md: 8px; --r-lg: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Inter', sans-serif; background: var(--gray-bg); color: var(--navy); font-size: 14px; }
+
+header:not(.topbar) {
+  background: var(--navy); color: white; padding: 14px 24px;
+  display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 50;
+}
+.logo { width: 32px; height: 32px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; color: var(--navy); font-weight: 600; }
+.title { font-weight: 500; }
+.subtitle { color: rgba(255,255,255,0.55); font-size: 12px; }
+header:not(.topbar) nav { margin-left: auto; display: flex; gap: 14px; }
+header:not(.topbar) nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 6px; }
+header:not(.topbar) nav a:hover { background: var(--navy-light); color: white; }
+
+.token-bar {
+  background: #fdecec; padding: 12px 24px; border-bottom: 1px solid var(--gray-line);
+  display: flex; gap: 12px; align-items: center;
+}
+.token-bar input { flex: 1; max-width: 600px; padding: 8px 12px; border: 1px solid var(--gray-line); border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.token-bar button { background: var(--orange); border: none; padding: 8px 16px; border-radius: 6px; font-weight: 500; cursor: pointer; color: var(--navy); }
+.token-bar.ok { background: #e1f5ee; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px; padding: 24px; max-width: 1400px; margin: 0 auto;
+}
+.stat {
+  background: white; border-radius: var(--r-md); padding: 14px 18px;
+  border: 1px solid var(--gray-line);
+}
+.stat .label { color: var(--gray-text); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat .value { font-size: 24px; font-weight: 500; margin-top: 4px; }
+.stat .sub { font-size: 11px; color: var(--gray-text); margin-top: 4px; }
+.stat.alert .value { color: var(--red); }
+.stat.alert { background: #fdecec; border-color: #f7c1c1; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 0 24px 24px; max-width: 1400px; margin: 0 auto; }
+
+main h2 { font-size: 16px; font-weight: 500; margin: 0 0 12px; display: flex; gap: 12px; align-items: center; }
+main h2 .filters { margin-left: auto; display: flex; gap: 6px; }
+main h2 .filters button { background: white; border: 1px solid var(--gray-line); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+main h2 .filters button.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+
+.card-student {
+  background: white; border: 1px solid var(--gray-line); border-radius: var(--r-md); padding: 14px 16px;
+  cursor: pointer; transition: 0.15s;
+}
+.card-student:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(13,26,43,0.08); border-color: var(--orange); }
+.card-student .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.card-student .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.dot.online { background: var(--green); }
+.dot.active { background: var(--green); opacity: 0.6; }
+.dot.idle { background: var(--orange); }
+.dot.offline { background: #aaa; }
+.card-student .name { font-weight: 500; flex: 1; }
+.card-student .ts { font-size: 11px; color: var(--gray-text); }
+.card-student .last-msg { color: var(--gray-text); font-size: 12px; line-height: 1.4; min-height: 30px; margin-bottom: 8px; }
+.card-student .row { display: flex; gap: 8px; align-items: center; font-size: 11px; flex-wrap: wrap; }
+.tag { background: var(--gray-bg); color: var(--gray-text); padding: 1px 6px; border-radius: 4px; }
+.tag.spend { background: var(--orange-soft); color: var(--orange-dark); }
+.tag.spend.high { background: #fdecec; color: #791f1f; font-weight: 500; }
+.card-student .actions { margin-top: 10px; display: flex; gap: 4px; }
+.card-student .actions button { font-size: 11px; padding: 3px 8px; background: white; border: 1px solid var(--gray-line); border-radius: 4px; cursor: pointer; }
+.card-student .actions button:hover { background: var(--navy); color: white; }
+.card-student.danger { border-left: 4px solid var(--red); }
+.card-student.paused { opacity: 0.6; border-left: 4px solid var(--gray-text); }
+.card-student.paused::after { content: "<i class="i i-pause"></i> на паузе"; display: block; color: var(--red); font-size: 11px; margin-top: 4px; }
+
+aside.right {
+  background: white; border-radius: var(--r-md); padding: 16px;
+  border: 1px solid var(--gray-line); height: fit-content; position: sticky; top: 80px;
+}
+aside h3 { font-size: 14px; font-weight: 500; margin: 0 0 10px; }
+.alert {
+  border-radius: var(--r-md); padding: 8px 12px; margin-bottom: 6px;
+  border-left: 3px solid; font-size: 12px;
+}
+.alert.danger { background: #fdecec; border-left-color: var(--red); color: #501313; }
+.alert.warning { background: #faeeda; border-left-color: var(--orange); color: #412402; }
+.alert .name { font-weight: 500; }
+.alert .text { font-size: 11px; opacity: 0.85; }
+
+.empty { text-align: center; color: var(--gray-text); padding: 40px 20px; }
+
+.live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+  aside.right { position: static; }
+}
+
+/* === Модалка диалога ученика === */
+.dlg-overlay { position:fixed; inset:0; background:rgba(13,26,43,0.7); z-index:9999; display:flex; align-items:center; justify-content:center; font-family:'Inter',sans-serif; padding:24px; }
+.dlg-shell   { background:white; border-radius:14px; width:100%; max-width:1100px; height:min(85vh, 760px); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,0.35); }
+.dlg-head    { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--gray-line); }
+.dlg-head .who { flex:1; min-width:0; }
+.dlg-head .who .name { font-weight:500; font-size:15px; }
+.dlg-head .who .meta { color:var(--gray-text); font-size:12px; margin-top:2px; }
+.dlg-pill    { font-size:11px; padding:2px 8px; border-radius:99px; background:var(--gray-bg); color:var(--gray-text); }
+.dlg-pill.green  { background:#e1f5ee; color:#0c6f50; }
+.dlg-pill.red    { background:#fdecec; color:#791f1f; }
+.dlg-pill.orange { background:var(--orange-soft); color:var(--orange-dark); }
+.dlg-actions { display:flex; gap:6px; }
+.dlg-actions button { font-size:12px; padding:6px 12px; border-radius:6px; border:1px solid var(--gray-line); background:white; cursor:pointer; }
+.dlg-actions button.primary { background:var(--orange); color:var(--navy); border-color:var(--orange); font-weight:500; }
+.dlg-actions button.danger  { background:#fdecec; color:#791f1f; border-color:#f1c4c4; }
+.dlg-actions button.close   { width:34px; padding:0; line-height:32px; font-size:18px; }
+.dlg-body    { flex:1; display:flex; min-height:0; }
+.dlg-chats   { width:280px; flex-shrink:0; border-right:1px solid var(--gray-line); overflow-y:auto; background:#fafaf6; }
+.dlg-chat-item { padding:11px 14px; border-bottom:1px solid var(--gray-line); cursor:pointer; transition:0.12s; }
+.dlg-chat-item:hover { background:white; }
+.dlg-chat-item.active { background:white; border-left:3px solid var(--orange); padding-left:11px; }
+.dlg-chat-item .t-title { font-size:13px; font-weight:500; color:var(--navy); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dlg-chat-item .t-meta  { font-size:11px; color:var(--gray-text); margin-top:3px; display:flex; gap:8px; }
+.dlg-chat-item .t-preview { font-size:11px; color:var(--gray-text); margin-top:4px; max-height:30px; overflow:hidden; }
+.dlg-msgs    { flex:1; overflow-y:auto; padding:18px 24px; background:white; min-width:0; }
+.dlg-msg     { margin-bottom:16px; max-width:80%; }
+.dlg-msg.user      { margin-left:auto; }
+.dlg-msg.assistant { margin-right:auto; }
+.dlg-msg-head { font-size:11px; color:var(--gray-text); margin-bottom:4px; display:flex; gap:8px; }
+.dlg-msg-bubble { padding:10px 14px; border-radius:12px; font-size:13px; line-height:1.5; white-space:pre-wrap; word-wrap:break-word; }
+.dlg-msg.user      .dlg-msg-bubble { background:var(--orange-soft); color:var(--navy); border-bottom-right-radius:4px; }
+.dlg-msg.assistant .dlg-msg-bubble { background:var(--gray-bg); color:var(--navy); border-bottom-left-radius:4px; border:1px solid var(--gray-line); }
+.dlg-msg.system    .dlg-msg-bubble { background:#fffbeb; color:#5b4400; font-size:12px; font-style:italic; }
+.dlg-empty   { text-align:center; color:var(--gray-text); padding:60px 24px; font-size:13px; }
+.dlg-loader  { text-align:center; color:var(--gray-text); padding:40px 24px; font-size:13px; }
+@media (max-width:760px) {
+  .dlg-body  { flex-direction:column; }
+  .dlg-chats { width:auto; max-height:35%; border-right:none; border-bottom:1px solid var(--gray-line); }
+}
+
+
+/* === Балансы провайдеров === */
+.bal-list { display:flex; flex-direction:column; gap:8px; }
+.bal-card { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--gray-line); border-radius:8px; background:white; }
+.bal-card .bal-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.bal-card .bal-dot.ok      { background:var(--green); }
+.bal-card .bal-dot.low     { background:var(--orange); }
+.bal-card .bal-dot.warn    { background:var(--red); }
+.bal-card .bal-dot.manual  { background:#9aa3b2; }
+.bal-card .bal-info { flex:1; min-width:0; }
+.bal-card .bal-name { font-size:12px; font-weight:500; color:var(--navy); }
+.bal-card .bal-amount { font-size:11px; color:var(--gray-text); margin-top:2px; }
+.bal-card .bal-amount strong { color:var(--navy); font-size:13px; font-weight:500; }
+.bal-card a.bal-link { font-size:11px; color:var(--orange-dark); text-decoration:none; border:1px solid var(--orange-soft); padding:3px 8px; border-radius:4px; background:var(--orange-soft); white-space:nowrap; }
+.bal-card a.bal-link:hover { background:var(--orange); color:var(--navy); }
+
+</style>
+<style>body>header:not(.topbar){display:none!important;}</style>
+<script src="/docs/assets/layout.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">АК</div>
+  <div>
+    <div class="title">Кабинет преподавателя</div>
+    <div class="subtitle">AI-студия АйДаКемп · <span class="live"></span> live</div>
+  </div>
+  <nav>
+    <a href="/">Чат</a>
+    <a href="/admin">Admin</a>
+    <a href="/litellm/">LiteLLM</a>
+    <a href="https://cloud.langfuse.com" target="_blank">Langfuse</a>
+    <a href="/docs/handbook.html">Методичка</a>
+  </nav>
+</header>
+
+<div class="stats-row">
+  <div class="stat"><div class="label">Учеников всего</div><div class="value" id="stat-total">—</div></div>
+  <div class="stat"><div class="label">Онлайн сейчас</div><div class="value" id="stat-online">—</div><div class="sub">за последние 5 мин</div></div>
+  <div class="stat"><div class="label">Сообщений сегодня</div><div class="value" id="stat-msgs">—</div></div>
+  <div class="stat"><div class="label">Расход сегодня</div><div class="value" id="stat-spend">—</div><div class="sub" id="stat-spend-rub">—</div></div>
+  <div class="stat alert" id="stat-alerts-box"><div class="label">Алерты</div><div class="value" id="stat-alerts">—</div></div>
+</div>
+
+<div class="layout">
+  <main>
+    <h2>Ученики · live <span class="live"></span>
+      <span class="filters">
+        <button class="active" data-filter="all">все</button>
+        <button data-filter="online">онлайн</button>
+        <button data-filter="active">активны</button>
+        <button data-filter="idle">тихо</button>
+        <button data-filter="overspend">тратят много</button>
+      </span>
+    </h2>
+    <div class="grid" id="students"><div class="empty">загружаю…</div></div>
+  </main>
+
+  <aside class="right">
+    <h3>Алерты</h3>
+    <div id="alerts"><div class="empty" style="padding: 20px;">всё спокойно</div></div>
+
+    <h3 style="margin-top: 22px;">Контроль урока</h3>
+    <div style="font-size: 12px; line-height: 1.7;">
+      <div style="display:flex; justify-content:space-between;"><span>модели</span><a href="/admin">настроить →</a></div>
+      <div style="display:flex; justify-content:space-between;"><span>лимиты</span><a href="/admin">→</a></div>
+      <div style="display:flex; justify-content:space-between;"><span>guardrails</span><span style="color: var(--green);">включены</span></div>
+      <div style="display:flex; justify-content:space-between;"><span>видео-режим</span><span style="background: #fdecec; color: #791f1f; padding: 0 6px; border-radius: 3px; font-size: 11px;">выкл</span></div>
+    </div>
+
+    <h3 style="margin-top: 22px;">Быстрые действия</h3>
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <a href="/admin" style="background: var(--navy); color: white; padding: 8px; text-align: center; border-radius: 6px; text-decoration: none; font-size: 12px;">создать ученика</a>
+      <a href="/litellm/" style="background: white; border: 1px solid var(--gray-line); padding: 8px; text-align: center; border-radius: 6px; text-decoration: none; font-size: 12px; color: var(--navy);">отчёт расходов</a>
+      <a href="/docs/handbook.html" style="background: white; border: 1px solid var(--gray-line); padding: 8px; text-align: center; border-radius: 6px; text-decoration: none; font-size: 12px; color: var(--navy);">методичка с поиском</a>
+    </div>
+
+    <h3 style="margin-top: 22px;">Балансы провайдеров</h3>
+    <div class="bal-list" id="balances"><div class="empty" style="padding:14px;font-size:11px;">загружаю…</div></div>
+  </aside>
+</div>
+
+<script>
+const API = '/teacher-api/api/teacher';
+let CURRENT_FILTER = 'all';
+
+async function api(path) {
+  const r = await fetch(API + path, { credentials: 'include' });
+  if (r.status === 401 || r.status === 403) {
+    document.body.innerHTML = '<div style="text-align:center; padding: 60px 20px;"><h2>Войди как админ или преподаватель</h2><p>Этот кабинет работает через сессию Open WebUI. Сначала зайди в <a href="/">студию</a>, потом возвращайся сюда.</p></div>';
+    throw new Error('auth');
+  }
+  return r.json();
+}
+
+function fmtTimeAgo(ts) {
+  if (!ts) return '—';
+  const delta = Math.floor(Date.now()/1000) - ts;
+  if (delta < 60) return 'сейчас';
+  if (delta < 3600) return Math.floor(delta/60) + ' мин назад';
+  if (delta < 86400) return Math.floor(delta/3600) + ' ч назад';
+  return Math.floor(delta/86400) + ' дн назад';
+}
+
+function statusLabel(s) { return {online:'онлайн', active:'активен', idle:'тих', offline:'офлайн'}[s] || s; }
+
+async function refresh() {
+  try {
+    const [stats, students, alerts] = await Promise.all([
+      api('/stats'), api('/students'), api('/alerts')
+    ]);
+    document.getElementById('stat-total').textContent = stats.students_total;
+    document.getElementById('stat-online').textContent = stats.online;
+    document.getElementById('stat-msgs').textContent = stats.messages_today;
+    document.getElementById('stat-spend').textContent = '$' + stats.spend_today_usd.toFixed(2);
+    document.getElementById('stat-spend-rub').textContent = '≈ ' + stats.spend_today_rub.toFixed(0) + ' ₽';
+    document.getElementById('stat-alerts').textContent = alerts.length;
+    document.getElementById('stat-alerts-box').className = 'stat' + (alerts.length ? ' alert' : '');
+
+    // Сетка студентов
+    const grid = document.getElementById('students');
+    let filtered = students;
+    if (CURRENT_FILTER === 'online') filtered = students.filter(s => s.status === 'online');
+    else if (CURRENT_FILTER === 'active') filtered = students.filter(s => ['online','active'].includes(s.status));
+    else if (CURRENT_FILTER === 'idle') filtered = students.filter(s => s.status === 'idle');
+    else if (CURRENT_FILTER === 'overspend') filtered = students.filter(s => (s.spend_today || 0) > 0.50);
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty">нет учеников по фильтру</div>';
+    } else {
+      grid.innerHTML = filtered.map(s => {
+        const isOver = (s.spend_today || 0) > 0.50;
+        const isPaused = s.paused;
+        return `
+        <div class="card-student ${isOver ? 'danger' : ''} ${isPaused ? 'paused' : ''}" onclick="openStudent('${s.id}')">
+          <div class="head">
+            <span class="dot ${s.status}"></span>
+            <span class="name">${s.name}</span>
+            <span class="ts">${fmtTimeAgo(s.last_active)}</span>
+          </div>
+          <div class="last-msg">${s.last_message_at ? 'последнее сообщение ' + fmtTimeAgo(s.last_message_at) : 'не активен'}</div>
+          <div class="row">
+            <span class="tag">${statusLabel(s.status)}</span>
+            <span class="tag">${s.messages_today} сообщ.</span>
+            <span class="tag spend ${isOver ? 'high' : ''}">$${(s.spend_today || 0).toFixed(2)}</span>
+          </div>
+          <div class="actions" onclick="event.stopPropagation()">
+            <button onclick="openStudentDialog('${s.id}', '${s.name.replace(/'/g, "\\'")}')">смотреть</button>
+            <button onclick="bonusStudent('${s.id}', '${s.name.replace(/'/g, "\\'")}')">+токены</button>
+            <button onclick="pauseStudent('${s.id}', '${s.name.replace(/'/g, "\\'")}', ${s.paused ? 'true' : 'false'})">${s.paused ? 'снять паузу' : 'пауза'}</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Алерты
+    const ab = document.getElementById('alerts');
+    if (!alerts.length) {
+      ab.innerHTML = '<div class="empty" style="padding: 20px; font-size: 12px;">всё спокойно</div>';
+    } else {
+      ab.innerHTML = alerts.map(a => `
+        <div class="alert ${a.level}">
+          <div class="name">${a.user || 'класс'}</div>
+          <div class="text">${a.text}</div>
+        </div>`).join('');
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function openStudent(id) {
+  // Находим имя ученика из текущего списка карточек
+  const card = document.querySelector(`[onclick*="openStudent('${id}')"]`);
+  const name = card ? (card.querySelector('.name')?.textContent || 'Ученик') : 'Ученик';
+  openStudentDialog(id, name);
+}
+
+// === Большой поп-ап с диалогом ученика ===
+let DLG_STATE = { uid: null, name: null, chats: [], activeChat: null };
+
+async function openStudentDialog(uid, name) {
+  DLG_STATE = { uid, name, chats: [], activeChat: null };
+  // Сразу рисуем каркас + лоадер
+  const overlay = document.createElement('div');
+  overlay.id = 'studentDialog';
+  overlay.className = 'dlg-overlay';
+  overlay.innerHTML = `
+    <div class="dlg-shell" onclick="event.stopPropagation()">
+      <div class="dlg-head">
+        <div class="who">
+          <div class="name">${escapeHtml(name)}</div>
+          <div class="meta" id="dlgMeta">загружаю…</div>
+        </div>
+        <div class="dlg-actions">
+          <button class="primary" onclick="bonusStudent('${uid}','${name.replace(/'/g, "\'")}')">+токены</button>
+          <button id="dlgPauseBtn" onclick="pauseFromDialog()">пауза</button>
+          <button class="close" onclick="closeStudentDialog()">×</button>
+        </div>
+      </div>
+      <div class="dlg-body">
+        <div class="dlg-chats" id="dlgChats"><div class="dlg-loader">загружаю чаты…</div></div>
+        <div class="dlg-msgs"  id="dlgMsgs"><div class="dlg-empty">выбери чат слева</div></div>
+      </div>
+    </div>`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeStudentDialog(); });
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', dlgEscHandler);
+
+  // Грузим полную инфу + чаты
+  try {
+    const full = await api('/student/' + uid + '/full');
+    if (!document.getElementById('studentDialog')) return; // модалка пропала (auth-replace и т.п.)
+    DLG_STATE.chats = full.chats || [];
+
+    // Шапка
+    const pills = [];
+    pills.push(`<span class="dlg-pill ${full.paused ? 'red' : 'green'}">${full.paused ? 'на паузе' : 'активен'}</span>`);
+    if (full.bonus_today > 0) pills.push(`<span class="dlg-pill orange">бонус сегодня: +${full.bonus_today}</span>`);
+    pills.push(`<span class="dlg-pill">$${(full.spend_today||0).toFixed(2)} сегодня</span>`);
+    pills.push(`<span class="dlg-pill">${full.req_today||0} запросов</span>`);
+    document.getElementById('dlgMeta').innerHTML = `${escapeHtml(full.email || '')} · ${pills.join(' ')}`;
+
+    // Кнопка паузы
+    const pb = document.getElementById('dlgPauseBtn');
+    if (full.paused) { pb.textContent = 'снять паузу'; pb.className = ''; }
+    else             { pb.textContent = 'пауза';       pb.className = 'danger'; }
+    pb.dataset.paused = full.paused ? '1' : '0';
+
+    // Список чатов
+    const chatsEl = document.getElementById('dlgChats');
+    if (!full.chats || !full.chats.length) {
+      chatsEl.innerHTML = '<div class="dlg-empty">пока нет чатов</div>';
+    } else {
+      chatsEl.innerHTML = full.chats.map((c, i) => `
+        <div class="dlg-chat-item ${i===0?'active':''}" onclick="selectChat('${c.id}', this)">
+          <div class="t-title">${escapeHtml(c.title || 'без названия')}</div>
+          <div class="t-meta">
+            <span>${c.msg_count||0} сообщ.</span>
+            <span>${fmtTimeAgo(c.updated_at)}</span>
+            ${c.last_model ? `<span title="${escapeHtml(c.last_model)}">${escapeHtml((c.last_model||'').split('/').pop().slice(0,18))}</span>` : ''}
+          </div>
+          <div class="t-preview">${escapeHtml((c.last_msg||'').slice(0,90))}</div>
+        </div>
+      `).join('');
+      // Сразу грузим первый чат
+      selectChat(full.chats[0].id);
+    }
+  } catch (e) {
+    document.getElementById('dlgMsgs').innerHTML = '<div class="dlg-empty">Не получилось загрузить данные ученика</div>';
+  }
+}
+
+async function selectChat(chatId, el) {
+  DLG_STATE.activeChat = chatId;
+  if (el) {
+    document.querySelectorAll('.dlg-chat-item').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const msgsEl = document.getElementById('dlgMsgs');
+  if (!msgsEl) return;
+  msgsEl.innerHTML = '<div class="dlg-loader">загружаю сообщения…</div>';
+  try {
+    const d = await api('/student/' + DLG_STATE.uid + '/chat/' + chatId);
+    if (!d.messages || !d.messages.length) {
+      msgsEl.innerHTML = '<div class="dlg-empty">в этом чате нет сообщений</div>';
+      return;
+    }
+    msgsEl.innerHTML = d.messages.map(m => {
+      const ts = m.created_at ? new Date(m.created_at*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '';
+      const role = (m.role || 'user').toLowerCase();
+      const label = role === 'user' ? 'ученик' : (role === 'assistant' ? (m.model ? (m.model.split('/').pop()) : 'AI') : role);
+      return `<div class="dlg-msg ${role}">
+        <div class="dlg-msg-head"><span>${escapeHtml(label)}</span><span>${ts}</span></div>
+        <div class="dlg-msg-bubble">${escapeHtml(m.content || '')}</div>
+      </div>`;
+    }).join('');
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  } catch (e) {
+    msgsEl.innerHTML = '<div class="dlg-empty">Ошибка загрузки сообщений</div>';
+  }
+}
+
+function pauseFromDialog() {
+  const pb = document.getElementById('dlgPauseBtn');
+  const isPaused = pb.dataset.paused === '1';
+  pauseStudent(DLG_STATE.uid, DLG_STATE.name, isPaused);
+}
+
+function closeStudentDialog() {
+  const m = document.getElementById('studentDialog');
+  if (m) m.remove();
+  document.removeEventListener('keydown', dlgEscHandler);
+}
+function dlgEscHandler(e) { if (e.key === 'Escape') closeStudentDialog(); }
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Фильтры
+document.querySelectorAll('.filters button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    CURRENT_FILTER = b.dataset.filter;
+    refresh();
+  };
+});
+
+
+// === Действия с учеником ===
+function showModal(html) {
+  const m = document.createElement('div');
+  m.id = 'studentModal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(13,26,43,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif;';
+  m.innerHTML = '<div style="background:white;border-radius:14px;padding:24px 28px;max-width:440px;width:calc(100% - 32px);">'+html+'</div>';
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+  return m;
+}
+function closeModal() { const m = document.getElementById('studentModal'); if (m) m.remove(); }
+
+async function viewStudent(uid, name) {
+  // Модалка с инфо ученика + кнопкой «открыть его чат»
+  try {
+    const info = await api('/student/' + uid + '/info');
+    const chats = await api('/student/' + uid + '/chats');
+    const chatList = chats.length
+      ? chats.slice(0,8).map(ch => `<a href="/c/${ch.id}" target="_blank" style="display:block;padding:8px 10px;background:#f5f3ec;border-radius:6px;margin:4px 0;text-decoration:none;color:#0d1a2b;font-size:13px;">${ch.title || 'без названия'} <span style="color:#5b6478;font-size:11px;float:right;">${new Date(ch.updated_at*1000).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></a>`).join('')
+      : '<div style="color:#5b6478;padding:8px 0;">пока нет чатов</div>';
+    showModal(`
+      <h3 style="margin:0 0 4px;font-weight:500;">${name}</h3>
+      <div style="color:#5b6478;font-size:13px;margin-bottom:14px;">${info.email}${info.paused ? ' · <span style="color:#d85a30;">на паузе</span>' : ''}</div>
+      <div style="font-size:11px;color:#5b6478;text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 8px;">последние чаты</div>
+      ${chatList}
+      <div style="display:flex;gap:8px;margin-top:18px;">
+        <button onclick="window.open('/admin/users','_blank');closeModal()" style="flex:1;padding:10px;background:#0d1a2b;color:white;border:none;border-radius:8px;cursor:pointer;font-size:13px;">открыть в Admin Panel</button>
+        <button onclick="closeModal()" style="padding:10px 18px;background:#f5f3ec;color:#0d1a2b;border:none;border-radius:8px;cursor:pointer;font-size:13px;">закрыть</button>
+      </div>
+    `);
+  } catch (e) { alert('Не получилось загрузить инфо ученика'); }
+}
+
+async function bonusStudent(uid, name) {
+  showModal(`
+    <h3 style="margin:0 0 6px;font-weight:500;">Дать ученику бонус</h3>
+    <p style="color:#5b6478;font-size:13px;margin:0 0 16px;">Сколько единиц энергии добавить <strong>${name}</strong> на сегодня?</p>
+    <div style="display:flex;gap:6px;margin-bottom:14px;">
+      <button onclick="window.__bonus=10;document.getElementById('bAmount').value=10" style="flex:1;padding:8px;background:#f5f3ec;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;">+10</button>
+      <button onclick="window.__bonus=20;document.getElementById('bAmount').value=20" style="flex:1;padding:8px;background:#faeeda;border:1px solid #ec9b44;border-radius:6px;cursor:pointer;font-weight:500;">+20</button>
+      <button onclick="window.__bonus=50;document.getElementById('bAmount').value=50" style="flex:1;padding:8px;background:#f5f3ec;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;">+50</button>
+    </div>
+    <input id="bAmount" type="number" value="20" min="1" max="200" style="width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:14px;">
+    <div style="display:flex;gap:8px;">
+      <button onclick="confirmBonus('${uid}','${name.replace(/'/g, "\\'")}')" style="flex:1;padding:10px;background:#ec9b44;color:#0d1a2b;border:none;border-radius:8px;cursor:pointer;font-weight:500;font-size:13px;">дать бонус</button>
+      <button onclick="closeModal()" style="padding:10px 18px;background:#f5f3ec;color:#0d1a2b;border:none;border-radius:8px;cursor:pointer;font-size:13px;">отмена</button>
+    </div>
+  `);
+}
+
+async function confirmBonus(uid, name) {
+  const amount = parseInt(document.getElementById('bAmount').value) || 20;
+  try {
+    const r = await fetch(API + '/student/' + uid + '/bonus', {
+      method: 'POST', credentials: 'include',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({amount})
+    });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    closeModal();
+    showModal(`<div style="text-align:center;"><div style="font-size:48px;margin-bottom:10px;"><i class="i i-bolt"></i></div><h3 style="margin:0 0 6px;font-weight:500;">${name} получил +${amount}</h3><p style="color:#5b6478;font-size:13px;margin:0 0 16px;">всего бонусов сегодня: ${d.bonus_today}</p><button onclick="closeModal()" style="padding:10px 22px;background:#0d1a2b;color:white;border:none;border-radius:8px;cursor:pointer;">ок</button></div>`);
+    setTimeout(closeModal, 2000);
+    refresh();
+  } catch (e) { alert('Не получилось дать бонус'); }
+}
+
+async function pauseStudent(uid, name, isCurrentlyPaused) {
+  const action = isCurrentlyPaused ? 'снять паузу' : 'поставить на паузу';
+  const result = isCurrentlyPaused ? 'разрешено снова работать' : 'не сможет писать в чат, пока ты не снимешь паузу';
+  showModal(`
+    <h3 style="margin:0 0 6px;font-weight:500;">${action[0].toUpperCase() + action.slice(1)}?</h3>
+    <p style="color:#5b6478;font-size:13px;margin:0 0 16px;"><strong>${name}</strong> ${result}.</p>
+    <div style="display:flex;gap:8px;">
+      <button onclick="confirmPause('${uid}','${name.replace(/'/g, "\\'")}',${!isCurrentlyPaused})" style="flex:1;padding:10px;background:${isCurrentlyPaused?'#1d9e75':'#d85a30'};color:white;border:none;border-radius:8px;cursor:pointer;font-weight:500;font-size:13px;">${action}</button>
+      <button onclick="closeModal()" style="padding:10px 18px;background:#f5f3ec;color:#0d1a2b;border:none;border-radius:8px;cursor:pointer;font-size:13px;">отмена</button>
+    </div>
+  `);
+}
+
+async function confirmPause(uid, name, paused) {
+  try {
+    const r = await fetch(API + '/student/' + uid + '/pause', {
+      method: 'POST', credentials: 'include',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({paused})
+    });
+    if (!r.ok) throw new Error();
+    closeModal();
+    refresh();
+  } catch (e) { alert('Не получилось'); }
+}
+
+// === Балансы провайдеров ===
+function fmtMoney(v, cur) {
+  if (v == null) return '—';
+  if (cur === 'USD') return '$' + Number(v).toFixed(2);
+  if (cur === 'RUB') return Number(v).toFixed(2) + ' ₽';
+  return Number(v).toFixed(2);
+}
+
+async function refreshBalances() {
+  try {
+    const d = await api('/balances');
+    const el = document.getElementById('balances');
+    if (!d || !d.providers) { el.innerHTML = '<div class="empty" style="padding:14px;font-size:11px;">нет данных</div>'; return; }
+    el.innerHTML = d.providers.map(p => {
+      let dot = 'manual', main = '', sub = '';
+      if (p.status === 'ok' && p.amount != null) {
+        const a = Number(p.amount);
+        dot = a < 1 ? 'warn' : (a < 5 ? 'low' : 'ok');
+        main = '<strong>' + fmtMoney(a, p.currency) + '</strong> остаток';
+        const dt = p.details || {};
+        if (dt.usage_today != null) sub = 'сегодня $' + Number(dt.usage_today).toFixed(2) + ' · месяц $' + Number(dt.usage_month||0).toFixed(2);
+      } else if (p.status === 'ok' && p.amount != null) {
+        main = '<strong>' + fmtMoney(p.amount, p.currency) + '</strong>';
+      } else if (p.status === 'manual') {
+        dot = 'manual';
+        if (p.spent_month != null && p.spent_month > 0) {
+          main = '<strong>' + fmtMoney(p.spent_month, p.currency) + '</strong> за 30 дней';
+          sub = p.note || '';
+        } else {
+          main = p.note || 'смотри в кабинете';
+        }
+      } else if (p.status === 'error') {
+        dot = 'warn'; main = 'ошибка: ' + (p.error || 'не удалось получить');
+      } else {
+        dot = 'manual'; main = p.note || 'нет данных';
+      }
+      // Спец-формат для агрегата LiteLLM
+      if ((p.name || '').startsWith('LiteLLM') && p.amount != null) {
+        main = '<strong>' + fmtMoney(p.amount, p.currency) + '</strong>';
+        sub = 'суммарно по всем моделям';
+        dot = 'ok';
+      }
+      let linkLabel = 'пополнить';
+      if (p.status === 'limit') linkLabel = 'правила';
+      const link = p.topup_url ? `<a class="bal-link" href="${p.topup_url}" target="_blank" rel="noopener">${linkLabel}</a>` : '';
+      return `
+        <div class="bal-card">
+          <span class="bal-dot ${dot}"></span>
+          <div class="bal-info">
+            <div class="bal-name">${escapeHtml(p.name)}</div>
+            <div class="bal-amount">${main}${sub ? '<br>' + escapeHtml(sub) : ''}</div>
+          </div>
+          ${link}
+        </div>`;
+    }).join('');
+  } catch (e) {
+    const el = document.getElementById('balances');
+    if (el) el.innerHTML = '<div class="empty" style="padding:14px;font-size:11px;">не удалось загрузить</div>';
+  }
+}
+
+// Запуск + auto-refresh каждые 10 сек
+refresh();
+setInterval(refresh, 10000);
+refreshBalances();
+setInterval(refreshBalances, 60000); // балансы — раз в минуту
+</script>
+
+</body>
+</html>

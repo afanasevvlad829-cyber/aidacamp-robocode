@@ -1,0 +1,15 @@
+[Unit]
+Description=Robocode Tank Royale Server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/robocode
+ExecStart=/usr/bin/java -jar /opt/robocode/server.jar --port=7654 --games=classic -i
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

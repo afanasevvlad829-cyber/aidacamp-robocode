@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 7 — Первый настоящий бой | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  h3{font-size:1.05rem;font-weight:600;margin:20px 0 8px}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card.battle{border-left:4px solid var(--danger)}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  .card.battle .card-title{color:var(--danger)}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .vs-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin:20px 0}
+  .vs-card{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+  .vs-label{font-size:1.5rem;font-weight:800;color:var(--muted)}
+  .phase-list{list-style:none;margin:0;padding:0;counter-reset:phases}
+  .phase-list li{counter-increment:phases;display:flex;gap:14px;margin-bottom:20px;align-items:flex-start}
+  .phase-num{background:var(--danger);color:#fff;font-weight:700;font-size:13px;min-width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 7 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 7.</span> Первый настоящий бой</h1>
+  <p class="subtitle">Собираем всё что знаем в одного боеспособного бота. Первая дуэль 1 на 1!</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 20 минут</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🐍 Python</div>
+    <div class="meta-chip">⚔️ PvP бой</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Собрать бота «всё в одном»: движение + сканирование + прицеливание + уход от стен.
+    Провести первый бой двух учеников друг против друга. Разобрать результат.</p>
+  </div>
+
+  <h2>1. Три фазы боя</h2>
+  <p>Хороший бот всегда находится в одной из трёх фаз:</p>
+  <ul class="phase-list">
+    <li><span class="phase-num">1</span>
+      <div><strong>Поиск (Search)</strong> — крутим радар, двигаемся. Враг ещё не найден.
+      Цель: быстро найти противника не попав в стену.</div>
+    </li>
+    <li><span class="phase-num">2</span>
+      <div><strong>Атака (Attack)</strong> — враг обнаружен. Целимся и стреляем.
+      Цель: нанести максимальный урон пока не потеряли цель.</div>
+    </li>
+    <li><span class="phase-num">3</span>
+      <div><strong>Уклонение (Dodge)</strong> — низкое HP или слишком близко к стене.
+      Цель: отойти на выгодную позицию.</div>
+    </li>
+  </ul>
+
+  <h2>2. Финальный бот «Комбат»</h2>
+  <pre><span style="color:#c586c0">import</span> math, random
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> ScannedBotEvent, HitWallEvent, HitBotEvent
+
+MARGIN = <span style="color:#b5cea8">80</span>
+LOW_HP = <span style="color:#b5cea8">30</span>
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">CombatBot</span>(Bot):
+    enemy_x = <span style="color:#569cd6">None</span>
+    enemy_y = <span style="color:#569cd6">None</span>
+    enemy_dist = <span style="color:#b5cea8">9999</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#6a9955"># --- РАДАР: всегда крутится ---</span>
+            self.set_turn_radar_right(<span style="color:#b5cea8">45</span>)
+
+            <span style="color:#6a9955"># --- ФАЗА: выбираем что делать ---</span>
+            <span style="color:#c586c0">if</span> self.energy < LOW_HP:
+                self._dodge()       <span style="color:#6a9955"># Мало HP — уворачиваемся</span>
+            <span style="color:#c586c0">elif</span> self.enemy_x <span style="color:#c586c0">is</span> <span style="color:#569cd6">not</span> <span style="color:#569cd6">None</span>:
+                self._attack()      <span style="color:#6a9955"># Враг найден — атакуем</span>
+            <span style="color:#c586c0">else</span>:
+                self._search()      <span style="color:#6a9955"># Ищем врага</span>
+
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_search</span>(self):
+        <span style="color:#6a9955">"""Фаза поиска: движемся и крутим радар"""</span>
+        <span style="color:#c586c0">if</span> self._near_wall():
+            self.set_turn_right(<span style="color:#b5cea8">90</span>)
+        <span style="color:#c586c0">else</span>:
+            self.set_forward(<span style="color:#b5cea8">50</span>)
+            self.set_turn_right(<span style="color:#b5cea8">10</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_attack</span>(self):
+        <span style="color:#6a9955">"""Фаза атаки: целимся и стреляем"""</span>
+        <span style="color:#6a9955"># Поворачиваем пушку на врага</span>
+        dx = self.enemy_x - self.x
+        dy = self.enemy_y - self.y
+        angle = math.degrees(math.atan2(dx, dy)) % <span style="color:#b5cea8">360</span>
+        gun_turn = angle - self.gun_heading
+        <span style="color:#c586c0">while</span> gun_turn > <span style="color:#b5cea8">180</span>: gun_turn -= <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">while</span> gun_turn < -<span style="color:#b5cea8">180</span>: gun_turn += <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">if</span> gun_turn >= <span style="color:#b5cea8">0</span>: self.set_turn_gun_right(gun_turn)
+        <span style="color:#c586c0">else</span>: self.set_turn_gun_left(-gun_turn)
+
+        <span style="color:#6a9955"># Мощность зависит от дистанции</span>
+        <span style="color:#c586c0">if</span> self.enemy_dist < <span style="color:#b5cea8">100</span>:
+            power = <span style="color:#b5cea8">3.0</span>
+        <span style="color:#c586c0">elif</span> self.enemy_dist < <span style="color:#b5cea8">300</span>:
+            power = <span style="color:#b5cea8">1.5</span>
+        <span style="color:#c586c0">else</span>:
+            power = <span style="color:#b5cea8">0.5</span>
+        self.set_fire(power)
+
+        <span style="color:#6a9955"># Небольшое движение чтобы не стоять</span>
+        <span style="color:#c586c0">if</span> self._near_wall():
+            self.set_turn_right(<span style="color:#b5cea8">45</span>)
+        <span style="color:#c586c0">else</span>:
+            self.set_forward(<span style="color:#b5cea8">20</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_dodge</span>(self):
+        <span style="color:#6a9955">"""Фаза уклонения: уходим зигзагом"""</span>
+        direction = <span style="color:#b5cea8">1</span> <span style="color:#c586c0">if</span> self.turn_number % <span style="color:#b5cea8">20</span> < <span style="color:#b5cea8">10</span> <span style="color:#c586c0">else</span> -<span style="color:#b5cea8">1</span>
+        self.set_forward(<span style="color:#b5cea8">60</span> * direction)
+        self.set_turn_right(<span style="color:#b5cea8">30</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">_near_wall</span>(self):
+        <span style="color:#c586c0">return</span> self.x < MARGIN <span style="color:#c586c0">or</span> self.x > <span style="color:#b5cea8">800</span>-MARGIN <span style="color:#c586c0">or</span> self.y < MARGIN <span style="color:#c586c0">or</span> self.y > <span style="color:#b5cea8">600</span>-MARGIN
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_scanned_bot</span>(self, event: ScannedBotEvent):
+        self.enemy_x = event.x
+        self.enemy_y = event.y
+        self.enemy_dist = event.distance
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_wall</span>(self, event: HitWallEvent):
+        self.back(<span style="color:#b5cea8">20</span>)
+        self.turn_right(<span style="color:#b5cea8">90</span>)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_bot</span>(self, event: HitBotEvent):
+        <span style="color:#c586c0">if</span> event.is_attacker:
+            self.back(<span style="color:#b5cea8">20</span>)
+            self.turn_right(random.randint(<span style="color:#b5cea8">45</span>, <span style="color:#b5cea8">135</span>))
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"CombatBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Ваше имя"</span>])
+    bot = CombatBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>3. Первый бой!</h2>
+  <div class="card battle">
+    <div class="card-title">⚔️ Правила дуэли</div>
+    <ol>
+      <li>Оба ученика запускают своего <code>CombatBot</code></li>
+      <li>Открываем GUI — смотрим на арену</li>
+      <li>Сервер сам запустит раунд когда оба подключены</li>
+      <li>После боя — смотрим кто победил и почему</li>
+      <li>Вносим изменения → запускаем снова</li>
+    </ol>
+  </div>
+
+  <div class="vs-grid">
+    <div class="vs-card">
+      <div style="color:var(--accent2);font-weight:700;margin-bottom:8px">Твой бот</div>
+      <div style="font-size:2rem">🔵</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:8px">CombatBot</div>
+    </div>
+    <div class="vs-label">VS</div>
+    <div class="vs-card">
+      <div style="color:var(--danger);font-weight:700;margin-bottom:8px">Бот соперника</div>
+      <div style="font-size:2rem">🔴</div>
+      <div style="color:var(--muted);font-size:13px;margin-top:8px">CombatBot</div>
+    </div>
+  </div>
+
+  <h2>4. Как анализировать поражение</h2>
+  <p>После боя задай себе вопросы:</p>
+  <ul>
+    <li>Мой бот нашёл врага быстро или долго искал?</li>
+    <li>Много ли выстрелов прошло мимо?</li>
+    <li>Я врезался в стены? Сколько HP потерял на этом?</li>
+    <li>Противник двигался хаотично — я успевал за ним?</li>
+  </ul>
+  <p>Добавь <code>print(f"HP: {self.energy:.0f}")</code> в начало <code>run()</code> чтобы видеть динамику здоровья.</p>
+
+  <h2>5. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>CombatBot</code> против бота из урока 2 — выиграй</li>
+      <li>Проведи дуэль с соседом — у кого лучше бот?</li>
+      <li><strong>После поражения:</strong> найди одну причину и улучши бота</li>
+      <li><strong>Бонус:</strong> добавь вывод в консоль который помогает понять что происходит</li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li>Три фазы боя: поиск → атака → уклонение — делают бота гибким</li>
+    <li>Переключение фаз через <code>if/elif/else</code> — это простая конечная машина состояний</li>
+    <li>Мощность выстрела зависит от дистанции — не трать энергию зря</li>
+    <li>Анализ поражения важнее победы — каждый проигрыш даёт идею для улучшения</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-06.html" class="btn secondary">← Урок 6</a>
+    <a href="lesson-08.html" class="btn">Урок 8: Упреждение →</a>
+  </div>
+
+</div>
+</body>
+</html>

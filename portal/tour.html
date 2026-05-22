@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тур по UI · AI-студия АйДаКемп</title>
+  <link rel="icon" href="/branding/favicon.ico">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/assets/style.css">
+  <style>
+    .pulse { animation: pulse 1.4s infinite; }
+    @keyframes pulse {
+      0%   { stroke-opacity: 1; stroke-width: 3; }
+      50%  { stroke-opacity: 0.5; stroke-width: 5; }
+      100% { stroke-opacity: 1; stroke-width: 3; }
+    }
+    .role-tabs { display: flex; gap: 8px; margin: 24px 0; flex-wrap: wrap; position: sticky; top: 60px; background: var(--gray-bg); padding: 12px 0; z-index: 10; }
+    .role-tab { padding: 8px 18px; border: 1px solid var(--gray-line); border-radius: var(--r-md); background: white; cursor: pointer; font-family: var(--font); font-size: 14px; color: var(--navy); text-decoration: none; }
+    .role-tab.active, .role-tab:hover { background: var(--navy); color: white; }
+  </style>
+</head>
+<body data-active="tour">
+
+<section class="hero">
+  <div class="container">
+    <h1>Тур по <em>интерфейсу</em> — что куда тыкать</h1>
+    <p>Пошаговая прогулка по UI AI-студии. Для каждой роли — свой маршрут с подсветкой.</p>
+  </div>
+</section>
+
+<div class="container">
+
+<div class="role-tabs">
+  <a class="role-tab" href="#tour-student">Ученик · 6 шагов</a>
+  <a class="role-tab" href="#tour-teacher">Преподаватель · 7 шагов</a>
+  <a class="role-tab" href="#tour-admin">Администратор · 5 шагов</a>
+</div>
+
+<!-- ===================== УЧЕНИК ===================== -->
+<section id="tour-student">
+  <h2>Тур ученика</h2>
+  <p class="subtitle">От логина до AI-сериала за 6 шагов.</p>
+
+  <!-- 1. Логин -->
+  <div class="tour-screen">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#0d1a2b" rx="8"/>
+      <text x="350" y="80" text-anchor="middle" fill="#ec9b44" font-size="22" font-family="Inter">АК</text>
+      <text x="350" y="120" text-anchor="middle" fill="white" font-size="20" font-family="Inter">AI-студия АйДаКемп</text>
+      <text x="350" y="148" text-anchor="middle" fill="#85b7eb" font-size="13" font-family="Inter">войди в свой аккаунт</text>
+      <rect x="200" y="180" width="300" height="38" fill="white" rx="6"/>
+      <text x="216" y="204" fill="#5b6478" font-size="13" font-family="Inter">masha@class.aidacamp.ru</text>
+      <rect x="200" y="230" width="300" height="38" fill="white" rx="6"/>
+      <text x="216" y="254" fill="#5b6478" font-size="13" font-family="Inter">••••••••</text>
+      <rect x="200" y="280" width="300" height="38" fill="#ec9b44" rx="6" class="pulse" stroke="#fff" stroke-width="3"/>
+      <text x="350" y="304" text-anchor="middle" fill="#0d1a2b" font-size="14" font-family="Inter" font-weight="500">Войти</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 1.</strong> Открой <code>ai.aidacamp.ru</code> → введи логин и пароль с бумажки от преподавателя → жми <em>Войти</em>.</div>
+
+  <!-- 2. Выбор модели -->
+  <div class="tour-screen" style="margin-top: 24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <rect x="0" y="0" width="180" height="380" fill="#0d1a2b"/>
+      <text x="20" y="30" fill="#85b7eb" font-size="11" font-family="Inter">МОИ ЧАТЫ</text>
+      <rect x="14" y="44" width="152" height="34" fill="#1a2942" rx="6"/>
+      <text x="24" y="65" fill="white" font-size="12" font-family="Inter">Игра про космос</text>
+      <text x="24" y="98" fill="#85b7eb" font-size="11" font-family="Inter">+ Новый чат</text>
+
+      <rect x="200" y="20" width="280" height="34" fill="#0d1a2b" rx="6" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+      <text x="220" y="42" fill="white" font-size="13" font-family="Inter">smart (Claude Haiku)</text>
+      <text x="465" y="40" fill="#85b7eb" font-size="14" font-family="Inter">▼</text>
+
+      <text x="200" y="100" fill="#85b7eb" font-size="11" font-family="Inter">Выпадающий список:</text>
+      <rect x="200" y="110" width="280" height="180" fill="#0d1a2b" rx="6"/>
+      <text x="216" y="132" fill="white" font-size="13" font-family="Inter">smart  · Claude Haiku, умный</text>
+      <text x="216" y="158" fill="white" font-size="13" font-family="Inter">fast  · GPT-4o-mini, быстрый</text>
+      <text x="216" y="184" fill="white" font-size="13" font-family="Inter">free-llama  · бесплатно</text>
+      <text x="216" y="210" fill="#ec9b44" font-size="13" font-family="Inter"><i class="i i-film"></i> AI-сериал  · мультик</text>
+      <text x="216" y="236" fill="white" font-size="13" font-family="Inter">yandex-lite  · по-русски</text>
+      <text x="216" y="262" fill="white" font-size="13" font-family="Inter">gigachat  · Сбер</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 2.</strong> Сверху — <em>выбор модели</em>. Кликаешь по названию — открывается список. Преподаватель скажет, какую брать.</div>
+
+  <!-- 3. Промпт -->
+  <div class="tour-screen" style="margin-top: 24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <rect x="0" y="0" width="180" height="380" fill="#0d1a2b"/>
+      <text x="350" y="50" text-anchor="middle" fill="#85b7eb" font-size="13" font-family="Inter">— твой первый промпт —</text>
+      <rect x="220" y="80" width="380" height="60" fill="#1f2c3f" rx="6"/>
+      <text x="240" y="105" fill="white" font-size="13" font-family="Inter">Объясни циклы for на Python простыми</text>
+      <text x="240" y="125" fill="white" font-size="13" font-family="Inter">словами, с примером для 5-го класса</text>
+      <rect x="220" y="280" width="380" height="50" fill="#0d1a2b" rx="6" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+      <text x="240" y="312" fill="#5b6478" font-size="13" font-family="Inter">напиши свой вопрос…</text>
+      <rect x="555" y="290" width="35" height="30" fill="#ec9b44" rx="4"/>
+      <text x="572" y="311" text-anchor="middle" fill="#0d1a2b" font-size="14" font-weight="600">↑</text>
+      <text x="220" y="180" fill="#5dcaa5" font-size="11" font-family="Inter"><i class="i i-bolt"></i> из кэша · 0 ₽</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 3.</strong> Нижнее поле — пиши промпт. Чем точнее формулировка, тем лучше ответ. <em>Зелёная плашка</em> «из кэша» = ответ был у одноклассника, тебе бесплатно.</div>
+
+  <!-- 4. Энергия -->
+  <div class="tour-screen" style="margin-top: 24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <rect x="40" y="40" width="620" height="80" fill="#0d1a2b" rx="8"/>
+      <text x="60" y="65" fill="#85b7eb" font-size="11" font-family="Inter">ТВОЯ ЭНЕРГИЯ НА СЕГОДНЯ</text>
+      <text x="60" y="92" fill="white" font-size="22" font-family="Inter" font-weight="500">7 / 10</text>
+      <g stroke="#ec9b44" stroke-width="3" class="pulse" fill="none"><rect x="55" y="50" width="240" height="60" rx="6"/></g>
+      <g transform="translate(310, 75)">
+        <rect x="0" y="0" width="22" height="22" fill="#ec9b44" rx="3"/>
+        <rect x="28" y="0" width="22" height="22" fill="#ec9b44" rx="3"/>
+        <rect x="56" y="0" width="22" height="22" fill="#ec9b44" rx="3"/>
+        <rect x="84" y="0" width="22" height="22" fill="#ec9b44" rx="3"/>
+        <rect x="112" y="0" width="22" height="22" fill="#ec9b44" rx="3"/>
+        <rect x="140" y="0" width="22" height="22" fill="#ec9b44" rx="3"/>
+        <rect x="168" y="0" width="22" height="22" fill="#ec9b44" rx="3"/>
+        <rect x="196" y="0" width="22" height="22" fill="#1f2c3f" rx="3"/>
+        <rect x="224" y="0" width="22" height="22" fill="#1f2c3f" rx="3"/>
+        <rect x="252" y="0" width="22" height="22" fill="#1f2c3f" rx="3"/>
+      </g>
+      <text x="60" y="160" fill="white" font-size="14" font-family="Inter">Каждый запрос к AI тратит «энергию» — это твой дневной лимит.</text>
+      <text x="60" y="184" fill="white" font-size="14" font-family="Inter">Хочешь больше — расскажи преподавателю крутую идею, он добавит.</text>
+      <text x="60" y="220" fill="#5dcaa5" font-size="13" font-family="Inter"><i class="i i-bolt"></i> Если кто-то задал такой же вопрос — ответ из кэша, энергия не тратится.</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 4.</strong> Сверху виден остаток энергии. Это лимит на день. Каждый запрос — минус единица.</div>
+
+  <!-- 5. AI-сериал -->
+  <div class="tour-screen" style="margin-top: 24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <text x="40" y="40" fill="white" font-size="16" font-family="Inter" font-weight="500"><i class="i i-film"></i> AI-сериал</text>
+      <text x="40" y="62" fill="#85b7eb" font-size="11" font-family="Inter">Котик-космонавт спасает планету</text>
+      <g transform="translate(40, 100)">
+        <g><rect width="140" height="100" fill="#534ab7" rx="6"/><text x="70" y="120" text-anchor="middle" fill="white" font-size="11">Кадр 1</text></g>
+        <g transform="translate(155, 0)"><rect width="140" height="100" fill="#ef9f27" rx="6"/><text x="70" y="120" text-anchor="middle" fill="white" font-size="11">Кадр 2</text></g>
+        <g transform="translate(310, 0)"><rect width="140" height="100" fill="#378add" rx="6"/><text x="70" y="120" text-anchor="middle" fill="white" font-size="11">Кадр 3</text></g>
+        <g transform="translate(465, 0)"><rect width="140" height="100" fill="#d4537e" rx="6"/><text x="70" y="120" text-anchor="middle" fill="white" font-size="11">Кадр 4</text></g>
+      </g>
+      <text x="40" y="240" fill="white" font-size="13">Кадр 1: Биткот в маленькой ракете, на фоне грустные астероиды.</text>
+      <text x="40" y="262" fill="white" font-size="13">Кадр 2: Рассказывает им историю про дружбу.</text>
+      <text x="40" y="284" fill="white" font-size="13">Кадр 3: Астероиды улыбаются. Танцуют.</text>
+      <text x="40" y="306" fill="white" font-size="13">Кадр 4: Все вместе летят к новой планете.</text>
+      <rect x="540" y="320" width="120" height="32" fill="#ec9b44" rx="6" stroke="white" stroke-width="3" class="pulse"/>
+      <text x="600" y="340" text-anchor="middle" fill="#0d1a2b" font-size="12" font-weight="500">в портфолио</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 5.</strong> Выбираешь модель <code><i class="i i-film"></i> AI-сериал</code> → пишешь идею → AI делает 4 кадра со сценарием. Понравилось — нажми <em>в портфолио</em>.</div>
+
+  <!-- 6. Веб-поиск -->
+  <div class="tour-screen" style="margin-top: 24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <rect x="60" y="60" width="580" height="80" fill="#1f2c3f" rx="6"/>
+      <text x="80" y="92" fill="white" font-size="14">сколько стран в Европе сейчас</text>
+      <rect x="60" y="180" width="580" height="40" fill="#0d1a2b" rx="6"/>
+      <circle cx="84" cy="200" r="11" fill="none" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+      <path d="M 78 196 L 90 196 M 78 200 L 90 200 M 78 204 L 90 204" stroke="#ec9b44" stroke-width="1.5"/>
+      <ellipse cx="84" cy="200" rx="6" ry="11" fill="none" stroke="#ec9b44" stroke-width="1.5"/>
+      <text x="110" y="205" fill="white" font-size="13"><i class="i i-globe"></i> искать в интернете</text>
+      <text x="60" y="270" fill="#5dcaa5" font-size="13">Подключился к SearXNG (нашему приватному поиску)…</text>
+      <text x="60" y="294" fill="white" font-size="13">В Европе 50 стран. Источник: en.wikipedia.org/wiki/List_of_European_countries</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 6.</strong> Иконка <em>глобуса</em> снизу — это веб-поиск. AI сначала найдёт свежие данные в SearXNG, потом ответит. Полезно для новостей и фактов.</div>
+</section>
+
+<!-- ===================== ПРЕПОДАВАТЕЛЬ ===================== -->
+<section id="tour-teacher" style="margin-top:40px;">
+  <h2>Тур преподавателя</h2>
+  <p class="subtitle">Что нажимать, чтобы видеть и контролировать класс.</p>
+
+  <div class="tour-screen">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <circle cx="650" cy="30" r="14" fill="#ec9b44" class="pulse" stroke="white" stroke-width="2"/>
+      <text x="650" y="35" text-anchor="middle" fill="#0d1a2b" font-size="13" font-weight="600">Vp</text>
+      <rect x="500" y="65" width="180" height="180" fill="#0d1a2b" rx="6" stroke="#ec9b44" stroke-width="2"/>
+      <text x="520" y="90" fill="white" font-size="13" font-family="Inter">Профиль</text>
+      <text x="520" y="118" fill="white" font-size="13" font-family="Inter">Настройки</text>
+      <text x="520" y="146" fill="#ec9b44" font-size="13" font-family="Inter" font-weight="500">▶ Admin Panel</text>
+      <text x="520" y="174" fill="white" font-size="13" font-family="Inter">Выйти</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 1.</strong> Кликаешь по аватарке справа сверху → <em>Admin Panel</em>. Это твой пульт управления.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <text x="40" y="40" fill="white" font-size="18" font-weight="500">Admin Panel</text>
+      <g transform="translate(40, 70)">
+        <rect width="200" height="40" fill="#0d1a2b" rx="6" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+        <text x="20" y="26" fill="white" font-size="13">👥 Users</text>
+      </g>
+      <g transform="translate(40, 120)">
+        <rect width="200" height="40" fill="#0d1a2b" rx="6"/>
+        <text x="20" y="26" fill="white" font-size="13">⚙️ Settings</text>
+      </g>
+      <g transform="translate(40, 170)">
+        <rect width="200" height="40" fill="#0d1a2b" rx="6"/>
+        <text x="20" y="26" fill="white" font-size="13"><i class="i i-bot"></i> Models</text>
+      </g>
+      <g transform="translate(40, 220)">
+        <rect width="200" height="40" fill="#0d1a2b" rx="6"/>
+        <text x="20" y="26" fill="white" font-size="13">🔧 Functions</text>
+      </g>
+      <g transform="translate(40, 270)">
+        <rect width="200" height="40" fill="#0d1a2b" rx="6"/>
+        <text x="20" y="26" fill="white" font-size="13">📊 Evaluations</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 2.</strong> В админке слева 5 разделов. Нам сейчас → <em>Users</em>. Здесь все ученики класса.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <text x="40" y="40" fill="white" font-size="14">Users</text>
+      <rect x="540" y="20" width="120" height="34" fill="#ec9b44" rx="6" stroke="white" stroke-width="3" class="pulse"/>
+      <text x="600" y="42" text-anchor="middle" fill="#0d1a2b" font-weight="500" font-size="13">+ Add User</text>
+      <g transform="translate(40, 70)">
+        <rect width="620" height="50" fill="#0d1a2b" rx="6"/>
+        <circle cx="32" cy="25" r="14" fill="#cecbf6"/>
+        <text x="32" y="29" text-anchor="middle" fill="#3c3489" font-size="11">МК</text>
+        <text x="60" y="22" fill="white" font-size="13">Маша Котова</text>
+        <text x="60" y="40" fill="#85b7eb" font-size="11">user · masha@class.aidacamp.ru · активна</text>
+        <text x="500" y="32" fill="#5dcaa5" font-size="12">$0.34 / $0.50</text>
+      </g>
+      <g transform="translate(40, 130)">
+        <rect width="620" height="50" fill="#0d1a2b" rx="6"/>
+        <circle cx="32" cy="25" r="14" fill="#b5d4f4"/>
+        <text x="32" y="29" text-anchor="middle" fill="#0c447c" font-size="11">НО</text>
+        <text x="60" y="22" fill="white" font-size="13">Никита Орлов</text>
+        <text x="60" y="40" fill="#85b7eb" font-size="11">user · nikita@class.aidacamp.ru · активен</text>
+        <text x="500" y="32" fill="#5dcaa5" font-size="12">$0.12 / $0.50</text>
+      </g>
+      <g transform="translate(40, 190)">
+        <rect width="620" height="50" fill="#fcebeb" rx="6"/>
+        <circle cx="32" cy="25" r="14" fill="#f7c1c1"/>
+        <text x="32" y="29" text-anchor="middle" fill="#791f1f" font-size="11">ТШ</text>
+        <text x="60" y="22" fill="#501313" font-size="13">Тимур Шаров</text>
+        <text x="60" y="40" fill="#791f1f" font-size="11">user · перерасход</text>
+        <text x="500" y="32" fill="#a32d2d" font-size="12" font-weight="500">$1.42 / $0.50</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 3.</strong> Список учеников. Кнопка <em>+ Add User</em> — добавить нового. Красная карточка = у Тимура перерасход, надо проверить.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#1a2942" rx="8"/>
+      <text x="40" y="40" fill="white" font-size="14">Маша Котова → Settings</text>
+      <g transform="translate(40, 70)">
+        <text x="0" y="20" fill="#85b7eb" font-size="12">Имя</text>
+        <rect y="28" width="400" height="34" fill="#0d1a2b" rx="6"/>
+        <text x="14" y="50" fill="white" font-size="13">Маша Котова</text>
+
+        <text x="0" y="90" fill="#85b7eb" font-size="12">Дневной бюджет (max_budget)</text>
+        <rect y="98" width="400" height="34" fill="#0d1a2b" rx="6" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+        <text x="14" y="120" fill="white" font-size="13">$0.50</text>
+        <text x="376" y="120" fill="#ec9b44" font-size="14">▼</text>
+
+        <text x="0" y="160" fill="#85b7eb" font-size="12">Запросов в минуту (rpm)</text>
+        <rect y="168" width="400" height="34" fill="#0d1a2b" rx="6"/>
+        <text x="14" y="190" fill="white" font-size="13">20</text>
+
+        <text x="0" y="230" fill="#85b7eb" font-size="12">Активен</text>
+        <rect y="238" width="50" height="24" fill="#5dcaa5" rx="12"/>
+        <circle cx="38" cy="250" r="9" fill="white"/>
+      </g>
+      <rect x="500" y="280" width="160" height="36" fill="#ec9b44" rx="6"/>
+      <text x="580" y="304" text-anchor="middle" fill="#0d1a2b" font-weight="500" font-size="13">Save</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 4.</strong> Открыл ученика → меняешь <code>max_budget</code> (бюджет в день), <code>rpm</code> (защита от спама), переключатель <em>active</em> для паузы.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#fff" rx="8"/>
+      <rect x="0" y="0" width="700" height="44" fill="#0d1a2b"/>
+      <text x="20" y="28" fill="#ec9b44" font-size="14" font-weight="500">Langfuse</text>
+      <text x="120" y="28" fill="white" font-size="13">Tracing › Traces</text>
+      <text x="620" y="28" text-anchor="end" fill="#85b7eb" font-size="12">cloud.langfuse.com</text>
+
+      <text x="20" y="78" fill="#0d1a2b" font-size="13" font-weight="500">Все запросы класса · сегодня</text>
+      <g transform="translate(20, 100)">
+        <rect width="660" height="32" fill="#f5f3ec" rx="4"/>
+        <text x="14" y="20" fill="#0d1a2b" font-size="12">14:23 · Маша · smart · "объясни циклы" · 240 токенов · $0.0008 · 1.2s</text>
+      </g>
+      <g transform="translate(20, 138)">
+        <rect width="660" height="32" fill="#f5f3ec" rx="4"/>
+        <text x="14" y="20" fill="#0d1a2b" font-size="12">14:25 · Никита · fast · "что такое if" · 89 токенов · $0.0001 · 0.4s</text>
+      </g>
+      <g transform="translate(20, 176)">
+        <rect width="660" height="32" fill="#fcebeb" rx="4" stroke="#a32d2d" stroke-width="3" class="pulse"/>
+        <text x="14" y="20" fill="#501313" font-size="12">14:26 · Тимур · image-flux · "сделай ещё 18 картинок" · $0.42 · перерасход</text>
+      </g>
+      <g transform="translate(20, 220)">
+        <rect width="660" height="32" fill="#f5f3ec" rx="4"/>
+        <text x="14" y="20" fill="#0d1a2b" font-size="12">14:28 · Маша · ai_serial · "котик-космонавт..." · 4 кадра · $0.024 · 38s</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 5.</strong> <em>Langfuse Cloud</em> — открой на втором мониторе. Каждая строка — один запрос ребёнка. Видишь, кто, что и за сколько.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#fff" rx="8"/>
+      <rect x="0" y="0" width="700" height="44" fill="#0d1a2b"/>
+      <text x="20" y="28" fill="white" font-size="14">Langfuse · Trace #be746b1d</text>
+
+      <g transform="translate(20, 70)">
+        <rect width="660" height="60" fill="#eeedfe" rx="6"/>
+        <text x="14" y="22" fill="#3c3489" font-size="11" font-weight="500">USER · Маша 14:23</text>
+        <text x="14" y="44" fill="#26215c" font-size="13">объясни циклы for на python простыми словами для 5 класса</text>
+      </g>
+      <g transform="translate(20, 140)">
+        <rect width="660" height="100" fill="#e1f5ee" rx="6"/>
+        <text x="14" y="22" fill="#0f6e56" font-size="11" font-weight="500">ASSISTANT · smart (Claude Haiku)</text>
+        <text x="14" y="44" fill="#04342c" font-size="13">Цикл for — это когда ты говоришь компьютеру:</text>
+        <text x="14" y="64" fill="#04342c" font-size="13">"повтори вот это много раз". Например, ты хочешь</text>
+        <text x="14" y="84" fill="#04342c" font-size="13">сказать "привет" 5 раз — пишешь for i in range(5)...</text>
+      </g>
+      <text x="20" y="270" fill="#5b6478" font-size="11">Модель: smart (anthropic/claude-3-5-haiku)</text>
+      <text x="20" y="290" fill="#5b6478" font-size="11">Токены: prompt=24, completion=216, total=240</text>
+      <text x="20" y="310" fill="#5b6478" font-size="11">Стоимость: $0.000835 · Время: 1.24s · IP: ученик из локальной сети</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 6.</strong> Кликаешь на конкретный trace — видишь полный диалог: что спросили, что ответили, сколько токенов и денег. Так делаешь review.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#fff" rx="8"/>
+      <rect x="0" y="0" width="700" height="44" fill="#0d1a2b"/>
+      <text x="20" y="28" fill="white" font-size="14">Langfuse · Dashboards</text>
+
+      <g transform="translate(40, 80)">
+        <rect width="280" height="120" fill="#f5f3ec" rx="6"/>
+        <text x="14" y="22" fill="#5b6478" font-size="11">Расход за неделю</text>
+        <text x="14" y="56" fill="#0d1a2b" font-size="32" font-weight="500">$8.42</text>
+        <text x="14" y="82" fill="#0f6e56" font-size="11">↓ -23% к прошлой неделе</text>
+      </g>
+      <g transform="translate(360, 80)">
+        <rect width="280" height="120" fill="#f5f3ec" rx="6"/>
+        <text x="14" y="22" fill="#5b6478" font-size="11">Кэш-хит</text>
+        <text x="14" y="56" fill="#0f6e56" font-size="32" font-weight="500">83%</text>
+        <text x="14" y="82" fill="#5b6478" font-size="11">из 1240 запросов</text>
+      </g>
+      <text x="40" y="240" fill="#5b6478" font-size="11">ТОП учеников по расходу</text>
+      <g transform="translate(40, 260)">
+        <rect width="200" height="20" fill="#ec9b44" rx="3"/><text x="210" y="14" fill="#0d1a2b" font-size="12">Тимур Шаров — $2.10</text>
+      </g>
+      <g transform="translate(40, 290)">
+        <rect width="120" height="20" fill="#ec9b44" rx="3"/><text x="170" y="14" fill="#0d1a2b" font-size="12">Маша Котова — $1.30</text>
+      </g>
+      <g transform="translate(40, 320)">
+        <rect width="80" height="20" fill="#ec9b44" rx="3"/><text x="130" y="14" fill="#0d1a2b" font-size="12">Никита Орлов — $0.84</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 7.</strong> <em>Dashboards</em> в Langfuse — суммы по дням, кэш-хит %, ТОП учеников по расходу. Это ты показываешь руководству и родителям.</div>
+</section>
+
+<!-- ===================== АДМИН ===================== -->
+<section id="tour-admin" style="margin-top:40px;">
+  <h2>Тур администратора</h2>
+  <p class="subtitle">Где конфиги, как наблюдать систему, как обновлять без боли.</p>
+
+  <div class="tour-screen">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#0d1a2b" rx="8"/>
+      <text x="20" y="36" fill="#5dcaa5" font-size="13" font-family="JetBrains Mono">~ $ ssh root@159.194.223.55</text>
+      <text x="20" y="68" fill="#85b7eb" font-size="13" font-family="JetBrains Mono">~ # cd /opt/aistudio</text>
+      <text x="20" y="100" fill="#85b7eb" font-size="13" font-family="JetBrains Mono">aistudio # ls</text>
+      <g font-family="JetBrains Mono" font-size="12">
+        <text x="20" y="124" fill="#ec9b44">.env</text>
+        <text x="120" y="124" fill="white">— все ключи API</text>
+        <text x="20" y="146" fill="#ec9b44">docker-compose.yml</text>
+        <text x="170" y="146" fill="white">— контейнеры и env</text>
+        <text x="20" y="168" fill="#ec9b44">litellm/config.yaml</text>
+        <text x="170" y="168" fill="white">— модели, fallback, кэш</text>
+        <text x="20" y="190" fill="#ec9b44">branding/</text>
+        <text x="120" y="190" fill="white">— лого, splash, custom.css</text>
+        <text x="20" y="212" fill="#ec9b44">pipelines/</text>
+        <text x="120" y="212" fill="white">— функции (AI-сериал и т.п.)</text>
+        <text x="20" y="234" fill="#ec9b44">searxng/settings.yml</text>
+        <text x="180" y="234" fill="white">— поисковик</text>
+        <text x="20" y="256" fill="#ec9b44">scripts/backup.sh</text>
+        <text x="170" y="256" fill="white">— ежедневный бэкап</text>
+        <text x="20" y="278" fill="#ec9b44">data/</text>
+        <text x="120" y="278" fill="white">— volumes контейнеров</text>
+        <text x="20" y="300" fill="#ec9b44">backups/</text>
+        <text x="120" y="300" fill="white">— локальная копия (14 дней)</text>
+      </g>
+      <rect x="20" y="320" width="280" height="34" fill="#1f2c3f" rx="4" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+      <text x="32" y="342" fill="#5dcaa5" font-size="12" font-family="JetBrains Mono">aistudio # docker compose ps</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 1.</strong> Всё живёт в <code>/opt/aistudio/</code>. SSH туда — и ты у пульта. Ничего нет в коде — только в конфигах.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#0d1a2b" rx="8"/>
+      <text x="20" y="32" fill="#85b7eb" font-size="13" font-family="JetBrains Mono">aistudio # docker stats --no-stream</text>
+      <g font-family="JetBrains Mono" font-size="12">
+        <text x="20" y="64" fill="#5dcaa5">NAME                MEM USAGE / LIMIT      CPU %</text>
+        <text x="20" y="86" fill="white">aistudio-webui      672 MiB / 4.8 GiB      1.04%</text>
+        <text x="20" y="108" fill="#ec9b44">aistudio-litellm    2.1 GiB / 4.8 GiB      0.67%</text>
+        <text x="20" y="130" fill="white">aistudio-redis      5 MiB / 4.8 GiB        0.38%</text>
+        <text x="20" y="152" fill="white">aistudio-qdrant     13 MiB / 4.8 GiB       0.03%</text>
+        <text x="20" y="174" fill="white">aistudio-searxng    143 MiB / 4.8 GiB      0.00%</text>
+        <text x="20" y="196" fill="white">aistudio-watchtower 5 MiB / 4.8 GiB        0.00%</text>
+      </g>
+      <rect x="20" y="230" width="280" height="34" fill="#1f2c3f" rx="4" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+      <text x="32" y="252" fill="#5dcaa5" font-size="12" font-family="JetBrains Mono">~ # free -h</text>
+      <g font-family="JetBrains Mono" font-size="12">
+        <text x="20" y="290" fill="#85b7eb">total: 4.8Gi    used: 3.5Gi    free: 105Mi</text>
+        <text x="20" y="310" fill="#5dcaa5">→ запас: 1.3 GiB. Норм для 2-3 учеников.</text>
+        <text x="20" y="332" fill="#ef9f27">→ при росте до 15+ — переезд на 16 ГБ VPS</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 2.</strong> <code>docker stats</code> и <code>free -h</code> — твои базовые проверки. LiteLLM самый прожорливый (2.1 ГБ). Пора в бой — нужен 16 ГБ.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#0d1a2b" rx="8"/>
+      <text x="20" y="32" fill="#85b7eb" font-size="13" font-family="JetBrains Mono">aistudio # cat litellm/config.yaml</text>
+      <g font-family="JetBrains Mono" font-size="11">
+        <text x="20" y="62" fill="#5dcaa5">model_list:</text>
+        <text x="20" y="84" fill="white">  - model_name: smart</text>
+        <text x="20" y="104" fill="white">    litellm_params:</text>
+        <text x="20" y="124" fill="#ec9b44">      model: openrouter/anthropic/claude-3-5-haiku</text>
+        <text x="20" y="144" fill="white">      api_key: os.environ/OPENROUTER_API_KEY</text>
+        <text x="20" y="174" fill="white">  - model_name: yandex-lite</text>
+        <text x="20" y="194" fill="white">    litellm_params:</text>
+        <text x="20" y="214" fill="#ec9b44">      model: openai/gpt://b1ghss.../yandexgpt-lite</text>
+        <text x="20" y="234" fill="white">      api_base: https://llm.api.cloud.yandex.net/v1</text>
+        <text x="20" y="264" fill="#5dcaa5">router_settings:</text>
+        <text x="20" y="284" fill="white">  fallbacks:</text>
+        <text x="20" y="304" fill="white">    - smart: [fast, free-llama]</text>
+        <text x="20" y="334" fill="#5dcaa5">litellm_settings:</text>
+        <text x="20" y="354" fill="white">  cache: true</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 3.</strong> <code>litellm/config.yaml</code> — все модели. Добавляешь новую → <code>docker compose up -d --force-recreate litellm</code>.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#0d1a2b" rx="8"/>
+      <text x="20" y="32" fill="#85b7eb" font-size="13" font-family="JetBrains Mono">aistudio # tail -10 /var/log/aistudio-backup.log</text>
+      <g font-family="JetBrains Mono" font-size="12">
+        <text x="20" y="62" fill="white">=== 2026-05-09T03:00:01 backup start ===</text>
+        <text x="20" y="84" fill="#5dcaa5">  ↑ litellm-20260509_0300.sql.gz</text>
+        <text x="20" y="106" fill="#5dcaa5">  ↑ webui-20260509_0300.sql.gz</text>
+        <text x="20" y="128" fill="#5dcaa5">  ↑ configs-20260509_0300.tgz</text>
+        <text x="20" y="150" fill="white">=== 2026-05-09T03:00:09 backup ok ===</text>
+      </g>
+      <rect x="20" y="180" width="660" height="80" fill="#1f2c3f" rx="6" stroke="#ec9b44" stroke-width="3" class="pulse"/>
+      <text x="36" y="208" fill="white" font-size="13">Cron каждый день 03:00 → /opt/aistudio/scripts/backup.sh</text>
+      <text x="36" y="228" fill="#85b7eb" font-size="12">→ pg_dump двух БД + tar конфигов</text>
+      <text x="36" y="248" fill="#85b7eb" font-size="12">→ загрузка в Yandex Disk: disk:/aistudio-backups/</text>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 4.</strong> Бэкапы идут сами в 3:00. Лог в <code>/var/log/aistudio-backup.log</code>. Если перестанут лететь — проверь <code>YADISK_TOKEN</code>.</div>
+
+  <div class="tour-screen" style="margin-top:24px;">
+    <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="380" fill="#0d1a2b" rx="8"/>
+      <text x="20" y="32" fill="#85b7eb" font-size="13" font-family="JetBrains Mono">aistudio # docker logs aistudio-watchtower --tail 4</text>
+      <g font-family="JetBrains Mono" font-size="11">
+        <text x="20" y="62" fill="white">[INFO] Watchtower 1.16.1 using Docker API v1.51</text>
+        <text x="20" y="82" fill="#5dcaa5">[INFO] Next scheduled run: воскресенье 04:00 МСК</text>
+        <text x="20" y="102" fill="white">[INFO] Following containers with label enable=true:</text>
+        <text x="20" y="122" fill="#ec9b44">  aistudio-webui · aistudio-litellm · aistudio-redis</text>
+        <text x="20" y="142" fill="#ec9b44">  aistudio-qdrant · aistudio-searxng</text>
+      </g>
+      <text x="20" y="200" fill="white" font-size="13">Чтобы обновить НЕ воскресенья — руками:</text>
+      <rect x="20" y="220" width="660" height="80" fill="#1f2c3f" rx="6"/>
+      <g font-family="JetBrains Mono" font-size="12">
+        <text x="36" y="248" fill="#5dcaa5"># cd /opt/aistudio</text>
+        <text x="36" y="268" fill="#5dcaa5"># docker compose pull</text>
+        <text x="36" y="288" fill="#5dcaa5"># docker compose up -d</text>
+      </g>
+    </svg>
+  </div>
+  <div class="tour-caption"><strong>Шаг 5.</strong> Watchtower обновляет образы воскресеньями автоматически. Хочешь раньше — три команды и готово.</div>
+</section>
+
+<section style="margin-top:40px;">
+  <h2>После тура</h2>
+  <ul>
+    <li>Открой <a href="/">студию</a> и попробуй сам пройти все шаги</li>
+    <li>Покажи 1-2 ученикам тур ученика — пусть привыкнут</li>
+    <li>Добавь Langfuse в закладки браузера на быстром доступе</li>
+    <li>Скачай этот раздел в PDF — выдашь новому преподавателю при онбординге</li>
+  </ul>
+</section>
+
+</div>
+<script src="/docs/assets/layout.js"></script>
+</body>
+</html>

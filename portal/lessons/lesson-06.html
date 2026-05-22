@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 6 — Прицеливание | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .formula-box{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:16px 0;font-family:monospace;font-size:14px;color:#fbbf24}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 6 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 6.</span> Прицеливание</h1>
+  <p class="subtitle">Как направить пушку точно на врага и выбрать правильный момент для выстрела</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 20 минут</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🐍 Python + немного математики</div>
+    <div class="meta-chip">📦 Нужны уроки 1–5</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Научиться направлять пушку точно на врага используя его координаты.
+    Создать бота который сканирует — и стреляет. Попробовать упреждение (стрельбу с поправкой на движение).</p>
+  </div>
+
+  <h2>1. Как вычислить угол на врага?</h2>
+  <p>Мы знаем: <em>наши координаты</em> (x, y) и <em>координаты врага</em> (ex, ey).
+  Нужно найти угол, на который повернуть пушку.</p>
+
+  <div class="formula-box">
+dx = enemy_x - my_x      # разность по горизонтали
+dy = enemy_y - my_y      # разность по вертикали
+
+# atan2 даёт угол в радианах, math.degrees переводит в градусы
+angle = math.degrees(math.atan2(dx, dy))
+# нормализуем до 0-360
+angle = angle % 360
+  </div>
+
+  <div class="card warn">
+    <div class="card-title">⚠️ Угол пушки — абсолютный, не относительный!</div>
+    <p>Свойство <code>self.gun_heading</code> хранит <em>абсолютный угол</em> пушки (от 0 до 360°).
+    Чтобы направить пушку в нужную сторону — нужно вычислить <em>разницу</em> и повернуть на неё.</p>
+  </div>
+
+  <h2>2. Функция «повернуть пушку на цель»</h2>
+  <pre><span style="color:#c586c0">import</span> math
+
+<span style="color:#c586c0">def</span> <span style="color:#dcdcaa">angle_to</span>(my_x, my_y, target_x, target_y):
+    <span style="color:#ce9178">"""Вычислить абсолютный угол от нас до цели"""</span>
+    dx = target_x - my_x
+    dy = target_y - my_y
+    angle = math.degrees(math.atan2(dx, dy))
+    <span style="color:#c586c0">return</span> angle % <span style="color:#b5cea8">360</span>
+
+<span style="color:#c586c0">def</span> <span style="color:#dcdcaa">normalize_angle</span>(angle):
+    <span style="color:#ce9178">"""Привести угол к диапазону -180..+180 (для минимального поворота)"""</span>
+    <span style="color:#c586c0">while</span> angle > <span style="color:#b5cea8">180</span>: angle -= <span style="color:#b5cea8">360</span>
+    <span style="color:#c586c0">while</span> angle < -<span style="color:#b5cea8">180</span>: angle += <span style="color:#b5cea8">360</span>
+    <span style="color:#c586c0">return</span> angle
+
+<span style="color:#6a9955"># В боте:</span>
+<span style="color:#c586c0">def</span> <span style="color:#dcdcaa">aim_at</span>(self, target_x, target_y):
+    <span style="color:#ce9178">"""Направить пушку на (target_x, target_y)"""</span>
+    target_angle = angle_to(self.x, self.y, target_x, target_y)
+    gun_turn = normalize_angle(target_angle - self.gun_heading)
+    <span style="color:#c586c0">if</span> gun_turn >= <span style="color:#b5cea8">0</span>:
+        self.set_turn_gun_right(gun_turn)
+    <span style="color:#c586c0">else</span>:
+        self.set_turn_gun_left(-gun_turn)
+</pre>
+
+  <h2>3. Полный бот «Снайпер»</h2>
+  <pre><span style="color:#c586c0">import</span> math
+<span style="color:#c586c0">import</span> random
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> ScannedBotEvent
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> HitWallEvent
+
+MARGIN = <span style="color:#b5cea8">80</span>
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">SniperBot</span>(Bot):
+    enemy_x = <span style="color:#b5cea8">400</span>
+    enemy_y = <span style="color:#b5cea8">300</span>
+    enemy_found = <span style="color:#569cd6">False</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#6a9955"># 1. Крутим радар</span>
+            self.set_turn_radar_right(<span style="color:#b5cea8">45</span>)
+
+            <span style="color:#6a9955"># 2. Если нашли врага — целимся</span>
+            <span style="color:#c586c0">if</span> self.enemy_found:
+                self.aim_at(self.enemy_x, self.enemy_y)
+                self.set_fire(<span style="color:#b5cea8">1.5</span>)
+
+            <span style="color:#6a9955"># 3. Движемся (уходим от стен)</span>
+            <span style="color:#c586c0">if</span> self.x < MARGIN <span style="color:#c586c0">or</span> self.x > <span style="color:#b5cea8">800</span>-MARGIN <span style="color:#c586c0">or</span> self.y < MARGIN <span style="color:#c586c0">or</span> self.y > <span style="color:#b5cea8">600</span>-MARGIN:
+                self.set_turn_right(<span style="color:#b5cea8">90</span>)
+            <span style="color:#c586c0">else</span>:
+                self.set_forward(<span style="color:#b5cea8">30</span>)  <span style="color:#6a9955"># небольшое постоянное движение</span>
+
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">aim_at</span>(self, target_x, target_y):
+        dx = target_x - self.x
+        dy = target_y - self.y
+        angle = math.degrees(math.atan2(dx, dy)) % <span style="color:#b5cea8">360</span>
+        gun_turn = angle - self.gun_heading
+        <span style="color:#c586c0">while</span> gun_turn > <span style="color:#b5cea8">180</span>: gun_turn -= <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">while</span> gun_turn < -<span style="color:#b5cea8">180</span>: gun_turn += <span style="color:#b5cea8">360</span>
+        <span style="color:#c586c0">if</span> gun_turn >= <span style="color:#b5cea8">0</span>: self.set_turn_gun_right(gun_turn)
+        <span style="color:#c586c0">else</span>: self.set_turn_gun_left(-gun_turn)
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_scanned_bot</span>(self, event: ScannedBotEvent):
+        self.enemy_x = event.x
+        self.enemy_y = event.y
+        self.enemy_found = <span style="color:#569cd6">True</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_hit_wall</span>(self, event: HitWallEvent):
+        self.back(<span style="color:#b5cea8">20</span>)
+        self.turn_right(<span style="color:#b5cea8">90</span>)
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"SniperBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = SniperBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <div class="card tip">
+    <div class="card-title">💡 Упреждение (для продвинутых)</div>
+    <p>Враг движется. Пуля летит не мгновенно. Чтобы попасть по движущемуся врагу —
+    надо стрелять не туда где он <em>сейчас</em>, а туда где он <em>окажется</em>.
+    Это называется упреждение, разбираем в уроке 8.</p>
+  </div>
+
+  <h2>4. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>SniperBot</code> против <code>PatrolBot</code> из урока 2</li>
+      <li>Посчитай сколько выстрелов нужно чтобы уничтожить врага (через события)</li>
+      <li><strong>Задача:</strong> стрелять мощностью 3 если дистанция &lt; 100, мощностью 1 если &gt; 300</li>
+      <li><strong>Бонус:</strong> добавь вывод «Перезаряжаюсь...» если <code>gun_heat &gt; 0</code></li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li><code>atan2(dx, dy)</code> вычисляет угол от нас до цели</li>
+    <li>Разница между нужным углом и текущим — это поворот пушки</li>
+    <li>Нормализация углов важна: поворачивать в ближайшую сторону (не делать 350° поворот вместо 10°)</li>
+    <li>Стрелять сильнее по близким целям — экономит выстрелы</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-05.html" class="btn secondary">← Урок 5</a>
+    <a href="lesson-07.html" class="btn">Урок 7: Первый бой →</a>
+  </div>
+
+</div>
+</body>
+</html>

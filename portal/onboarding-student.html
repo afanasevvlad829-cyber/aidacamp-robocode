@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тур ученика · AI-студия АйДаКемп</title>
+<link rel="icon" href="/branding/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/docs/assets/onboarding.css">
+<link rel="stylesheet" href="/docs/assets/style.css">
+<style>
+  body { margin: 0; font-family: 'Inter', sans-serif; background: #0d1a2b; height: 100vh; overflow: hidden; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; }
+  .frame { max-width: 1100px; width: 100%; margin: 0 auto; background: #f5f3ec; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .browser-bar { padding: 10px 14px; background: #0d1a2b; display: flex; gap: 6px; align-items: center; }
+  .browser-bar .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .browser-bar .url { margin-left: 14px; font-size: 12px; color: #888; font-family: 'JetBrains Mono', monospace; }
+
+  /* === основной layout студии (как в Open WebUI) === */
+  .studio { display: grid; grid-template-columns: 220px 1fr; flex: 1; min-height: 0; background: #f5f3ec; overflow: hidden; }
+
+  /* Левая панель — sidebar */
+  aside.sidebar { background: white; padding: 14px; border-right: 1px solid #e2e8f0; overflow-y: auto; }
+  .sb-title { font-size: 11px; color: #5b6478; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .sb-new { background: #ec9b44; color: #0d1a2b; padding: 8px 10px; border-radius: 6px; font-weight: 500; font-size: 13px; cursor: pointer; margin-bottom: 14px; text-align: center; }
+  .sb-chat { background: #f5f3ec; padding: 8px 10px; border-radius: 6px; margin-bottom: 4px; font-size: 13px; color: #0d1a2b; }
+  .sb-chat.active { background: #fef7ec; color: #ad5b00; font-weight: 500; }
+
+  /* Главная — чат */
+  main.chat { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 0; position: relative; overflow: hidden; }
+
+  /* Шапка с моделью */
+  .model-header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; }
+  .model-icon { width: 26px; height: 26px; border-radius: 50%; background: #1d9e75; display: flex; align-items: center; justify-content: center; }
+  .model-icon svg { width: 14px; height: 14px; color: white; }
+  .model-icon.paid { background: #185fa5; }
+  .model-icon.cheap { background: #ec9b44; }
+  .model-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .model-tag { font-size: 11px; color: #5b6478; }
+  .model-arrow { color: #5b6478; }
+
+  /* Выпадашка моделей */
+  .models-dropdown { position: absolute; top: 60px; left: 18px; right: 18px; background: white; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 12px 32px rgba(13,26,43,0.15); padding: 8px; z-index: 5; max-height: 540px; overflow-y: auto; display: none; }
+  .models-dropdown.show { display: block; }
+  .models-dropdown .group-h { font-size: 10px; color: #5b6478; text-transform: uppercase; letter-spacing: 1px; padding: 8px 10px 4px; }
+  .m-row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+  .m-row:hover { background: #f5f3ec; }
+  .m-circle { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .m-circle.free { background: #1d9e75; color: white; }
+  .m-circle.paid { background: #185fa5; color: white; }
+  .m-circle.cheap { background: #ec9b44; color: #0d1a2b; }
+  .m-circle.russian { background: white; border: 1.5px solid #185fa5; position: relative; overflow: hidden; }
+  .m-circle.russian::before { content: ''; position: absolute; left: 0; right: 0; top: 33%; height: 33%; background: #fff; }
+  .m-circle.russian::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 33%; background: #d80027; }
+  .m-circle.russian::after { box-shadow: inset 0 -100% 0 -67% #185fa5; }
+  .m-circle.image { background: #d4537e; color: white; }
+  .m-circle.our { background: #0d1a2b; color: #ec9b44; font-weight: 600; font-size: 10px; }
+  .m-circle svg { width: 13px; height: 13px; }
+  .m-info { flex: 1; }
+  .m-name { font-size: 13px; font-weight: 500; }
+  .m-desc { font-size: 11px; color: #5b6478; }
+
+  /* Сообщения */
+  .messages { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+  .msg { padding: 9px 13px; border-radius: 12px; font-size: 13px; max-width: 80%; line-height: 1.5; }
+  .msg.user { align-self: flex-end; background: #fef7ec; color: #ad5b00; border: 1px solid #f5dab0; }
+  .msg.ai { align-self: flex-start; background: white; color: #0d1a2b; border: 1px solid #e2e8f0; }
+  .msg.ai code { background: #f5f3ec; padding: 1px 5px; border-radius: 3px; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+  .cache-tag { align-self: flex-start; background: #e1f5ee; color: #0f6e56; font-size: 11px; padding: 3px 9px; border-radius: 4px; }
+
+  /* Инпут */
+  .input-bar { display: flex; gap: 8px; align-items: center; background: white; padding: 10px 14px; border-radius: 10px; border: 1px solid #e2e8f0; }
+  .input-bar .field { flex: 1; color: #5b6478; font-size: 13px; }
+  .input-bar .field.has-text { color: #0d1a2b; font-style: italic; }
+  .input-bar .icon-btn { width: 28px; height: 28px; border-radius: 50%; background: #f5f3ec; display: flex; align-items: center; justify-content: center; }
+  .input-bar .icon-btn svg { width: 14px; height: 14px; color: #0d1a2b; }
+  .input-bar .send { background: #ec9b44; color: #0d1a2b; padding: 6px 12px; border-radius: 6px; font-weight: 500; font-size: 12px; }
+
+  /* Виджет энергии */
+  .energy-widget { position: absolute; right: 18px; bottom: 80px; background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 24px rgba(13,26,43,0.12); }
+  .energy-widget .ae-icon { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ec9b44, #d8852e); display: flex; align-items: center; justify-content: center; color: white; }
+  .energy-widget .ae-icon svg { width: 18px; height: 18px; }
+  .energy-widget .ae-info { display: flex; flex-direction: column; }
+  .energy-widget .ae-label { font-size: 11px; color: #5b6478; }
+  .energy-widget .ae-bar { display: flex; gap: 2px; margin-top: 4px; }
+  .energy-widget .ae-bar span { width: 14px; height: 6px; background: #e2e8f0; border-radius: 2px; }
+  .energy-widget .ae-bar span.on { background: #ec9b44; }
+
+  /* AI-сериал — 4 кадра */
+  .serial-result { background: white; border-radius: 12px; padding: 14px 18px; border: 1px solid #e2e8f0; }
+  .serial-title { font-weight: 500; font-size: 15px; margin-bottom: 12px; color: #0d1a2b; }
+  .serial-frames { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .frame-item { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: flex-end; padding: 8px; color: white; font-size: 10px; line-height: 1.3; font-weight: 500; }
+  .frame-1 { background: linear-gradient(135deg, #534ab7, #26215c); }
+  .frame-2 { background: linear-gradient(135deg, #ec9b44, #ad5b00); }
+  .frame-3 { background: linear-gradient(135deg, #378add, #042c53); }
+  .frame-4 { background: linear-gradient(135deg, #d4537e, #4b1528); }
+  .serial-text { font-size: 12px; color: #5b6478; line-height: 1.5; }
+
+  /* Поисковая плашка */
+  .search-pill { background: #e1f5ee; color: #0f6e56; padding: 6px 12px; border-radius: 20px; font-size: 11px; align-self: flex-start; display: flex; gap: 6px; align-items: center; }
+
+  /* Скрытие/показ сцен */
+  .scene { display: none; }
+  .scene.active { display: block; }
+  .scene-wrap.flex { display: flex; flex-direction: column; gap: 10px; }
+  .scene[data-scene] { animation: sf 0.3s; }
+  @keyframes sf { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+<script src="/docs/assets/layout.js" defer></script>
+</head>
+<body>
+
+<div class="frame">
+  <div class="browser-bar">
+    <span class="dot" style="background:#f09595"></span>
+    <span class="dot" style="background:#fac775"></span>
+    <span class="dot" style="background:#97c459"></span>
+    <span class="url">https://ai.aidacamp.ru</span>
+  </div>
+  <div class="studio">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-title">МОИ ЧАТЫ</div>
+      <div class="sb-new">+ Новый чат</div>
+      <div class="sb-chat active">Игра про космос</div>
+      <div class="sb-chat">Объясни циклы for</div>
+      <div class="sb-chat">Открытка маме</div>
+      <div class="sb-chat">Загадки на урок</div>
+      <div class="sb-chat">Решение задачи</div>
+    </aside>
+
+    <!-- Main chat -->
+    <main class="chat">
+      <!-- Шапка модели -->
+      <div class="model-header" id="modelHeader">
+        <div class="model-icon" id="modelIconBox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="model-name" id="modelNameLabel">free-llama — бесплатная</span>
+        <span class="model-tag">Llama 3.3 70B</span>
+        <span class="model-arrow">▾</span>
+      </div>
+
+      <!-- Выпадашка моделей -->
+      <div class="models-dropdown" id="modelsDropdown">
+        <div class="group-h">Бесплатные</div>
+        <div class="m-row"><div class="m-circle free"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="m-info"><div class="m-name">free-llama — Llama 3.3 70B</div><div class="m-desc">Бесплатно, безлимит для тренировки</div></div></div>
+        <div class="m-row"><div class="m-circle free"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="m-info"><div class="m-name">free-gemini — Google Flash</div><div class="m-desc">Бесплатно, ~1500 запросов в день</div></div></div>
+        <div class="m-row"><div class="m-circle free"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="m-info"><div class="m-name">free-gpt-oss — GPT-OSS 120B</div><div class="m-desc">Бесплатно, открытые веса OpenAI</div></div></div>
+
+        <div class="group-h">Дёшево</div>
+        <div class="m-row"><div class="m-circle cheap">¢</div><div class="m-info"><div class="m-name">cheap-deepseek — DeepSeek V3.1</div><div class="m-desc">Очень дёшево, отлично в коде</div></div></div>
+        <div class="m-row"><div class="m-circle cheap">¢</div><div class="m-info"><div class="m-name">cheap-qwen-coder — Qwen Coder 32B</div><div class="m-desc">Лучшая дешёвая для программирования</div></div></div>
+
+        <div class="group-h">Платные</div>
+        <div class="m-row"><div class="m-circle paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v20M5 9h14M5 15h14"/></svg></div><div class="m-info"><div class="m-name">smart — Claude Haiku</div><div class="m-desc">Умная, для серьёзных задач</div></div></div>
+        <div class="m-row"><div class="m-circle paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v20M5 9h14M5 15h14"/></svg></div><div class="m-info"><div class="m-name">fast — GPT-4o-mini</div><div class="m-desc">Быстрая модель OpenAI</div></div></div>
+
+        <div class="group-h">Российские (русский лучше всех)</div>
+        <div class="m-row"><div class="m-circle russian"></div><div class="m-info"><div class="m-name">yandex-pro — YandexGPT Pro</div><div class="m-desc">Российский провайдер, нативный русский</div></div></div>
+        <div class="m-row"><div class="m-circle russian"></div><div class="m-info"><div class="m-name">gigachat — Сбер GigaChat</div><div class="m-desc">Российский провайдер от Сбера</div></div></div>
+
+        <div class="group-h">Картинки и наши</div>
+        <div class="m-row"><div class="m-circle image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M21 15l-5-5-5 5-2-2-5 5"/></svg></div><div class="m-info"><div class="m-name">image-flux — рисует картинки</div><div class="m-desc">FLUX, ~5 ₽ за картинку</div></div></div>
+        <div class="m-row"><div class="m-circle our">АК</div><div class="m-info"><div class="m-name">AI-Сериал — мультик из 4 кадров</div><div class="m-desc">Бесплатно. Превращает идею в готовый ролик</div></div></div>
+      </div>
+
+      <!-- СЦЕНЫ — переключаются по шагам -->
+      <div class="scene-wrap flex" style="flex: 1;">
+
+        <!-- Сцена 1, 2: дефолт -->
+        <div class="scene active" data-scene="default">
+          <div class="messages">
+            <div class="msg user">Объясни циклы for на Python простыми словами</div>
+            <div class="msg ai">Цикл <code>for</code> — это когда ты говоришь компьютеру: «повтори вот это много раз». Например, чтобы вывести «привет» 5 раз: <code>for i in range(5): print("привет")</code>.</div>
+          </div>
+        </div>
+
+        <!-- Сцена 4: с выделенным промптом -->
+        <div class="scene" data-scene="prompt-detail">
+          <div class="messages">
+            <div class="msg user">Напиши на Python функцию, которая принимает список чисел и возвращает только чётные. Добавь комментарии на русском.</div>
+            <div class="msg ai">Конечно! Вот пошаговое объяснение: чётное число — то, которое делится на 2 без остатка...<br><br>Попробуй сам, и я подскажу если застрянешь.</div>
+          </div>
+        </div>
+
+        <!-- Сцена 5: подсветка кэша -->
+        <div class="scene" data-scene="cache">
+          <div class="messages">
+            <div class="msg user">Объясни циклы for на Python простыми словами</div>
+            <div class="cache-tag">⚡ из кэша · 0 единиц энергии</div>
+            <div class="msg ai">Цикл <code>for</code> — это когда ты говоришь компьютеру: «повтори вот это много раз»...</div>
+          </div>
+        </div>
+
+        <!-- Сцена 7: веб-поиск -->
+        <div class="scene" data-scene="search">
+          <div class="messages">
+            <div class="msg user">Сколько стран сейчас в Европе?</div>
+            <div class="search-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20"/></svg>
+              ищу свежие данные в интернете…
+            </div>
+            <div class="msg ai">В Европе сейчас 50 стран. Источник: <em>en.wikipedia.org/wiki/List_of_European_countries</em></div>
+          </div>
+        </div>
+
+        <!-- Сцена 8: AI-сериал — пример мультика -->
+        <div class="scene" data-scene="serial">
+          <div class="messages">
+            <div class="msg user">сделай мультик: котик-космонавт спасает планету от грустных астероидов</div>
+            <div class="msg ai">
+              <div class="serial-result">
+                <div class="serial-title">🎬 Биткот и грустные астероиды</div>
+                <div class="serial-frames">
+                  <div class="frame-item frame-1">Биткот в ракете летит к астероидам</div>
+                  <div class="frame-item frame-2">Рассказывает им весёлую историю</div>
+                  <div class="frame-item frame-3">Астероиды улыбаются и танцуют</div>
+                  <div class="frame-item frame-4">Все вместе летят к новой планете</div>
+                </div>
+                <div class="serial-text">Сценарий + 4 картинки + готовый ролик. Можно сохранить в портфолио.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Сцена 9: безопасность — внимание -->
+        <div class="scene" data-scene="safety">
+          <div class="messages">
+            <div class="msg user" style="background: #fdecec; color: #791f1f; border-color: #f7c1c1;">⚠ так писать НЕ нужно</div>
+            <div class="msg user" style="background: #fdecec; color: #791f1f; border-color: #f7c1c1;">меня зовут Маша Котова, мой телефон +7 916...</div>
+            <div class="msg ai" style="background: #e1f5ee; border-color: #c0dfd0; color: #0f6e56;">Имя, телефон, адрес и пароли — никогда не пиши в чат. Это уходит во внешние сервисы. Лучше так: «Помоги составить текст для презентации».</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Инпут -->
+      <div class="input-bar" id="inputBar">
+        <span class="icon-btn" id="globeBtn" title="веб-поиск">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20"/></svg>
+        </span>
+        <span class="field" id="inputField">напиши свой вопрос…</span>
+        <span class="send">отправить</span>
+      </div>
+
+      <!-- Виджет энергии (виден на шаге 6 и далее) -->
+      <div class="energy-widget" id="energyWidget" style="display: none;">
+        <div class="ae-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="ae-info">
+          <div class="ae-label">энергия на сегодня</div>
+          <div class="ae-bar">
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="/docs/assets/onboarding.js"></script>
+<script>
+const startBar = document.createElement('div');
+startBar.className = 'onb-start-bar';
+startBar.innerHTML = `
+  <div class="voice-avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+  <div class="text">
+    <div class="who">Тур по AI-студии · Алёна</div>
+    <div class="what">3 минуты с голосом — что куда нажимать</div>
+  </div>
+  <div class="actions">
+    <button class="btn-go" id="onbGo">▶ начать</button>
+    <button class="btn-skip" id="onbSkip">пропустить</button>
+  </div>
+`;
+document.body.appendChild(startBar);
+document.getElementById('onbGo').addEventListener('click', () => { startBar.remove(); startTour(); });
+document.getElementById('onbSkip').addEventListener('click', () => startBar.remove());
+
+function showScene(name) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.dataset.scene === name));
+}
+function showDropdown(show) {
+  document.getElementById('modelsDropdown').classList.toggle('show', show);
+}
+function showEnergy(show) {
+  document.getElementById('energyWidget').style.display = show ? 'flex' : 'none';
+}
+function setInputText(text) {
+  const f = document.getElementById('inputField');
+  if (text) { f.textContent = text; f.classList.add('has-text'); }
+  else { f.textContent = 'напиши свой вопрос…'; f.classList.remove('has-text'); }
+}
+function setModel(name, tag, iconClass) {
+  document.getElementById('modelNameLabel').textContent = name;
+  document.querySelector('.model-tag').textContent = tag;
+  const box = document.getElementById('modelIconBox');
+  box.className = 'model-icon ' + iconClass;
+}
+
+function startTour() {
+  const steps = [
+    {
+      audio: '/docs/audio/student/01_hello.mp3',
+      text: 'Привет! Сейчас за 3 минуты покажу, как работает студия. Поехали!',
+      target: null,
+      onShow: () => { showScene('default'); showDropdown(false); showEnergy(false); setModel('free-llama — бесплатная','Llama 3.3 70B','free'); }
+    },
+    {
+      audio: '/docs/audio/student/02_chats.mp3',
+      text: 'Слева — твои чаты. Все разговоры сохраняются, можно вернуться через неделю.',
+      target: '#sidebar',
+      placement: 'right'
+    },
+    {
+      audio: '/docs/audio/student/03_models.mp3',
+      text: 'Сверху — выбор модели. Зелёные — бесплатные. Оранжевые — дёшево. Синие — платные. Российские по-русски. И AI-Сериал.',
+      target: '#modelsDropdown',
+      placement: 'right',
+      onShow: () => { showDropdown(true); }
+    },
+    {
+      audio: '/docs/audio/student/04_prompt.mp3',
+      text: 'Промпт пиши внизу. Чем точнее формулировка — тем лучше ответ. Нейросеть читает буквально.',
+      target: '#inputBar',
+      placement: 'top',
+      onShow: () => { showDropdown(false); showScene('prompt-detail'); setInputText('Напиши на Python функцию для чётных чисел…'); }
+    },
+    {
+      audio: '/docs/audio/student/05_cache.mp3',
+      text: 'Зелёная плашка «из кэша» — одноклассник уже спрашивал. Ответ бесплатно для тебя.',
+      target: '.cache-tag',
+      placement: 'right',
+      onShow: () => { showScene('cache'); setInputText(''); }
+    },
+    {
+      audio: '/docs/audio/student/06_energy.mp3',
+      text: 'Снизу — энергия. По 100 единиц в день. Бесплатные модели не считаются. Если кончится — попроси преподавателя, он добавит.',
+      target: '#energyWidget',
+      placement: 'top',
+      onShow: () => { showEnergy(true); showScene('default'); }
+    },
+    {
+      audio: '/docs/audio/student/07_search.mp3',
+      text: 'Глобус слева — веб-поиск. Нейросеть найдёт свежие данные в интернете.',
+      target: '#globeBtn',
+      placement: 'top',
+      onShow: () => { showScene('search'); }
+    },
+    {
+      audio: '/docs/audio/student/08_serial.mp3',
+      text: 'AI-Сериал — выбери эту модель и опиши идею мультика. Получишь 4 кадра со сценарием.',
+      target: '.serial-frames',
+      placement: 'top',
+      onShow: () => { showScene('serial'); setModel('AI-Сериал — мультики', 'наша модель', 'our'); }
+    },
+    {
+      audio: '/docs/audio/student/09_safety.mp3',
+      text: 'И главное: не пиши свой адрес, телефон, пароли. Запрос уходит во внешние сервисы. Удачи!',
+      target: null,
+      onShow: () => { showScene('safety'); }
+    },
+  ];
+
+  // Расширяем класс Onboarding чтобы выполнялась onShow
+  class StudentOnb extends Onboarding {
+    show(i) {
+      const s = this.steps[i];
+      if (s && s.onShow) try { s.onShow(); } catch(e) { console.warn(e); }
+      super.show(i);
+    }
+  }
+  new StudentOnb(steps, { onClose: () => { window.location.href = '/'; } });
+}
+</script>
+</body>
+</html>

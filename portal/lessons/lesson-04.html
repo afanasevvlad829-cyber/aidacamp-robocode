@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 4 — Радар | Tank Royale</title>
+<style>
+  :root{--accent:#22c55e;--accent2:#3b82f6;--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--code-bg:#0d1117;--warn:#f59e0b;--danger:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:14px}.topbar a:hover{color:var(--accent)}
+  .lesson-badge{background:var(--accent);color:#000;font-weight:700;font-size:13px;padding:3px 10px;border-radius:20px}
+  .container{max-width:860px;margin:0 auto;padding:40px 24px 80px}
+  h1{font-size:2rem;font-weight:800;margin-bottom:8px}h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted);margin-bottom:32px;font-size:1.05rem}
+  .meta-row{display:flex;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+  .meta-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:13px;display:flex;align-items:center;gap:6px}
+  h2{font-size:1.3rem;font-weight:700;margin:36px 0 12px;color:var(--accent2)}
+  p{margin-bottom:14px}ul,ol{margin:0 0 16px 24px}li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin:20px 0}
+  .card.goal{border-left:4px solid var(--accent)}.card.task{border-left:4px solid var(--accent2)}
+  .card.warn{border-left:4px solid var(--warn)}.card.tip{border-left:4px solid #a855f7}
+  .card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+  .card.goal .card-title{color:var(--accent)}.card.task .card-title{color:var(--accent2)}
+  .card.warn .card-title{color:var(--warn)}.card.tip .card-title{color:#a855f7}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;overflow-x:auto;margin:16px 0;font-family:'Consolas','Fira Code',monospace;font-size:14px;line-height:1.6}
+  code{font-family:'Consolas','Fira Code',monospace;font-size:.9em;background:var(--code-bg);padding:2px 6px;border-radius:4px;color:#7dd3fc}
+  .nav-footer{display:flex;justify-content:space-between;align-items:center;margin-top:56px;padding-top:24px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none;font-size:.95rem;transition:opacity .2s}
+  .btn:hover{opacity:.85}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+  .highlight{color:var(--accent);font-weight:600}
+  .check-list{list-style:none;margin:0;padding:0}.check-list li{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .check-list li::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:2px}
+  .api-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  .api-table th{background:#0d1117;padding:10px 14px;text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+  .api-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+  .api-table tr:last-child td{border-bottom:none}
+  .radar-diagram{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:20px;font-family:monospace;font-size:13px;color:var(--accent);margin:16px 0;text-align:center;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="tank-battle.html">← Главная методичка</a>
+  <span style="color:var(--border)">|</span>
+  <a href="lessons/">Все уроки</a>
+  <span style="color:var(--border)">|</span>
+  <a href="../gui/" target="_blank" style="color:#22c55e">▶ Открыть арену</a>
+  <span style="margin-left:auto" class="lesson-badge">Урок 4 из 10</span>
+</div>
+<div class="container">
+
+  <h1><span>Урок 4.</span> Радар: видеть врагов</h1>
+  <p class="subtitle">Радар — это глаза танка. Учимся обнаруживать противников и получать их координаты</p>
+
+  <div class="meta-row">
+    <div class="meta-chip">⏱ 20 минут</div>
+    <div class="meta-chip">🎯 10–14 лет</div>
+    <div class="meta-chip">🐍 Python</div>
+    <div class="meta-chip">📦 Нужны уроки 1–3</div>
+  </div>
+
+  <div class="card goal">
+    <div class="card-title">🏁 Цель урока</div>
+    <p>Научиться использовать радар для обнаружения врагов. Получать координаты врага,
+    дистанцию до него и направление. Создать бота который <em>видит</em> врага и реагирует.</p>
+  </div>
+
+  <h2>1. Что такое радар?</h2>
+  <p>Радар — третья независимая часть танка (корпус / пушка / радар).
+  Он сканирует небольшой сектор (≈ 36°) в направлении своего вращения.
+  Всё что попадает в сектор — обнаружено.</p>
+
+  <div class="radar-diagram">
+         Север (0°)
+            ↑
+    ←  Запад│Восток  →
+    (270°)  │  (90°)
+            ↓
+         Юг (180°)
+
+  🔵 Твой танк  ← радар крутится вокруг него
+  Сектор обзора: ~36° за каждый тик
+  Обнаружение: событие on_scanned_bot
+  </div>
+
+  <h2>2. Событие on_scanned_bot</h2>
+  <p>Когда радар засекает врага — срабатывает событие <code>on_scanned_bot</code>.
+  Внутри него — вся информация о замеченном боте:</p>
+
+  <table class="api-table">
+    <thead><tr><th>Свойство</th><th>Что это</th><th>Пример</th></tr></thead>
+    <tbody>
+      <tr><td><code>event.scanned_bot_id</code></td><td>ID врага</td><td><code>42</code></td></tr>
+      <tr><td><code>event.distance</code></td><td>Дистанция до врага (единицы)</td><td><code>230.5</code></td></tr>
+      <tr><td><code>event.direction</code></td><td>Направление на врага (°)</td><td><code>135.0</code></td></tr>
+      <tr><td><code>event.x</code>, <code>event.y</code></td><td>Координаты врага на арене</td><td><code>520.0, 300.0</code></td></tr>
+      <tr><td><code>event.energy</code></td><td>Текущее HP врага</td><td><code>87.5</code></td></tr>
+      <tr><td><code>event.heading</code></td><td>Курс движения врага (°)</td><td><code>45.0</code></td></tr>
+      <tr><td><code>event.speed</code></td><td>Скорость врага (единиц/тик)</td><td><code>6.0</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Простое сканирование — бот-наблюдатель</h2>
+  <pre><span style="color:#6a9955"># lesson4_scanner.py — сканируем и выводим инфо</span>
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> ScannedBotEvent
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">ScannerBot</span>(Bot):
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            self.set_turn_radar_right(<span style="color:#b5cea8">360</span>)  <span style="color:#6a9955"># постоянно крутим радар</span>
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_scanned_bot</span>(self, event: ScannedBotEvent):
+        print(<span style="color:#ce9178">f"Вижу врага! ID={event.scanned_bot_id}"</span>)
+        print(<span style="color:#ce9178">f"  Дистанция: {event.distance:.0f} ед."</span>)
+        print(<span style="color:#ce9178">f"  Направление: {event.direction:.1f}°"</span>)
+        print(<span style="color:#ce9178">f"  HP врага: {event.energy:.1f}"</span>)
+        print(<span style="color:#ce9178">f"  Координаты: ({event.x:.0f}, {event.y:.0f})"</span>)
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"ScannerBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = ScannerBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <h2>4. «Следим за радаром» — удерживать врага в прицеле</h2>
+  <p>Самая полезная техника: когда обнаружил врага — <em>слегка</em> доворачиваем радар
+  чтобы не потерять его из вида. Это называется «lock on» (захват цели).</p>
+
+  <pre><span style="color:#c586c0">import</span> math
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api <span style="color:#c586c0">import</span> Bot, BotInfo
+<span style="color:#c586c0">from</span> robocode_tank_royale.bot_api.events <span style="color:#c586c0">import</span> ScannedBotEvent
+
+<span style="color:#c586c0">class</span> <span style="color:#4ec9b0">TrackerBot</span>(Bot):
+    <span style="color:#6a9955"># Запоминаем последнюю позицию врага</span>
+    enemy_x = <span style="color:#569cd6">None</span>
+    enemy_y = <span style="color:#569cd6">None</span>
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">run</span>(self):
+        <span style="color:#c586c0">while</span> <span style="color:#569cd6">True</span>:
+            <span style="color:#c586c0">if</span> self.enemy_x <span style="color:#c586c0">is</span> <span style="color:#569cd6">None</span>:
+                <span style="color:#6a9955"># Враг не найден — крутим радар на 360°</span>
+                self.set_turn_radar_right(<span style="color:#b5cea8">360</span>)
+            <span style="color:#c586c0">else</span>:
+                <span style="color:#6a9955"># Враг найден — направляем пушку в его сторону</span>
+                dx = self.enemy_x - self.x
+                dy = self.enemy_y - self.y
+                angle = math.degrees(math.atan2(dx, dy))
+                <span style="color:#6a9955"># Нормализуем угол до 0-360</span>
+                angle = angle % <span style="color:#b5cea8">360</span>
+                <span style="color:#6a9955"># Поворачиваем пушку на нужный угол</span>
+                gun_turn = angle - self.gun_heading
+                self.set_turn_gun_left(-gun_turn)
+            self.go()
+
+    <span style="color:#c586c0">def</span> <span style="color:#dcdcaa">on_scanned_bot</span>(self, event: ScannedBotEvent):
+        <span style="color:#6a9955"># Обновляем позицию врага</span>
+        self.enemy_x = event.x
+        self.enemy_y = event.y
+        <span style="color:#6a9955"># Удерживаем радар на враге (минимальный доворот)</span>
+        self.set_turn_radar_left(<span style="color:#b5cea8">5</span>)
+        print(<span style="color:#ce9178">f"Слежу за врагом: дистанция {event.distance:.0f}"</span>)
+
+
+<span style="color:#c586c0">if</span> __name__ == <span style="color:#ce9178">"__main__"</span>:
+    info = BotInfo(name=<span style="color:#ce9178">"TrackerBot"</span>, version=<span style="color:#ce9178">"1.0"</span>, authors=[<span style="color:#ce9178">"Я"</span>])
+    bot = TrackerBot(bot_info=info, server_url=<span style="color:#ce9178">"ws://159.194.223.55:7654"</span>)
+    bot.start()
+</pre>
+
+  <div class="card tip">
+    <div class="card-title">💡 Команды радара</div>
+    <p><code>turn_radar_left(deg)</code> / <code>turn_radar_right(deg)</code> — блокирующие<br>
+    <code>set_turn_radar_left(deg)</code> / <code>set_turn_radar_right(deg)</code> — неблокирующие<br>
+    <code>radar_heading</code> — текущий угол радара (свойство)</p>
+  </div>
+
+  <h2>5. Задание урока</h2>
+  <div class="card task">
+    <div class="card-title">📝 Задание</div>
+    <ol>
+      <li>Запусти <code>ScannerBot</code> — посмотри что он видит в консоли</li>
+      <li>Добавь в ScannerBot вывод: «Враг близко!» если дистанция &lt; 200, «Далеко» если &gt; 200</li>
+      <li><strong>Задача:</strong> при обнаружении врага с HP меньше 30 — выведи «Финальный удар!»</li>
+      <li><strong>Бонус:</strong> TrackerBot — добавь стрельбу в сторону врага при обнаружении</li>
+    </ol>
+  </div>
+
+  <h2>Итоги урока</h2>
+  <ul class="check-list">
+    <li>Радар сканирует сектор ~36° и вызывает <code>on_scanned_bot</code> при обнаружении</li>
+    <li>В событии: координаты, дистанция, направление, HP и скорость врага</li>
+    <li>Постоянно крутить радар на 360° — простейший способ не потерять врага</li>
+    <li>«Lock on» — удерживать минимальным доворотом, чтобы не выпускать из виду</li>
+  </ul>
+
+  <div class="nav-footer">
+    <a href="lesson-03.html" class="btn secondary">← Урок 3</a>
+    <a href="lesson-05.html" class="btn">Урок 5: Стены →</a>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,164 @@
+# AI-студия АйДаКемп — тестовый стек
+# 2-3 пользователя, всё через OpenRouter, Postgres переиспользуем хост-овый
+services:
+
+  redis:
+    image: redis:7-alpine
+    container_name: aistudio-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save 60 1
+    volumes:
+      - ./data/redis:/data
+    networks: [aistudio]
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+  qdrant:
+    image: qdrant/qdrant:v1.10.1
+    container_name: aistudio-qdrant
+    restart: unless-stopped
+    volumes:
+      - ./data/qdrant:/qdrant/storage
+    networks: [aistudio]
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: 6333
+
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    mem_limit: 1500m
+    memswap_limit: 1500m
+    container_name: aistudio-litellm
+    restart: unless-stopped
+    depends_on: [redis]
+    ports:
+      - "127.0.0.1:8091:4000"  # доступ только локально, наружу через nginx
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+      - ./litellm/certs/ca-bundle.crt:/etc/ssl/certs/ca-certificates.crt:ro
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
+      DATABASE_URL: postgresql://${PG_USER}:${PG_PASSWORD}@host.docker.internal:5432/aistudio_litellm
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      LANGFUSE_HOST: ${LANGFUSE_HOST}
+      YANDEX_GPT_KEY: ${YANDEX_GPT_KEY}
+      YANDEX_FOLDER_ID: ${YANDEX_FOLDER_ID}
+      GIGACHAT_AUTH_KEY: ${GIGACHAT_AUTH_KEY}
+      GIGACHAT_SCOPE: ${GIGACHAT_SCOPE}
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      CURL_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      SERVER_ROOT_PATH: /litellm
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: --config /app/config.yaml --port 4000 --num_workers 1
+    networks: [aistudio]
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    mem_limit: 1800m
+    memswap_limit: 1800m
+    container_name: aistudio-webui
+    restart: unless-stopped
+    depends_on: [litellm]
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ./data/webui:/app/backend/data
+      - ./branding:/app/branding:ro
+    environment:
+      WEBUI_NAME: "AI-студия АйДаКемп"
+      ENABLE_DEFAULT_SUGGESTIONS: "false"
+      DEFAULT_PROMPT_SUGGESTIONS: "[]"
+      DEFAULT_MODELS: "free-llama"
+      WEBUI_FAVICON_URL: "https://ai.aidacamp.ru/static/favicon.ico"
+      CUSTOM_NAME: "AI-студия АйДаКемп"
+      WEBUI_AUTH: "true"
+      ENABLE_API_KEYS: "true"
+      ENABLE_API_KEY_ENDPOINT_RESTRICTIONS: "false"
+      ENABLE_SIGNUP: "false"            # учитель создаёт аккаунты сам
+      DEFAULT_LOCALE: "ru-RU"
+      DEFAULT_USER_ROLE: "user"
+      DATABASE_URL: postgresql://${PG_USER}:${PG_PASSWORD}@host.docker.internal:5432/aistudio_webui
+      OPENAI_API_BASE_URL: http://litellm:4000/v1
+      OPENAI_API_KEY: ${LITELLM_MASTER_KEY}
+      ENABLE_RAG_WEB_SEARCH: "true"
+      RAG_WEB_SEARCH_ENGINE: "searxng"
+      SEARXNG_QUERY_URL: "http://searxng:8080/search?q=<query>"
+      RAG_WEB_SEARCH_RESULT_COUNT: "5"
+      RAG_WEB_SEARCH_CONCURRENT_REQUESTS: "5"
+      ENABLE_OLLAMA_API: "false"
+      ENABLE_IMAGE_GENERATION: "true"
+      IMAGE_GENERATION_ENGINE: openai    # через LiteLLM на FLUX/DALL-E
+      IMAGES_OPENAI_API_BASE_URL: http://litellm:4000/v1
+      IMAGES_OPENAI_API_KEY: ${LITELLM_MASTER_KEY}
+      AUDIO_STT_ENGINE: openai
+      AUDIO_STT_OPENAI_API_BASE_URL: http://litellm:4000/v1
+      AUDIO_STT_OPENAI_API_KEY: ${LITELLM_MASTER_KEY}
+      AUDIO_TTS_ENGINE: openai
+      AUDIO_TTS_OPENAI_API_BASE_URL: http://litellm:4000/v1
+      AUDIO_TTS_OPENAI_API_KEY: ${LITELLM_MASTER_KEY}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [aistudio]
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: aistudio-searxng
+    restart: unless-stopped
+    volumes:
+      - ./searxng:/etc/searxng:rw
+    environment:
+      SEARXNG_REDIS_URL: "redis://redis:6379/2"
+      UWSGI_WORKERS: "2"
+      UWSGI_THREADS: "2"
+    networks: [aistudio]
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+  teacher-api:
+    build: ./teacher-api
+    container_name: aistudio-teacher-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8092:8080"
+    environment:
+      PG_HOST: host.docker.internal
+      PG_PASSWORD: ${PG_PASSWORD}
+      DASHBOARD_TOKEN: ${WEBUI_ADMIN_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [aistudio]
+    mem_limit: 200m
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: aistudio-watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_INCLUDE_RESTARTING: "true"
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCHEDULE: "0 0 4 * * 0"
+      TZ: Europe/Moscow
+    networks: [aistudio]
+
+networks:
+  aistudio:
+    driver: bridge
