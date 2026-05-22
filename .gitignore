@@ -1,0 +1,5 @@
+*.jar
+*.bak
+__pycache__/
+*.patch
+*.pyc

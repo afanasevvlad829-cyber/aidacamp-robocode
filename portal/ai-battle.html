@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Battle — AidaCamp</title>
+<style>
+:root {
+  --bg: #0f172a; --card: #1e293b; --border: #334155;
+  --accent: #22c55e; --blue: #3b82f6; --red: #ef4444;
+  --gold: #f59e0b; --text: #e2e8f0; --muted: #94a3b8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+/* Header */
+.header { background: var(--card); border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.header-title { font-size: 1.1rem; font-weight: 700; }
+.header-title span { color: var(--gold); }
+.chip { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--muted); transition: all .3s; }
+.chip.live { background: #14532d; border-color: var(--accent); color: var(--accent); }
+.btn { border: none; border-radius: 8px; padding: 8px 20px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .2s; }
+.btn:hover { opacity: .85; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-start { background: var(--gold); color: #000; margin-left: auto; }
+.btn-stop  { background: var(--card); color: var(--red); border: 1px solid var(--red); }
+
+/* Layout */
+.body { display: flex; flex: 1; overflow: hidden; }
+
+/* Left panel */
+.panel { width: 300px; flex-shrink: 0; background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; }
+.panel-section { padding: 16px; border-bottom: 1px solid var(--border); }
+.panel-section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 12px; }
+
+/* Model cards */
+.model-grid { display: flex; flex-direction: column; gap: 6px; }
+.model-card {
+  border: 2px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: 10px;
+  background: transparent;
+}
+.model-card:hover { border-color: var(--blue); background: rgba(59,130,246,.06); }
+.model-card.selected { border-color: var(--blue); background: rgba(59,130,246,.12); }
+.model-card.selected-2 { border-color: var(--gold); background: rgba(245,158,11,.1); }
+.model-logo { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+.model-name { font-size: 13px; font-weight: 600; }
+.model-sub  { font-size: 11px; color: var(--muted); }
+.model-slot { margin-left: auto; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+.slot-1 { background: rgba(59,130,246,.3); color: #93c5fd; }
+.slot-2 { background: rgba(245,158,11,.3); color: #fcd34d; }
+
+/* VS indicator */
+.vs-bar { text-align: center; padding: 8px; font-size: 20px; font-weight: 900; color: var(--border); }
+.vs-bar.ready { color: var(--gold); }
+
+/* Log */
+.log-panel { flex: 1; padding: 12px; overflow-y: auto; }
+.log-line { font-size: 11px; font-family: monospace; color: var(--muted); line-height: 1.7; }
+.log-line.ok  { color: var(--accent); }
+.log-line.err { color: var(--red); }
+.log-line.info { color: var(--blue); }
+
+/* Arena */
+.arena-wrap { flex: 1; position: relative; background: #000; }
+.arena-wrap iframe { width: 100%; height: 100%; border: none; }
+
+/* Combatants strip */
+.combatants {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(15,23,42,.85); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 8px 16px; pointer-events: none; z-index: 10;
+  font-size: 13px; font-weight: 700;
+  transition: opacity .3s;
+}
+.combatants.hidden { opacity: 0; }
+.comb-name { display: flex; align-items: center; gap: 6px; }
+.comb-dot { width: 8px; height: 8px; border-radius: 50%; }
+.comb-vs { color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title"><i class="bi bi-cpu-fill" style="color:var(--accent,#22c55e)"></i> AI Battle — <span>AidaCamp</span></div>
+  <div id="chip" class="chip">Выбери участников</div>
+  <button class="btn btn-stop" id="btn-stop" style="display:none" onclick="stopBattle()">⏹ Стоп</button>
+  <button class="btn btn-start" id="btn-start" onclick="startBattle()" disabled>▶ Начать битву</button>
+</div>
+
+<div class="body">
+  <!-- Left panel -->
+  <div class="panel">
+    <div class="panel-section">
+      <h3>Участник 1 <span style="color:#93c5fd">●</span></h3>
+      <div class="model-grid" id="grid-1"></div>
+    </div>
+    <div class="vs-bar" id="vs-bar">VS</div>
+    <div class="panel-section">
+      <h3>Участник 2 <span style="color:#fcd34d">●</span></h3>
+      <div class="model-grid" id="grid-2"></div>
+    </div>
+    <div class="log-panel" id="log"></div>
+  </div>
+
+  <!-- Arena -->
+  <div class="arena-wrap">
+    <div class="combatants hidden" id="combatants">
+      <div class="comb-name"><div class="comb-dot" style="background:#3b82f6"></div><span id="c1-name">—</span></div>
+      <div class="comb-vs">VS</div>
+      <div class="comb-name"><div class="comb-dot" style="background:#f59e0b"></div><span id="c2-name">—</span></div>
+    </div>
+    <iframe src="/docs/arena.html" id="arena-frame" title="Arena"></iframe>
+  </div>
+</div>
+
+<script>
+const API = '/api/bot';
+const MODELS = {
+  'gpt-5.4-mini':   { label:'GPT-5.4 Mini',    sub:'OpenAI',     logo:'G',  color:'#10a37f' },
+  'claude-haiku':   { label:'Claude Haiku',     sub:'Anthropic',  logo:'A',  color:'#d97706' },
+  'gemini-flash':   { label:'Gemini Flash',     sub:'Google',     logo:'✦',  color:'#4285f4' },
+  'deepseek-flash': { label:'DeepSeek V4 Flash',sub:'DeepSeek',   logo:'D',  color:'#6366f1' },
+  'qwen-flash':     { label:'Qwen3.6 Flash',    sub:'Alibaba',    logo:'Q',  color:'#8b5cf6' },
+  'mistral-small':  { label:'Mistral Small',    sub:'Mistral AI', logo:'M',  color:'#f97316' },
+};
+
+let selected = [null, null];  // [slot1_key, slot2_key]
+
+function buildGrids() {
+  [1, 2].forEach(slot => {
+    const grid = document.getElementById(`grid-${slot}`);
+    grid.innerHTML = '';
+    Object.entries(MODELS).forEach(([key, m]) => {
+      const card = document.createElement('div');
+      card.className = 'model-card';
+      card.dataset.key = key;
+      card.dataset.slot = slot;
+      card.innerHTML = `
+        <div class="model-logo" style="background:${m.color}22;color:${m.color}">${m.logo}</div>
+        <div>
+          <div class="model-name">${m.label}</div>
+          <div class="model-sub">${m.sub}</div>
+        </div>
+      `;
+      card.onclick = () => selectModel(slot, key);
+      grid.appendChild(card);
+    });
+  });
+}
+
+function selectModel(slot, key) {
+  // Нельзя выбрать одну и ту же модель дважды
+  const otherSlot = slot === 1 ? 2 : 1;
+  if (selected[otherSlot - 1] === key) return;
+
+  selected[slot - 1] = key;
+
+  // Обновляем подсветку обоих гридов
+  [1, 2].forEach(s => {
+    document.querySelectorAll(`#grid-${s} .model-card`).forEach(card => {
+      const k = card.dataset.key;
+      card.classList.remove('selected', 'selected-2');
+      if (k === selected[0]) card.classList.add('selected');
+      if (k === selected[1]) card.classList.add('selected-2');
+    });
+  });
+
+  // VS bar
+  const vsBar = document.getElementById('vs-bar');
+  vsBar.classList.toggle('ready', selected[0] && selected[1]);
+
+  // Кнопка
+  document.getElementById('btn-start').disabled = !(selected[0] && selected[1]);
+
+  // Имена бойцов
+  if (selected[0]) document.getElementById('c1-name').textContent = MODELS[selected[0]].label;
+  if (selected[1]) document.getElementById('c2-name').textContent = MODELS[selected[1]].label;
+}
+
+async function startBattle() {
+  if (!selected[0] || !selected[1]) return;
+  log('info', `Запускаем бой: ${MODELS[selected[0]].label} vs ${MODELS[selected[1]].label}`);
+  document.getElementById('chip').textContent = '⏳ Запускаем...';
+  document.getElementById('btn-start').disabled = true;
+
+  try {
+    const res = await fetch(`${API}/ai-battle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ models: selected }),
+    });
+    const data = await res.json();
+    if (data.error) { log('err', '❌ ' + data.error); return; }
+
+    document.getElementById('chip').innerHTML = '<i class="bi bi-play-circle-fill"></i> Идёт бой!';
+    document.getElementById('chip').className = 'chip live';
+    document.getElementById('btn-stop').style.display = '';
+    document.getElementById('combatants').classList.remove('hidden');
+    log('ok', `✓ Боты запущены. Первые ходы через ~5с (AI думает)`);
+    startPolling();
+  } catch(e) {
+    log('err', '❌ Ошибка: ' + e.message);
+    document.getElementById('btn-start').disabled = false;
+  }
+}
+
+async function stopBattle() {
+  await fetch(`${API}/ai-battle/stop`, { method: 'POST' });
+  document.getElementById('chip').textContent = 'Выбери участников';
+  document.getElementById('chip').className = 'chip';
+  document.getElementById('btn-stop').style.display = 'none';
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('combatants').classList.add('hidden');
+  stopPolling();
+  log('info', '⏹ Бой остановлен');
+}
+
+let pollTimer = null;
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(async () => {
+    try {
+      const r = await fetch(`${API}/status`);
+      const d = await r.json();
+      // Показываем ошибки из лога ботов
+      if (d.log && d.log.length) {
+        const last = d.log[d.log.length - 1];
+        if (last && last !== window._lastLine) {
+          window._lastLine = last;
+          if (/error|exception|traceback/i.test(last)) log('err', last);
+          else if (/new strategy/i.test(last)) log('ok', '🧠 ' + last);
+        }
+      }
+    } catch {}
+  }, 2000);
+}
+function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+function log(type, text) {
+  const box = document.getElementById('log');
+  const div = document.createElement('div');
+  div.className = 'log-line ' + type;
+  div.textContent = `[${new Date().toLocaleTimeString('ru')}] ${text}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+buildGrids();
+log('info', '👋 Выбери две AI-модели и запусти бой!');
+</script>
+</body>
+</html>
